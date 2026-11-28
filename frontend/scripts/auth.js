@@ -340,6 +340,29 @@ function fallbackAutologinRedirect() {
 // -------------------------------------------------------------
 
 const loginButton = document.querySelector('.login-btn');
+const passwordRequirements = document.querySelector('.password-requirements');
+const passwordRequirementsTrigger = document.querySelector('.password-requirements-trigger');
+if (passwordRequirements && passwordRequirementsTrigger) {
+  passwordRequirementsTrigger.setAttribute('aria-expanded', 'false');
+  passwordRequirementsTrigger.addEventListener('click', () => {
+    const isOpen = passwordRequirements.classList.toggle('is-open');
+    passwordRequirements.classList.remove('is-dismissed');
+    passwordRequirementsTrigger.setAttribute('aria-expanded', String(isOpen));
+  });
+  passwordRequirements.addEventListener('click', (event) => {
+    if (event.target === passwordRequirementsTrigger) return;
+    passwordRequirements.classList.remove('is-open');
+    passwordRequirements.classList.add('is-dismissed');
+    passwordRequirementsTrigger.setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('click', (event) => {
+    if (passwordRequirements.contains(event.target)) return;
+    passwordRequirements.classList.remove('is-open');
+    passwordRequirements.classList.add('is-dismissed');
+    passwordRequirementsTrigger.setAttribute('aria-expanded', 'false');
+  });
+}
+
 const signupButton = document.querySelector('.signup-btn');
 const signupTermsCheckbox = document.getElementById('signup-terms-checkbox');
 const signupTermsGroup = document.getElementById('signup-terms');
@@ -472,8 +495,9 @@ if (signupButton) {
       showSignupMessage('The password fields could not be loaded. Refresh the page and try again.', true);
       return;
     }
-    const password = passwordInput.value.trim();
-    const confirmPassword = confirmPasswordInput.value.trim();
+    // Passwords are opaque strings: preserve symbols and intentional edge spaces.
+    const password = passwordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
 
     if (signupVerificationPending) {
       const pin = document.getElementById('signup-pin').value.trim();
@@ -671,6 +695,20 @@ if (forgotSubmitBtn) {
         emailInput.disabled = true;
         document.getElementById('request-pin-section').style.display = 'none';
         document.getElementById('reset-password-section').style.display = 'block';
+        const resendPinButton = document.getElementById('resend-reset-pin-btn');
+        if (resendPinButton) {
+          let remaining = 30;
+          resendPinButton.disabled = true;
+          resendPinButton.textContent = `Resend PIN in ${remaining} seconds`;
+          const timer = window.setInterval(() => {
+            remaining -= 1;
+            if (remaining <= 0) {
+              window.clearInterval(timer);
+              resendPinButton.disabled = false;
+              resendPinButton.textContent = 'Resend PIN';
+            } else resendPinButton.textContent = `Resend PIN in ${remaining} seconds`;
+          }, 1000);
+        }
       } else {
         showMessage(data.error || 'Failed to submit reset request.', true);
         forgotSubmitBtn.disabled = false;
@@ -684,6 +722,27 @@ if (forgotSubmitBtn) {
   });
 }
 
+const resendResetPinBtn = document.getElementById('resend-reset-pin-btn');
+if (resendResetPinBtn) resendResetPinBtn.addEventListener('click', async () => {
+  resendResetPinBtn.disabled = true;
+  try {
+    const response = await fetch(`${window.APP_CONFIG.API_BASE}/resend-reset-pin`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: document.getElementById('reset-email').value.trim() })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not resend PIN.');
+    showMessage('A new verification PIN has been sent.', false, 'PIN sent');
+    let remaining = 30;
+    resendResetPinBtn.textContent = `Resend PIN in ${remaining} seconds`;
+    const timer = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) { window.clearInterval(timer); resendResetPinBtn.disabled = false; resendResetPinBtn.textContent = 'Resend PIN'; }
+      else resendResetPinBtn.textContent = `Resend PIN in ${remaining} seconds`;
+    }, 1000);
+  } catch (error) { showMessage(error.message, true); resendResetPinBtn.disabled = false; }
+});
+
 // Reset Password Form Submit
 const resetSubmitBtn = document.getElementById('reset-submit-btn');
 if (resetSubmitBtn) {
@@ -694,8 +753,8 @@ if (resetSubmitBtn) {
     }
     const email = document.getElementById('reset-email').value.trim();
     const pin = document.getElementById('reset-pin').value.trim();
-    const password = document.getElementById('new-password').value.trim();
-    const confirmPassword = document.getElementById('confirm-password').value.trim();
+    const password = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
 
     if (!pin || pin.length !== 6) {
       showMessage('Please enter the 6-digit verification PIN.', true);

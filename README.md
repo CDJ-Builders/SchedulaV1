@@ -22,8 +22,8 @@ Time management significantly influences academic and professional performance (
 
 ## 🎯 Agile SCRUM & Sprint Planning
 
-### Sprint 9 Goal
-Deployment
+### Sprint 10 Goal
+Natural Language Processing Integration
 
 ### Team Roles & Responsibilities
 - **Product Owner:** Jimenez, Jian Jowel *(Manages backlog prioritization and user alignment)*

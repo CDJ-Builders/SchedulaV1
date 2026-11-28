@@ -510,11 +510,18 @@ h1 span {
   transition: opacity 120ms ease, transform 120ms ease, visibility 120ms ease;
 }
 
-.auth-page .password-requirements:hover .password-requirements-tooltip,
-.auth-page .password-requirements:focus-within .password-requirements-tooltip {
+.auth-page .password-requirements:not(.is-dismissed):hover .password-requirements-tooltip,
+.auth-page .password-requirements:not(.is-dismissed):focus-within .password-requirements-tooltip,
+.auth-page .password-requirements.is-open .password-requirements-tooltip {
   visibility: visible;
   opacity: 1;
   transform: translateY(0);
+}
+
+.auth-page .password-requirements.is-dismissed .password-requirements-tooltip {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .auth-page .password-requirements-tooltip strong {

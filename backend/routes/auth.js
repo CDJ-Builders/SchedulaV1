@@ -123,6 +123,17 @@ router.post('/forgot-password', asyncHandler(async (req, res) => {
   }
 }));
 
+router.post('/resend-reset-pin', asyncHandler(async (req, res) => {
+  const normalizedEmail = normalizeEmail(req.body.email);
+  if (!isPlausibleEmail(normalizedEmail)) return res.status(400).json({ error: 'Email is required' });
+  try {
+    await authService.resendResetPin(normalizedEmail);
+    res.json({ message: 'A new password reset PIN has been sent.' });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message || 'Server error' });
+  }
+}));
+
 /**
  * POST /api/reset-password
  * Auth: Public; submitted tokens are required for refresh and logout.

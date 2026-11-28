@@ -194,6 +194,18 @@ async function forgotPassword(email) {
   await sendResetPinEmail(result.rows[0].email, pin);
 }
 
+/** Issue a fresh reset PIN for an account. @param {string} email @returns {Promise<void>} */
+async function resendResetPin(email) {
+  const user = await pool.query('SELECT id, email FROM users WHERE LOWER(email::text) = LOWER($1) AND deleted_at IS NULL', [email]);
+  if (!user.rows.length) {
+    const error = new Error('This email address is not registered in our database.'); error.status = 404; error.exists = false; throw error;
+  }
+  const pin = nodeCrypto.randomInt(100000, 1000000).toString();
+  await pool.query('UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE user_id = $1 AND used_at IS NULL', [user.rows[0].id]);
+  await pool.query(`INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, CURRENT_TIMESTAMP + INTERVAL '1 hour')`, [user.rows[0].id, hashToken(pin)]);
+  await sendResetPinEmail(user.rows[0].email, pin);
+}
+
 /** Replace a password after validating its reset PIN. @param {string} resetPin @param {string} email @param {string} password @returns {Promise<object>} @throws {Error} */
 async function resetPassword(resetPin, email, password) {
   if (!isValidPassword(password)) {
@@ -219,4 +231,4 @@ async function resetPassword(resetPin, email, password) {
   await pool.query('UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE id = $1', [result.rows[0].id]);
 }
 
-module.exports = { signup, verifySignup, login, refresh, logout, forgotPassword, resetPassword };
+module.exports = { signup, verifySignup, login, refresh, logout, forgotPassword, resendResetPin, resetPassword };
