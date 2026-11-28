@@ -138,57 +138,83 @@ schedula/
 
 ## 🚀 Getting Started
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v18+ recommended)
-- [PostgreSQL](https://www.postgresql.org/) (v15+ recommended)
-- [Python](https://www.python.org/) (v3.13 recommended for SchedulaML inference)
+### Local (Docker)
 
-### 1. Configure Environment
-Create an empty PostgreSQL database. Copy `backend/.env.example` to `backend/.env` and fill in its values, including database credentials and required secrets.
+Prerequisites: Docker Desktop with Compose. Copy `.env.example` to `.env` and set unique local values for `POSTGRES_PASSWORD`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `ENCRYPTION_KEY`, and `SCHEDULAML_API_KEY`.
 
-### 2. Database Setup
+```powershell
+Copy-Item .env.example .env
+docker compose config
+docker compose up -d --build
+docker compose --profile tools run --rm db-setup
+```
+
+Open `http://localhost:3000`. The API liveness check is `http://localhost:3000/api/healthz`; SchedulaML has no published host port. After a schema change, run `docker compose --profile tools run --rm db-migrate`.
+
+### Local (manual)
+
+Prerequisites: Node.js 18+, PostgreSQL 15+, and Python 3.13. Configure `backend/.env` with local `DB_*` values and development secrets. Use the same `SCHEDULAML_API_KEY` for both services. Database setup, migration, and reset commands in this workflow are for a local database only.
 
 ```powershell
 cd backend
 npm ci
 npm run db:setup
 npm run db:migrate
-```
-
-### 3. Start SchedulaML Inference Service
-In a separate terminal, launch the Python service:
-
-> **⚠️ Python 3.13 required.** The model artifacts are incompatible with Python 3.14+. Using the wrong interpreter will cause a startup `RuntimeError`. Use `.\start.ps1` or the `uv` instructions below.
-
-**PowerShell:**
-```powershell
-cd schedulaml
-.\start.ps1
-```
-
-**Command Prompt:**
-```powershell
-cd schedulaml
-start.bat
-```
-
-### 4. Start the Backend API Server
-In another terminal, install dependencies and start Express:
-
-```powershell
-cd backend
 npm start
 ```
 
-Create the initial super admin with `npm run admin:create -- admin@example.com`. To create demo admin data in a development database, use `npm run seed:admin`.
+In another PowerShell window, run `cd schedulaml; .\start.ps1`. Serve the frontend from the repository root in a third window with `python -m http.server 8080`, then open `http://localhost:8080`. Create the initial super admin with `cd backend; npm run admin:create -- admin@example.com`.
 
-### 5. Access the Application
-```
-python -m http.server 8080
-  
-```
-Open your browser and navigate to `http://localhost:8080` to access the application.
+### Deployment (Neon → Render → Vercel)
 
----
+The frontend is served by Vercel, the API and SchedulaML run as separate Render Docker services, and PostgreSQL runs on Neon. Use Singapore for Neon and Render. Set `SCHEDULAML_API_KEY` on both Render services and deploy SchedulaML before the API. Set the API's `SCHEDULAML_URL` to the SchedulaML service URL and `DATABASE_URL` to Neon’s pooled connection string.
+
+For a new Neon project, create the database and keep both connection strings private. From `backend/`, use the direct connection string for initial setup and admin creation:
+
+```powershell
+$env:DATABASE_URL = '<Neon direct connection string>'
+npm run db:setup
+npm run admin:create -- admin@example.com
+```
+
+Use Neon’s direct connection string for setup and migrations, and its pooled string for the running API. Setup installs the current baseline without demo users. Verify the expected tables, the `btree_gist`, `citext`, and `pgcrypto` extensions, and the absence of demo users. Never run `db:reset` against a remote database.
+
+Create the Render Blueprint from `render.yaml`, enter its `sync: false` values in the dashboard, and configure SMTP before expecting verification and password reset email to work. Generate secrets with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Run `db:migrate` from your machine against Neon’s direct URL before a schema-changing deployment. In Vercel, import the repository with Framework Preset `Other`, no build command, and the repository root as output directory. Replace the API host placeholder in `vercel.json`, set Render's `ADMIN_ORIGIN` to the Vercel origin, and redeploy the API. Verify `TRUST_PROXY` against the live client IP before relying on IP-based rate limits.
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `NODE_ENV` | Runtime mode; use `production` on Render. |
+| `PORT` | HTTP port used by the API. |
+| `TRUST_PROXY` | Trusted proxy setting: boolean, hop count, or IP/CIDR list. |
+| `API_RATE_LIMIT` | API request limit per client IP. |
+| `CORS_ORIGINS` | Comma-separated allowed browser origins; empty disables CORS in production. |
+| `DATABASE_URL` | PostgreSQL URL; pooled for the API and direct for setup/migrations. |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Legacy PostgreSQL connection fields when `DATABASE_URL` is unset. |
+| `DB_SSL` | Explicitly enables or disables database TLS. |
+| `DB_SSL_REJECT_UNAUTHORIZED` | Controls TLS certificate verification. |
+| `DB_POOL_MAX` | Maximum API database pool size. |
+| `DB_CONNECT_TIMEOUT_MS` | Database connection timeout. |
+| `DB_IDLE_TIMEOUT_MS` | Idle database connection timeout. |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Local Compose PostgreSQL credentials and database name. |
+| `JWT_SECRET` | Required production access-token signing secret. |
+| `JWT_REFRESH_SECRET` | Required production refresh-token signing secret. |
+| `ENCRYPTION_KEY` | Required production encryption key. |
+| `SMART_SCHEDULE_ENABLED` | Enables Smart Schedule recommendations. |
+| `SCHEDULAML_URL` | SchedulaML service URL. |
+| `SCHEDULAML_API_KEY` | Shared authentication key for the API and SchedulaML. |
+| `SCHEDULAML_TIMEOUT_MS` | Maximum wait for ML recommendations. |
+| `SCHEDULAML_SCORER` | SchedulaML scoring model selection. |
+| `SCHEDULAML_ARTIFACT_VERSION` | SchedulaML model artifact version to load. |
+| `ADMIN_ORIGIN` | Browser origin allowed for the hosted admin console. |
+| `ADMIN_API_ORIGIN` | Admin API origin used in the console security policy. |
+| `ADMIN_IP_ALLOWLIST` | Comma-separated client addresses permitted for admin routes. |
+| `ADMIN_BOOTSTRAP_PASSWORD` | Temporary unattended admin creation password; do not store in hosting config. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | SMTP connection and authentication settings. |
+| `SMTP_SECURE` | Enables secure SMTP transport mode. |
+| `FROM_EMAIL` | Application email sender address. |
+| `SERVE_STATIC` | Optional static serving switch; leave disabled in production. |
+| `ALLOW_ADMIN_DEMO_SEED` | Optional admin demo seed switch for development. |
 
 *© 2026 CDJ Builders (De La Salle University - Dasmarinas)*

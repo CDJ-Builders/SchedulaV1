@@ -66,6 +66,13 @@ def rank_endpoint(payload: RankRequest, x_schedulaml_key: str | None = Header(de
     return RankResponse(recommendations=rows, model=model, warnings=warnings)
 
 
+@app.get("/healthz")
+def healthz_endpoint():
+    if not STATE:
+        raise HTTPException(status_code=503, detail="Model artifacts are not loaded")
+    return {"status": "ok"}
+
+
 @app.get("/health")
 def health_endpoint(x_schedulaml_key: str | None = Header(default=None)):
     """Report API and model readiness for health checks."""

@@ -1,20 +1,22 @@
 const path = require('path');
+const { parseTrustProxy } = require('./trustProxy');
 // This should be the very first thing required in db-server.js
 require('dotenv').config({ path: path.join(__dirname, '../.env') });
 
 const isProd = process.env.NODE_ENV === 'production';
 
-if (isProd && !process.env.JWT_SECRET) {
-  console.warn('WARNING: JWT_SECRET is not set. Authenticated routes will fail in production.');
-}
-if (isProd && !process.env.ENCRYPTION_KEY) {
-  console.warn('WARNING: ENCRYPTION_KEY is not set. Password encryption uses JWT_SECRET fallback.');
+if (isProd) {
+  const missing = ['JWT_SECRET', 'JWT_REFRESH_SECRET', 'ENCRYPTION_KEY'].filter(key => !process.env[key]);
+  if (missing.length) {
+    console.error(`Missing required production environment variable(s): ${missing.join(', ')}`);
+    process.exit(1);
+  }
 }
 
 module.exports = {
   isProd,
   JWT_SECRET: process.env.JWT_SECRET,
-  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || (process.env.JWT_SECRET + '_refresh'),
+  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || (isProd ? undefined : process.env.JWT_SECRET + '_refresh'),
   ENCRYPTION_KEY: process.env.ENCRYPTION_KEY || process.env.JWT_SECRET,
   PORT: process.env.PORT || 3000,
   API_RATE_LIMIT: parseInt(process.env.API_RATE_LIMIT, 10) || (isProd ? 100 : 1000),
@@ -27,7 +29,7 @@ module.exports = {
   ADMIN_ORIGIN: process.env.ADMIN_ORIGIN || '',
   ADMIN_API_ORIGIN: process.env.ADMIN_API_ORIGIN || '',
   ADMIN_IP_ALLOWLIST: (process.env.ADMIN_IP_ALLOWLIST || '').split(',').map(value => value.trim()).filter(Boolean),
-  TRUST_PROXY: process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY === 'false' || !process.env.TRUST_PROXY ? false : process.env.TRUST_PROXY,
+  TRUST_PROXY: parseTrustProxy(process.env.TRUST_PROXY),
   SERVE_STATIC: process.env.SERVE_STATIC === 'true',
   SMTP: {
     HOST: process.env.SMTP_HOST,

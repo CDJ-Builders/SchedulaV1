@@ -23,7 +23,7 @@ test('timeline also expands for dated events before 7 AM', () => {
 
 test('resolveBlockStyle combines batch defaults, block fields, and overrides', () => {
   const style = Model.resolveBlockStyle({ title: 'Math', notes: '', overrides: { title: 'Algebra', color: '#123456' } }, { color: '#ffffff', fontColor: '#222222' });
-  assert.deepEqual(style, { color: '#123456', fontColor: '#222222', title: 'Algebra', description: '', notes: '' });
+  assert.deepEqual(style, { color: '#123456', fontColor: '#222222', title: 'Algebra', description: '', notes: '', fontFamily: 'system', fontGradient: false, gradient: false });
 });
 
 test('batch updates change defaults and preserve overrides unless overwrite is enabled', () => {

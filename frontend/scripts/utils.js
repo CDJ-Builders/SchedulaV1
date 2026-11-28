@@ -13,9 +13,6 @@ window.APP_CONFIG = (() => {
   // Local development fallback
   if (protocol === 'file:' || hostname === 'localhost' || hostname === '127.0.0.1') {
     apiBaseUrl = 'http://localhost:3000/api';
-  } else if (hostname.includes('github.io')) {
-    // 🌟 production URL for GitHub Pages - easily swap this with your live Render/Railway URL!
-    apiBaseUrl = 'https://YOUR-BACKEND-SERVICE.onrender.com/api';
   } else {
     // Default dynamic co-located hostname (Kubernetes, Single Domain hosting)
     const port = window.location.port ? ':' + window.location.port : '';

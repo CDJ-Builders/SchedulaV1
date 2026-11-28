@@ -6,7 +6,7 @@ const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
 const logger = require('./utils/logger');
 
-// Load environment variables early (validates and warns on missing config)
+// Load and validate environment variables before initializing services.
 const env = require('./config/env');
 // Database and Graceful Shutdown initialization
 const { initDB } = require('./config/database');
@@ -34,6 +34,7 @@ const adminPageHelmet = helmet({
 
 const app = express();
 if (env.TRUST_PROXY !== false) app.set('trust proxy', env.TRUST_PROXY);
+app.get('/api/healthz', (req, res) => res.status(200).json({ status: 'ok' }));
 
 // --- Quick Wins Middleware ---
 // 1. Response compression
@@ -63,12 +64,15 @@ const limiter = rateLimit({
 app.use('/api', limiter);
 
 // --- Standard Middleware ---
-app.use(cors({
-  origin: '*',
+const configuredCorsOrigins = (process.env.CORS_ORIGINS || '').split(',').map(origin => origin.trim()).filter(Boolean);
+const corsOrigin = configuredCorsOrigins.length ? configuredCorsOrigins : (env.isProd ? false : '*');
+const corsOptions = {
+  origin: corsOrigin,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
-}));
-app.options('*', cors());
+};
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json());
 
 // --- Routes ---
@@ -127,4 +131,7 @@ app.use(errorHandler);
 initDB().then(() => {
   startRetentionJob();
   app.listen(env.PORT, () => logger.info(`Server running on port ${env.PORT}`));
+}).catch(err => {
+  console.error('Database unavailable:', err.message);
+  process.exit(1);
 });

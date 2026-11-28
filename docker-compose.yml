@@ -1,0 +1,84 @@
+# Local stack: Postgres + SchedulaML + API. Production uses Neon + Render instead.
+#   cp .env.example .env        (then fill in the secrets)
+#   docker compose up --build
+#   docker compose --profile tools run --rm db-setup      (first run only)
+#   docker compose --profile tools run --rm db-migrate    (after schema changes)
+# API: http://localhost:3000   SchedulaML stays private (no published port).
+
+x-api-env: &api-env
+  NODE_ENV: ${NODE_ENV:-development}
+  DATABASE_URL: postgres://${POSTGRES_USER:-schedula}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-schedula}
+  DB_SSL: "false"
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET in .env}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
+  SCHEDULAML_URL: http://schedulaml:8001
+  SCHEDULAML_API_KEY: ${SCHEDULAML_API_KEY:?set SCHEDULAML_API_KEY in .env}
+  SMART_SCHEDULE_ENABLED: ${SMART_SCHEDULE_ENABLED:-true}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-schedula}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-schedula}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  schedulaml:
+    build:
+      context: ./schedulaml
+    environment:
+      SCHEDULAML_API_KEY: ${SCHEDULAML_API_KEY:?set SCHEDULAML_API_KEY in .env}
+    expose:
+      - "8001"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+    environment:
+      <<: *api-env
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      schedulaml:
+        condition: service_started
+    restart: unless-stopped
+
+  # One-off jobs. Not started by `docker compose up`.
+  db-setup:
+    profiles: ["tools"]
+    build:
+      context: .
+    environment:
+      <<: *api-env
+    command: ["npm", "--prefix", "backend", "run", "db:setup"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  db-migrate:
+    profiles: ["tools"]
+    build:
+      context: .
+    environment:
+      <<: *api-env
+    command: ["npm", "--prefix", "backend", "run", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

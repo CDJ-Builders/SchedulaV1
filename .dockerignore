@@ -1,0 +1,12 @@
+.git
+.github
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+schedulaml
+docs
+k8s
+*.md
+.vscode
+.idea

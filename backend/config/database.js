@@ -1,26 +1,28 @@
 const { Pool } = require('pg');
 require('./env');
 const logger = require('../utils/logger');
+const { buildPoolConfig } = require('./dbConfig');
 
-const pool = new Pool({
-  user: process.env.DB_USER,
-  host: process.env.DB_HOST,
-  database: process.env.DB_NAME,
-  password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT,
-  ssl: process.env.DB_SSL === 'true'
-    ? { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' }
-    : undefined,
-});
+const pool = new Pool(buildPoolConfig());
 
 pool.on('error', (err) => {
   console.error('Unexpected error on idle client', err);
 });
 
 async function initDB() {
-  await pool.query('SELECT 1');
-  if (process.env.NODE_ENV !== 'production') {
-    logger.info('Database connection verified. Apply migrations before starting the API.');
+  const delays = [2000, 5000];
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      await pool.query('SELECT 1');
+      if (process.env.NODE_ENV !== 'production') {
+        logger.info('Database connection verified. Apply migrations before starting the API.');
+      }
+      return;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      console.warn(`Database connection attempt ${attempt} failed; retrying.`);
+      await new Promise(resolve => setTimeout(resolve, delays[attempt - 1]));
+    }
   }
 }
 

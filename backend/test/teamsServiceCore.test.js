@@ -194,8 +194,13 @@ test('accepting a proposal adds a described weekly block to the reviewers shared
   });
   assert.equal(savedConfiguration.length, 2);
   assert.deepEqual(savedConfiguration[1], {
-    title: 'Weekly study', description: 'Team Scheduled at Study Crew', weekdays: ['Tuesday'],
-    start_time: '10:00', end_time: '11:00', modality: 'online'
+    title: 'Weekly study', description: 'Commitment for Study Crew', weekdays: ['Tuesday'],
+    start_time: '10:00', end_time: '11:00', modality: 'online',
+    team_event: {
+      type: 'commitment', team_id: 'team-id', team_name: 'Study Crew', proposal_id: 'proposal-id',
+      title: 'Weekly study', description: 'Commitment for Study Crew', weekday: 'Tuesday',
+      start_time: '10:00', end_time: '11:00', modality: 'online'
+    }
   });
   assert.ok(statements.some(sql => sql.startsWith('INSERT INTO proposal_responses')));
   assert.equal(statements.at(-1), 'COMMIT');
@@ -253,8 +258,13 @@ test('creating a proposal immediately adds it to the proposers shared personal s
   });
   assert.equal(result.proposal.current_user_response, 'accept');
   assert.deepEqual(savedConfiguration, [{
-    title: 'Weekly study', description: 'Team Scheduled at Study Crew', weekdays: ['Tuesday'],
-    start_time: '10:00', end_time: '11:00', modality: 'online'
+    title: 'Weekly study', description: 'Commitment for Study Crew', weekdays: ['Tuesday'],
+    start_time: '10:00', end_time: '11:00', modality: 'online',
+    team_event: {
+      type: 'commitment', team_id: 'team-id', team_name: 'Study Crew', proposal_id: 'proposal-id',
+      title: 'Weekly study', description: 'Commitment for Study Crew', weekday: 'Tuesday',
+      start_time: '10:00', end_time: '11:00', modality: 'online'
+    }
   }]);
   assert.ok(statements.some(sql => sql.startsWith('INSERT INTO proposal_responses')));
   assert.equal(statements.at(-1), 'COMMIT');

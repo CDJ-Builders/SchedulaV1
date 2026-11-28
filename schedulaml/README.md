@@ -4,6 +4,8 @@ Local Python inference service for ranked, feasible weekly meeting slots. It loa
 
 ## Runtime
 
+`SCHEDULAML_API_KEY` is required in any deployed environment.
+
 Use **Python 3.13** and the pinned packages in `requirements.txt`, matching the model library versions supplied with the artifacts. The serialized models were produced with scikit-learn 1.6.1 and LightGBM 4.6.0; do not load them under an unverified version. On Windows PowerShell:
 
 ```powershell

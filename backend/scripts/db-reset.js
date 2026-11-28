@@ -2,19 +2,19 @@ const fs = require('fs');
 const path = require('path');
 const net = require('net');
 const { Client } = require('pg');
+const { buildDbConfig, isLocalDatabaseHost } = require('../config/dbConfig');
 
 require('../config/env');
 
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
 function assertLocalDevelopmentTarget() {
-  const host = String(process.env.DB_HOST || '').toLowerCase();
+  const config = buildDbConfig();
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Refusing to reset a production database.');
   }
-  if (!LOCAL_HOSTS.has(host)) {
-    throw new Error('Refusing to reset: DB_HOST must be localhost, 127.0.0.1, or ::1.');
+  if (!isLocalDatabaseHost(config.host)) {
+    throw new Error('Refusing to reset: database host must be localhost, 127.0.0.1, or ::1.');
   }
-  if (!process.env.DB_NAME || !process.env.DB_USER) {
+  if (!config.database || !config.user) {
     throw new Error('Refusing to reset: DB_NAME and DB_USER must be configured.');
   }
 }
@@ -34,13 +34,7 @@ function withoutTransactionWrapper(sql) {
 async function main() {
   assertLocalDevelopmentTarget();
 
-  const client = new Client({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT
-  });
+  const client = new Client(buildDbConfig());
 
   try {
     await client.connect();

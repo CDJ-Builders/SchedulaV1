@@ -1,0 +1,9 @@
+.venv
+.venv313
+.uv-cache
+**/__pycache__
+.pytest_cache
+tests
+start.ps1
+start.bat
+*.md
