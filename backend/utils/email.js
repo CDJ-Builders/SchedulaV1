@@ -19,6 +19,9 @@ if (smtpConfigured && nodemailer) {
       host: SMTP.HOST,
       port: SMTP.PORT,
       secure: SMTP.SECURE,
+      connectionTimeout: 3000,
+      greetingTimeout: 3000,
+      socketTimeout: 5000,
       auth: {
         user: SMTP.USER,
         pass: SMTP.PASS,
@@ -33,6 +36,18 @@ if (smtpConfigured && nodemailer) {
   }
 } else {
   logDebug('Nodemailer not configured: password reset emails will be logged locally.');
+}
+
+async function deliverEmail({ to, subject, text, html }) {
+  const from = SMTP.FROM || SMTP.USER;
+  if (smtpConfigured && transporter) {
+    await transporter.sendMail({ from: `"Schedula" <${from}>`, to, subject, text, html });
+    return true;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Email delivery is not configured. Set valid SMTP settings.');
+  }
+  return false;
 }
 
 /**
@@ -64,15 +79,8 @@ async function sendResetPinEmail(to, pin) {
     </div>
   `;
 
-  if (smtpConfigured && transporter) {
-    await transporter.sendMail({
-      from: `"Schedula" <${fromEmail}>`,
-      to,
-      subject: 'Reset your password - Verification PIN',
-      text: textContent,
-      html: htmlContent
-    });
-  } else {
+  const delivered = await deliverEmail({ to, subject: 'Reset your password - Verification PIN', text: textContent, html: htmlContent });
+  if (!delivered) {
     // Development fallback: Log email details and save to mock file
     logDebug('\n==================================================');
     logDebug('[DEV MOCK EMAIL DISPATCH]');
@@ -105,10 +113,8 @@ async function sendSignupPinEmail(to, pin) {
   const subject = 'Verify your Schedula email';
   const text = `Use this 6-digit PIN to verify your email and finish creating your Schedula account:\n\n${pin}\n\nThis PIN expires in 15 minutes. If you did not try to sign up, ignore this email.`;
   const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h2>Verify your Schedula email</h2><p>Enter this 6-digit PIN to finish creating your account. It expires in 15 minutes.</p><p style="font:700 32px monospace;letter-spacing:8px">${pin}</p><p>If you did not try to sign up, ignore this email.</p></div>`;
-  if (smtpConfigured && transporter) {
-    await transporter.sendMail({ from: `"Schedula" <${fromEmail}>`, to, subject, text, html });
-    return;
-  }
+  const delivered = await deliverEmail({ to, subject, text, html });
+  if (delivered) return;
   logDebug(`[DEV MOCK EMAIL DISPATCH] Signup verification PIN for ${to}: ${pin}`);
   const dir = path.join(__dirname, '..', 'logs', 'email-verifications');
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });

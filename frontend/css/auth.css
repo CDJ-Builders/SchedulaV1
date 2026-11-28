@@ -93,6 +93,16 @@ h1 span {
   color: var(--plum);
 }
 
+.auth-page #resend-signup-pin-btn,
+.auth-page #resend-reset-pin-btn {
+  width: fit-content;
+  min-height: 0;
+  margin-top: 2px;
+  padding: 2px 4px;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
 /* ─── Responsive Media Queries ───────────────────────────────── */
 @media (max-width: 1080px) {
   .hero { grid-template-columns: 1fr; gap: 40px; }

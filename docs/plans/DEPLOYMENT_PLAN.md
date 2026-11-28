@@ -127,7 +127,7 @@ Set the following in the `schedula-api` Render environment. `render.yaml` suppli
 | `SCHEDULAML_API_KEY` | Same secret configured on `schedula-ml`. |
 | `ADMIN_ORIGIN` | Exact Vercel production origin, e.g. `https://schedula.example`. |
 | `TRUST_PROXY` | Blueprint defaults to `2`; verify the effective client IP from Render logs before relying on IP rate limits or allowlists. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, `FROM_EMAIL` | Working transactional email provider settings; required for email verification and password resets. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, `FROM_EMAIL` | Working transactional email provider settings; required for email verification and password resets. Render Free blocks SMTP ports 25, 465, and 587; use a provider supported on port 2525 or a paid Render instance. |
 
 Deploy the API and verify `https://<schedula-api-host>/api/healthz`. The API liveness route does not query Postgres. Check the admin health/diagnostics view and exercise a database-backed API operation to verify DB connectivity and schema. No migration runs automatically during API startup.
 
