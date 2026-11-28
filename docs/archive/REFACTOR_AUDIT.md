@@ -98,7 +98,7 @@ Current tables from `backend/sql/1setup.sql`:
 - `USER_CREDENTIALS`: `UserID`, `UserEmail`, `UserPassword`, `UserAccess`, `CreatedAt`. Identity/auth is reusable, but naming and integer serial key conflict with the requested UUID model.
 - `PROGRAM`: `ProgramID`, `ProgramName`, `TotalYears`, `SemesterType`, `DefaultUnits`. Entirely academic.
 - `TERM`: `TermID`, `ProgramID`, `YearLevel`, `Semester`, `ReqUnits`. Entirely academic.
-- `USER_PROFILE`: `UserID`, `UserName`, `TermID`. Profile is reusable; `TermID` is academic and must be removed. `UserName` should become a generic display name, with timezone/locale/avatar/working-hours fields planned.
+- `USER_PROFILE`: `UserID`, `UserName`, `TermID`. Profile is reusable; `TermID` is academic and must be removed. `UserName` should become a generic display name, with timezone/locale/working-hours fields planned.
 - `COURSE`: `CourseCode`, `CourseName`, `CourseUnits`. Entirely academic; course code/name/units must not become required generic event fields.
 - `COURSE_TERM`: `CourseCode`, `TermID`. Entirely academic join table.
 - `PROFESSOR`: `ProfID`, `ProfName`, `ProfDepartment`. Entirely academic instructor entity.
@@ -154,7 +154,7 @@ Current indexes are all academic or legacy naming: `idx_term_programid`, `idx_us
 - JSONB course list -> `events` rows with required title/start/end/timezone/owner and nullable optional fields.
 - `Course`/`CourseSlot`/`Professor` -> generic event/participant representations. Do not preserve academic classes under generic names if their required fields remain academic.
 - blocked times -> user-level `availability_blocks`, with preference fields separated from free/busy data.
-- profile `UserName` -> display name plus requested timezone/locale/avatar/working hours.
+- profile `UserName` -> display name plus requested timezone/locale/working hours.
 - plotter “course block” -> event block; code/name/teacher/room toggles -> title/description/location/participant or configurable display fields.
 - admin academic tabs -> generic users, schedules/events, availability, and preferences views only if an admin surface remains in first cut.
 

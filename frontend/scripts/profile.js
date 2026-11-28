@@ -43,16 +43,6 @@ async function loadProfile() {
 
   displayName.value = data.name || data.display_name || data.email || '';
   email.value = data.email || '';
-  const avatarPreview = getElement('profile-avatar-preview');
-  if (avatarPreview) {
-    try {
-      const avatar = await api('/user/avatar');
-      avatarPreview.src = avatar.url;
-      avatarPreview.hidden = false;
-    } catch {
-      avatarPreview.hidden = true;
-    }
-  }
 }
 
 window.populateProfileFromUser = function (user) {
@@ -139,35 +129,6 @@ getElement('save-profile-btn').addEventListener('click', async () => {
   } finally {
     saveButton.disabled = false;
     saveButton.textContent = 'Save profile';
-  }
-});
-
-getElement('upload-profile-avatar').addEventListener('click', async () => {
-  const input = getElement('profile-avatar-file');
-  const status = getElement('profile-avatar-status');
-  const button = getElement('upload-profile-avatar');
-  const file = input.files?.[0];
-  if (!file) {
-    status.textContent = 'Choose a PNG, JPEG, or WebP image first.';
-    return;
-  }
-  button.disabled = true;
-  status.textContent = 'Uploading profile image…';
-  try {
-    const result = await api('/user/avatar', {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type },
-      body: file
-    });
-    const preview = getElement('profile-avatar-preview');
-    preview.src = result.url;
-    preview.hidden = false;
-    input.value = '';
-    status.textContent = 'Profile image uploaded.';
-  } catch (error) {
-    status.textContent = error.message || 'Unable to upload profile image.';
-  } finally {
-    button.disabled = false;
   }
 });
 

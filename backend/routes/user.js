@@ -2,43 +2,9 @@ const express = require('express');
 const userService = require('../services/userService');
 const asyncHandler = require('../utils/asyncHandler');
 const { authenticateToken } = require('../middleware/auth');
-const objectStorageService = require('../services/objectStorageService');
 
 const router = express.Router();
 router.use(authenticateToken);
-
-router.get('/user/avatar', asyncHandler(async (req, res) => {
-  const reference = await userService.getAvatarReference(req.user.user_id);
-  const url = await objectStorageService.createAvatarUrl(req.user.user_id, reference);
-  res.set('Cache-Control', 'no-store');
-  res.json({ url, expires_in: objectStorageService.AVATAR_URL_TTL_SECONDS });
-}));
-
-router.put('/user/avatar', express.raw({
-  type: ['image/png', 'image/jpeg', 'image/webp'],
-  limit: objectStorageService.MAX_AVATAR_BYTES
-}), asyncHandler(async (req, res) => {
-  const contentType = String(req.get('content-type') || '').split(';', 1)[0].trim().toLowerCase();
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(contentType)) {
-    const error = new Error('Use a PNG, JPEG, or WebP image.');
-    error.status = 415;
-    throw error;
-  }
-  const previousReference = await userService.getAvatarReference(req.user.user_id);
-  const uploaded = await objectStorageService.uploadAvatar(req.user.user_id, req.body, contentType);
-  try {
-    await userService.setAvatarReference(req.user.user_id, uploaded.reference);
-  } catch (error) {
-    await objectStorageService.deleteObject(uploaded.key).catch(() => {});
-    throw error;
-  }
-  if (previousReference && previousReference !== uploaded.reference) {
-    await objectStorageService.deleteAvatarReference(req.user.user_id, previousReference).catch(() => {});
-  }
-  const url = await objectStorageService.createAvatarUrl(req.user.user_id, uploaded.reference);
-  res.set('Cache-Control', 'no-store');
-  res.status(201).json({ url, expires_in: objectStorageService.AVATAR_URL_TTL_SECONDS });
-}));
 
 /**
  * GET /api/user-session

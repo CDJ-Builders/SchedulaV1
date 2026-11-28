@@ -12,7 +12,7 @@ window.APP_CONFIG = (() => {
 
   // Local development fallback
   if (protocol === 'file:' || hostname === 'localhost' || hostname === '127.0.0.1') {
-    apiBaseUrl = 'http://localhost:3000/api';
+    apiBaseUrl = 'http://localhost:3001/api';
   } else {
     // Default dynamic co-located hostname (Kubernetes, Single Domain hosting)
     const port = window.location.port ? ':' + window.location.port : '';

@@ -4,7 +4,7 @@ const { pool } = require('../config/database');
 async function getSession(userId) {
   const result = await pool.query(
     `SELECT u.id AS user_id, u.email, u.role AS access,
-            p.display_name AS name, p.timezone, p.locale, p.avatar_url, p.working_hours
+            p.display_name AS name, p.timezone, p.locale, p.working_hours
        FROM users u
        LEFT JOIN profiles p ON p.user_id = u.id AND p.deleted_at IS NULL
       WHERE u.id = $1 AND u.deleted_at IS NULL`,
@@ -18,33 +18,8 @@ async function getSession(userId) {
   return result.rows[0];
 }
 
-async function getAvatarReference(userId) {
-  const result = await pool.query(
-    'SELECT avatar_url FROM profiles WHERE user_id = $1 AND deleted_at IS NULL',
-    [userId]
-  );
-  if (!result.rows.length) {
-    const error = new Error('User profile not found');
-    error.status = 404;
-    throw error;
-  }
-  return result.rows[0].avatar_url;
-}
-
-async function setAvatarReference(userId, reference) {
-  const result = await pool.query(
-    'UPDATE profiles SET avatar_url = $2 WHERE user_id = $1 AND deleted_at IS NULL RETURNING user_id',
-    [userId, reference]
-  );
-  if (!result.rows.length) {
-    const error = new Error('User profile not found');
-    error.status = 404;
-    throw error;
-  }
-}
-
 /** Update the user's profile and optional account credentials. @param {string} userId @param {object} input @returns {Promise<object>} @throws {Error} */
-async function updateProfile(userId, { display_name, timezone, locale, avatar_url, working_hours, email, password }) {
+async function updateProfile(userId, { display_name, timezone, locale, working_hours, email, password }) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -72,16 +47,15 @@ async function updateProfile(userId, { display_name, timezone, locale, avatar_ur
       await client.query("UPDATE users SET password_hash = crypt($1, gen_salt('bf')) WHERE id = $2 AND deleted_at IS NULL", [password, userId]);
     }
     await client.query(
-      `INSERT INTO profiles (user_id, display_name, timezone, locale, avatar_url, working_hours)
-       VALUES ($1, $2, COALESCE($3, 'UTC'), COALESCE($4, 'en-US'), $5, COALESCE($6, '{}'::jsonb))
+      `INSERT INTO profiles (user_id, display_name, timezone, locale, working_hours)
+       VALUES ($1, $2, COALESCE($3, 'UTC'), COALESCE($4, 'en-US'), COALESCE($5, '{}'::jsonb))
        ON CONFLICT (user_id) DO UPDATE SET
          display_name = COALESCE(EXCLUDED.display_name, profiles.display_name),
          timezone = COALESCE(EXCLUDED.timezone, profiles.timezone),
          locale = COALESCE(EXCLUDED.locale, profiles.locale),
-         avatar_url = COALESCE(EXCLUDED.avatar_url, profiles.avatar_url),
          working_hours = COALESCE(EXCLUDED.working_hours, profiles.working_hours),
          deleted_at = NULL`,
-      [userId, display_name || null, timezone || null, locale || null, avatar_url || null, working_hours ? JSON.stringify(working_hours) : null]
+      [userId, display_name || null, timezone || null, locale || null, working_hours ? JSON.stringify(working_hours) : null]
     );
     await client.query('COMMIT');
   } catch (error) {
@@ -314,8 +288,6 @@ async function updatePreferences(userId, input) {
 
 module.exports = {
   getSession,
-  getAvatarReference,
-  setAvatarReference,
   updateProfile,
   deleteProfile,
   getPreferences,

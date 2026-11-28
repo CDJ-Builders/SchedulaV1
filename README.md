@@ -181,8 +181,6 @@ Use Neon’s direct connection string for setup and migrations, and its pooled s
 
 Create the Render Blueprint from `render.yaml`, enter its `sync: false` values in the dashboard, and configure SMTP before expecting verification and password reset email to work. Generate secrets with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Run `db:migrate` from your machine against Neon’s direct URL before a schema-changing deployment. In Vercel, import the repository with Framework Preset `Other`, no build command, and the repository root as output directory. Replace the API host placeholder in `vercel.json`, set Render's `ADMIN_ORIGIN` to the Vercel origin, and redeploy the API. Verify `TRUST_PROXY` against the live client IP before relying on IP-based rate limits.
 
-For Render Object Storage, copy `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, and `AWS_REGION` from Neon’s environment into the matching Render variables. Keep the bucket private; profile image downloads use short-lived signed URLs. Locally, `neon env pull` writes these values to the ignored root `.env.local`.
-
 ### Environment variables
 
 | Variable | Purpose |
@@ -209,11 +207,6 @@ For Render Object Storage, copy `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `A
 | `SCHEDULAML_TIMEOUT_MS` | Maximum wait for ML recommendations. |
 | `SCHEDULAML_SCORER` | SchedulaML scoring model selection. |
 | `SCHEDULAML_ARTIFACT_VERSION` | SchedulaML model artifact version to load. |
-| `AWS_ACCESS_KEY_ID` | Neon branch-scoped Object Storage access key. |
-| `AWS_SECRET_ACCESS_KEY` | Neon branch-scoped Object Storage secret key. |
-| `AWS_ENDPOINT_URL_S3` | S3-compatible endpoint for the linked Neon branch. |
-| `AWS_REGION` | AWS region of the Neon project and Object Storage service. |
-| `NEON_OBJECT_STORAGE_BUCKET` | Private Neon bucket used for profile images; defaults to `uploads`. |
 | `ADMIN_ORIGIN` | Browser origin allowed for the hosted admin console. |
 | `ADMIN_API_ORIGIN` | Admin API origin used in the console security policy. |
 | `ADMIN_IP_ALLOWLIST` | Comma-separated client addresses permitted for admin routes. |

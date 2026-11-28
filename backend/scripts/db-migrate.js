@@ -40,7 +40,7 @@ async function ensureLedger(client) {
 async function verifyCurrentSchema(client) {
   const required = {
     users: ['id', 'email', 'password_hash', 'platform_role', 'created_at', 'updated_at', 'deleted_at'],
-    profiles: ['id', 'user_id', 'display_name', 'timezone', 'locale', 'avatar_url', 'working_hours', 'created_at', 'updated_at', 'deleted_at'],
+    profiles: ['id', 'user_id', 'display_name', 'timezone', 'locale', 'working_hours', 'created_at', 'updated_at', 'deleted_at'],
     preferences: ['id', 'user_id', 'preferred_break_minutes', 'max_back_to_back', 'preferred_modality'],
     groups: ['id', 'owner_user_id', 'name', 'group_code', 'created_at', 'updated_at', 'deleted_at'],
     schedules: ['id', 'owner_user_id', 'group_id', 'title', 'timezone', 'color', 'created_at', 'updated_at', 'deleted_at'],

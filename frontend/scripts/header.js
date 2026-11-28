@@ -3,7 +3,7 @@
   if (!header) return;
 
   const nameElement = header.querySelector('#header-username-display');
-  const avatarElement = header.querySelector('#avatar');
+  const initialElement = header.querySelector('#user-initial');
 
   if (nameElement) {
     try {
@@ -18,15 +18,15 @@
     }
   }
 
-  function syncAvatar() {
-    if (!nameElement || !avatarElement) return;
+  function syncUserInitial() {
+    if (!nameElement || !initialElement) return;
     const name = nameElement.textContent.trim() || 'User';
-    avatarElement.textContent = name.charAt(0).toUpperCase();
+    initialElement.textContent = name.charAt(0).toUpperCase();
   }
 
-  syncAvatar();
+  syncUserInitial();
   if (nameElement) {
-    new MutationObserver(syncAvatar).observe(nameElement, {
+    new MutationObserver(syncUserInitial).observe(nameElement, {
       childList: true,
       characterData: true,
       subtree: true

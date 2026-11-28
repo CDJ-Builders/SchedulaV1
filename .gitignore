@@ -27,8 +27,6 @@ coverage/
 .env
 .env.*
 *.env
-.env.example
-../.env.example
 !.env.example
 !.env.*.example
 # Local backend overrides; keep blank-value templates versioned.
@@ -36,7 +34,6 @@ backend/.env
 backend/.env.*
 !backend/.env.example
 !backend/.env.*.example
-backend/.env.example
 *.pem
 *.key
 

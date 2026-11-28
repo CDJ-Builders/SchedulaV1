@@ -19,8 +19,13 @@ router.post('/signup', asyncHandler(async (req, res) => {
   if (!isValidPassword(password)) return res.status(400).json({ error: 'Password must be at least 6 characters and include a number, an uppercase letter, and a lowercase letter.' });
 
   try {
-    await authService.signup(normalizedEmail, password);
-    res.status(200).json({ message: 'A 6-digit verification PIN has been sent to your email address.' });
+    const result = await authService.signup(normalizedEmail, password);
+    res.status(200).json({
+      alreadySent: Boolean(result.alreadySent),
+      message: result.alreadySent
+        ? 'A verification PIN is already pending for this email address.'
+        : 'A 6-digit verification PIN has been sent to your email address.'
+    });
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'Server error' });
   }

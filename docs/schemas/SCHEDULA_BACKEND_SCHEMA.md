@@ -43,7 +43,7 @@ flowchart TD
 | Table | Primary Key | Foreign Keys & Cascades | Key Fields & Constraints | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
 | `users` | `id UUID` | None | `email CITEXT UNIQUE`, `password_hash TEXT`, `platform_role TEXT CHECK ('user','admin')`, `deleted_at TIMESTAMPTZ` | Authentication identity & role |
-| `profiles` | `id UUID` | `user_id UUID -> users(id) ON DELETE CASCADE` | `display_name TEXT`, `timezone TEXT DEFAULT 'UTC'`, `locale TEXT DEFAULT 'en-US'`, `avatar_url TEXT`, `working_hours JSONB` | Localization and user settings |
+| `profiles` | `id UUID` | `user_id UUID -> users(id) ON DELETE CASCADE` | `display_name TEXT`, `timezone TEXT DEFAULT 'UTC'`, `locale TEXT DEFAULT 'en-US'`, `working_hours JSONB` | Localization and user settings |
 | `preferences` | `id UUID` | `user_id UUID -> users(id) ON DELETE CASCADE` | 9 pref time bins (`pref_time_0708`..`2224`), 6 pref days (`"PrefMon"`..`"PrefSat"`), 9 avoid time bins, 6 avoid days, `max_back_to_back INTEGER CHECK (0..6)`, `commute_time INTEGER CHECK (>=0)`, `preferred_break_minutes INTEGER CHECK (0..1440)`, `preferred_modality TEXT CHECK ('onsite','online','no preference')` | Smart Scheduling and ML preference features |
 | `schedules` | `id UUID` | `owner_user_id UUID -> users(id) ON DELETE CASCADE`, `group_id UUID -> groups(id) ON DELETE SET NULL` | `title TEXT NOT NULL`, `timezone TEXT DEFAULT 'UTC'`, `color TEXT`, `deleted_at TIMESTAMPTZ` | Calendar schedule container |
 | `schedule_context` | `id UUID` | `schedule_id UUID -> schedules(id) ON DELETE CASCADE` | `context JSONB NOT NULL DEFAULT '{}'` (stores array of weekly recurring blocks) | Schedule metadata & weekly configuration |
@@ -76,8 +76,8 @@ All endpoints in this group require a valid Bearer JWT header: `Authorization: B
 
 | Method | Endpoint | Description | Request / Response Details |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/user-session` | Retrieves user profile and session data | Returns `{ user_id, email, access, name, timezone, locale, avatar_url, working_hours }` |
-| `PUT` | `/api/user/profile` | Updates user display profile or credentials | Body: `{ display_name?, timezone?, locale?, avatar_url?, working_hours?, email?, password? }` |
+| `GET` | `/api/user-session` | Retrieves user profile and session data | Returns `{ user_id, email, access, name, timezone, locale, working_hours }` |
+| `PUT` | `/api/user/profile` | Updates user display profile or credentials | Body: `{ display_name?, timezone?, locale?, working_hours?, email?, password? }` |
 | `DELETE` | `/api/user/profile` | Deletes user account | Cascades deletion to schedules, events, preferences, groups, and tokens |
 | `GET` | `/api/preferences` | Fetches normalized scheduling preferences | Returns preference booleans (`pref_time_*`, `Pref*`, `avoid_time_*`, `Avoid*`), `max_back_to_back`, `commute_time`, `preferred_break_minutes`, `preferred_modality` |
 | `PUT` | `/api/preferences` | Updates scheduling preferences | Validates `max_back_to_back` (0–6), `commute_time` (>=0), `preferred_break_minutes` (0–1440), and `preferred_modality` (`'onsite' \| 'online' \| 'no preference'`) |

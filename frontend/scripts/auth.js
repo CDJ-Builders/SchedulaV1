@@ -450,10 +450,6 @@ function setSignupButtonLabel(label) {
 if (signupButton) {
   signupButton.addEventListener('click', async () => {
     if (signupRequestInFlight) return;
-    const email = document.querySelector('input[type="email"]').value.trim();
-    const password = document.querySelectorAll('input[type="password"]')[0].value.trim();
-    const confirmPassword = document.querySelectorAll('input[type="password"]')[1].value.trim();
-
     const showSignupMessage = (text, error = false) => {
       if (error) {
         if (typeof window.errorPopup === 'function') window.errorPopup(text, 'Unable to sign up');
@@ -463,6 +459,21 @@ if (signupButton) {
       if (typeof window.successPopup === 'function') window.successPopup(text, 'Verification email sent');
       else window.alert(text, 'Verification email sent');
     };
+
+    const emailInput = document.getElementById('signup-email');
+    if (!emailInput) {
+      showSignupMessage('The signup form could not be loaded. Refresh the page and try again.', true);
+      return;
+    }
+    const email = emailInput.value.trim();
+    const passwordInput = document.getElementById('signup-password');
+    const confirmPasswordInput = document.getElementById('signup-confirm-password');
+    if (!passwordInput || !confirmPasswordInput) {
+      showSignupMessage('The password fields could not be loaded. Refresh the page and try again.', true);
+      return;
+    }
+    const password = passwordInput.value.trim();
+    const confirmPassword = confirmPasswordInput.value.trim();
 
     if (signupVerificationPending) {
       const pin = document.getElementById('signup-pin').value.trim();
@@ -479,12 +490,16 @@ if (signupButton) {
         });
         const verifyData = await verifyResponse.json();
         if (!verifyResponse.ok) { showSignupMessage(verifyData.error || 'Email verification failed.', true); return; }
+        // Verification creates the account and deletes its pending PIN row.
+        // Do not let a later login failure prompt the user to reuse that PIN.
+        signupVerified = true;
+        signupVerificationPending = false;
         const loginResponse = await fetch(`${window.APP_CONFIG.API_BASE}/login`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })
         });
         const loginData = await loginResponse.json();
-        if (!loginResponse.ok) { showSignupMessage(loginData.error || 'Account created. Please log in.', true); return; }
+        if (!loginResponse.ok) { showSignupMessage('Your email is verified and your account was created. Please log in.', true); return; }
         localStorage.setItem('token', loginData.token);
         if (loginData.refreshToken) localStorage.setItem('refreshToken', loginData.refreshToken);
         localStorage.setItem('user', JSON.stringify(loginData.user));
@@ -496,7 +511,10 @@ if (signupButton) {
           window.alert('Your email has been verified. Continue to set up your account.', 'Email verified');
           continueToSetup();
         }
-      } catch (error) { showSignupMessage('Email verification failed: ' + error.message, true); }
+      } catch (error) {
+        if (signupVerified) showSignupMessage('Your email is verified and your account was created. Please log in.', true);
+        else showSignupMessage('Email verification failed: ' + error.message, true);
+      }
       finally {
         signupRequestInFlight = false;
         signupButton.classList.remove('is-processing');
@@ -557,7 +575,9 @@ if (signupButton) {
       if (signupTermsCheckbox) signupTermsCheckbox.disabled = true;
       document.getElementById('signup-subtitle').textContent = `Enter the 6-digit PIN sent to ${email}.`;
       setSignupButtonLabel('Verify Email');
-      showSignupMessage('We sent a 6-digit verification PIN to your email address.');
+      showSignupMessage(signupData.alreadySent
+        ? 'A PIN is already pending. Use the latest email; it expires 15 minutes after it was sent.'
+        : 'We sent a 6-digit verification PIN to your email address.');
     } catch (error) {
       showSignupMessage('Signup failed: ' + error.message, true);
     } finally {

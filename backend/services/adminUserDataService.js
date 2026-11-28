@@ -95,7 +95,7 @@ async function getUserConfiguration(req, userId) {
     if (!accountResult.rowCount) return { value: null, audit: { not_found: true } };
 
     const profileResult = await client.query(
-      `SELECT id, display_name, timezone, locale, avatar_url, working_hours,
+      `SELECT id, display_name, timezone, locale, working_hours,
               created_at, updated_at, deleted_at
          FROM profiles WHERE user_id = $1`,
       [userId]

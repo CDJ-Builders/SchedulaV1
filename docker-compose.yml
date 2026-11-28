@@ -14,12 +14,13 @@ x-api-env: &api-env
   ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
   SCHEDULAML_URL: http://schedulaml:8001
   SCHEDULAML_API_KEY: ${SCHEDULAML_API_KEY:?set SCHEDULAML_API_KEY in .env}
-  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
-  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
-  AWS_ENDPOINT_URL_S3: ${AWS_ENDPOINT_URL_S3:-}
-  AWS_REGION: ${AWS_REGION:-}
-  NEON_OBJECT_STORAGE_BUCKET: ${NEON_OBJECT_STORAGE_BUCKET:-uploads}
   SMART_SCHEDULE_ENABLED: ${SMART_SCHEDULE_ENABLED:-true}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  FROM_EMAIL: ${FROM_EMAIL:-}
 
 services:
   postgres:
@@ -31,7 +32,8 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:5432:5432"
+      # Avoid common local/reserved 5432 conflicts. Override with POSTGRES_HOST_PORT if needed.
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -54,7 +56,8 @@ services:
       <<: *api-env
       PORT: "3000"
     ports:
-      - "3000:3000"
+      # Keep the API local-only and avoid conflicts with apps already using 3000.
+      - "127.0.0.1:${API_HOST_PORT:-3001}:3000"
     depends_on:
       postgres:
         condition: service_healthy

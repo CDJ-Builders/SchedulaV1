@@ -37,7 +37,6 @@ CREATE TABLE IF NOT EXISTS profiles (
   display_name TEXT,
   timezone TEXT NOT NULL DEFAULT 'UTC',
   locale TEXT NOT NULL DEFAULT 'en-US',
-  avatar_url TEXT,
   working_hours JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -49,7 +49,6 @@ Stores localized presentation details and working hour configurations.
 - `display_name` (`TEXT`, NULL): User's public display name.
 - `timezone` (`TEXT`, NOT NULL, DEFAULT `'UTC'`): IANA timezone string (e.g. `'Asia/Manila'`).
 - `locale` (`TEXT`, NOT NULL, DEFAULT `'en-US'`)
-- `avatar_url` (`TEXT`, NULL)
 - `working_hours` (`JSONB`, NOT NULL, DEFAULT `'{}'::jsonb`)
 - Standard audit timestamps: `created_at`, `updated_at`, `deleted_at`.
 

@@ -63,7 +63,7 @@ Indexes: unique email; partial index on active users by `deleted_at`.
 
 #### `profiles`
 
-`id uuid PK`; `user_id uuid NOT NULL UNIQUE FK users`; `display_name text`; `timezone text NOT NULL DEFAULT 'UTC'`; `locale text NOT NULL DEFAULT 'en-US'`; `avatar_url text`; `working_hours jsonb NOT NULL DEFAULT '{}'`. Standard audit timestamps.
+`id uuid PK`; `user_id uuid NOT NULL UNIQUE FK users`; `display_name text`; `timezone text NOT NULL DEFAULT 'UTC'`; `locale text NOT NULL DEFAULT 'en-US'`; `working_hours jsonb NOT NULL DEFAULT '{}'`. Standard audit timestamps.
 
 Indexes: unique user FK and active user lookup.
 

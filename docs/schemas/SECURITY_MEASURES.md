@@ -32,7 +32,7 @@
 
 ### Information Collected or Stored
 * *Authentication Credentials:* Lowercased email address, salted Blowfish/bcrypt password hash (password_hash), SHA-256 hashes of issued refresh tokens (token_hash), password reset PINs, and token expiry timestamps.
-* *User Profile & Identification Data:* User UUID, display name, avatar URL, timezone, and locale settings.
+* *User Profile & Identification Data:* User UUID, display name, timezone, and locale settings.
 * *Preferences & Availability:* Working hours, preferred and avoided scheduling windows, buffer times, modality preferences, and conflict tolerance parameters.
 * *Scheduling Data:* Schedule titles, group affiliations, event start and end UTC timestamps (start_at, end_at), locations, recurrence rules, event categories, and private notes.
 

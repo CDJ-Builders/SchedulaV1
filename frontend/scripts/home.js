@@ -5,7 +5,7 @@
         return;
       }
 
-      // Update the greeting and avatar when auth.js finishes loading the username.
+      // Update the greeting and account initial when auth.js finishes loading the username.
       var nameEl = document.getElementById('header-username-display');
       var periodEl = document.getElementById('greet-period');
       var whoEl = document.getElementById('greet-name');
