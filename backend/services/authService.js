@@ -32,6 +32,7 @@ async function signup(email, password) {
      ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash,
        pin_hash = EXCLUDED.pin_hash, expires_at = EXCLUDED.expires_at, created_at = CURRENT_TIMESTAMP
      WHERE pending_signups.expires_at <= CURRENT_TIMESTAMP
+        OR pending_signups.created_at <= CURRENT_TIMESTAMP - INTERVAL '30 seconds'
      RETURNING email`,
     [email, password, hashToken(pin)]
   );
@@ -43,6 +44,38 @@ async function signup(email, password) {
     throw error;
   }
   return { alreadySent: false };
+}
+
+async function resendSignupPin(email) {
+  const pin = nodeCrypto.randomInt(100000, 1000000).toString();
+  const pending = await pool.query(
+    `UPDATE pending_signups
+        SET pin_hash = $2, expires_at = CURRENT_TIMESTAMP + INTERVAL '15 minutes', created_at = CURRENT_TIMESTAMP
+      WHERE email = LOWER($1)
+        AND expires_at > CURRENT_TIMESTAMP
+        AND created_at <= CURRENT_TIMESTAMP - INTERVAL '30 seconds'
+      RETURNING email`,
+    [email, hashToken(pin)]
+  );
+  if (!pending.rowCount) {
+    const state = await pool.query(
+      `SELECT expires_at > CURRENT_TIMESTAMP AS active,
+              created_at > CURRENT_TIMESTAMP - INTERVAL '30 seconds' AS cooling_down
+         FROM pending_signups WHERE email = LOWER($1)`,
+      [email]
+    );
+    const error = new Error(!state.rowCount || !state.rows[0].active
+      ? 'No active signup PIN was found. Please start signup again.'
+      : 'Please wait 30 seconds between PIN requests.');
+    error.status = !state.rowCount || !state.rows[0].active ? 400 : 429;
+    throw error;
+  }
+  try {
+    await sendSignupPinEmail(email, pin);
+  } catch (error) {
+    await pool.query('DELETE FROM pending_signups WHERE email = LOWER($1) AND pin_hash = $2', [email, hashToken(pin)]);
+    throw error;
+  }
 }
 
 async function verifySignup(email, pin) {
@@ -231,4 +264,4 @@ async function resetPassword(resetPin, email, password) {
   await pool.query('UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE id = $1', [result.rows[0].id]);
 }
 
-module.exports = { signup, verifySignup, login, refresh, logout, forgotPassword, resendResetPin, resetPassword };
+module.exports = { signup, resendSignupPin, verifySignup, login, refresh, logout, forgotPassword, resendResetPin, resetPassword };

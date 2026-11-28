@@ -31,6 +31,17 @@ router.post('/signup', asyncHandler(async (req, res) => {
   }
 }));
 
+router.post('/resend-signup-pin', asyncHandler(async (req, res) => {
+  const normalizedEmail = normalizeEmail(req.body.email);
+  if (!isPlausibleEmail(normalizedEmail)) return res.status(400).json({ error: 'A valid email is required.' });
+  try {
+    await authService.resendSignupPin(normalizedEmail);
+    res.json({ message: 'A new signup verification PIN has been sent.' });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message || 'Server error' });
+  }
+}));
+
 /**
  * POST /api/verify-signup
  * Auth: Public; submitted tokens are required for refresh and logout.

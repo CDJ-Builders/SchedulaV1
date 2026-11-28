@@ -454,6 +454,47 @@ if (loginButton) {
 // Signup Event Trigger
 let signupVerificationPending = false;
 let signupRequestInFlight = false;
+const resendSignupPinBtn = document.getElementById('resend-signup-pin-btn');
+let signupPinCooldownTimer = null;
+
+function startSignupPinCooldown() {
+  if (!resendSignupPinBtn) return;
+  if (signupPinCooldownTimer) window.clearInterval(signupPinCooldownTimer);
+  resendSignupPinBtn.hidden = false;
+  resendSignupPinBtn.disabled = true;
+  let remaining = 30;
+  resendSignupPinBtn.textContent = `Resend PIN in ${remaining} seconds`;
+  signupPinCooldownTimer = window.setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      window.clearInterval(signupPinCooldownTimer);
+      signupPinCooldownTimer = null;
+      resendSignupPinBtn.disabled = false;
+      resendSignupPinBtn.textContent = 'Resend PIN';
+    } else resendSignupPinBtn.textContent = `Resend PIN in ${remaining} seconds`;
+  }, 1000);
+}
+
+if (resendSignupPinBtn) resendSignupPinBtn.addEventListener('click', async () => {
+  const email = document.getElementById('signup-email')?.value.trim();
+  if (!email || resendSignupPinBtn.disabled) return;
+  resendSignupPinBtn.disabled = true;
+  try {
+    const response = await fetch(`${window.APP_CONFIG.API_BASE}/resend-signup-pin`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const data = await readAuthResponse(response);
+    if (!response.ok) throw new Error(data.error || 'Could not resend PIN.');
+    startSignupPinCooldown();
+    if (typeof window.successPopup === 'function') window.successPopup('A new verification PIN has been sent.', 'PIN sent');
+    else window.alert('A new verification PIN has been sent.', 'PIN sent');
+  } catch (error) {
+    resendSignupPinBtn.disabled = false;
+    if (typeof window.errorPopup === 'function') window.errorPopup(error.message, 'Unable to resend PIN');
+    else window.alert(error.message, 'Unable to resend PIN', 'error');
+  }
+});
 let signupVerified = false;
 function setSignupButtonDisabled(disabled) {
   if (!signupButton) return;
@@ -605,6 +646,7 @@ if (signupButton) {
       document.getElementById('signup-password-group').hidden = true;
       document.getElementById('signup-confirm-password-group').hidden = true;
       document.getElementById('signup-pin-group').style.display = 'grid';
+      startSignupPinCooldown();
       if (signupTermsGroup) signupTermsGroup.hidden = true;
       if (signupTermsCheckbox) signupTermsCheckbox.disabled = true;
       document.getElementById('signup-subtitle').textContent = `Enter the 6-digit PIN sent to ${email}.`;
