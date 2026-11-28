@@ -1,12 +1,37 @@
+# Version control and tooling
 .git
 .github
+.vscode
+.idea
+.agent
+.agents
+.codex
+.graphify*
+graphify-out
+skills-lock.json
+tools
+k8s
+
+# Dependencies and caches
 **/node_modules
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+
+# Secrets (keep the template)
 **/.env
 **/.env.*
 !**/.env.example
+
+# Logs and OS files
+**/*.log
+**/.DS_Store
+**/Thumbs.db
+**/*.suo
+**/*.user
+
+# Not needed by the API image
 schedulaml
 docs
-k8s
 *.md
-.vscode
-.idea
+backend/test

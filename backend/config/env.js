@@ -1,7 +1,8 @@
 const path = require('path');
 const { parseTrustProxy } = require('./trustProxy');
 // This should be the very first thing required in db-server.js
-require('dotenv').config({ path: path.join(__dirname, '../.env') });
+const dotenv = require('dotenv');
+dotenv.config({ path: [path.join(__dirname, '../.env'), path.join(__dirname, '../../.env.local')] });
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -23,6 +24,7 @@ module.exports = {
   SCHEDULAML_URL: process.env.SCHEDULAML_URL || 'http://127.0.0.1:8001',
   SCHEDULAML_API_KEY: process.env.SCHEDULAML_API_KEY || '',
   SCHEDULAML_TIMEOUT_MS: Math.min(Math.max(parseInt(process.env.SCHEDULAML_TIMEOUT_MS, 10) || 5000, 250), 15000),
+  NEON_OBJECT_STORAGE_BUCKET: process.env.NEON_OBJECT_STORAGE_BUCKET || 'uploads',
   SMART_SCHEDULE_ENABLED: process.env.SMART_SCHEDULE_ENABLED === 'true',
   APP_VERSION: process.env.APP_VERSION || 'unknown',
   APP_COMMIT: process.env.APP_COMMIT || 'unknown',

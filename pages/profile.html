@@ -65,6 +65,14 @@
                 <div class="profile-info-list-col pf-fields">
                   <label class="profile-info-field-wrapper pf-field">Display name<input id="profile-display-name" type="text"></label>
                   <label class="profile-info-field-wrapper pf-field">Email<input id="profile-email" type="email"></label>
+                  <div class="profile-avatar-setting">
+                    <img id="profile-avatar-preview" alt="Current profile image" hidden>
+                    <label class="profile-info-field-wrapper pf-field" for="profile-avatar-file">Profile image
+                      <input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
+                    </label>
+                    <button id="upload-profile-avatar" class="btn-primary" type="button">Upload image</button>
+                    <p id="profile-avatar-status" role="status">PNG, JPEG, or WebP; maximum 2 MB.</p>
+                  </div>
                   <div class="profile-password-link-wrapper"><span><a href="forgot-password.html">Change password?</a></span></div>
                   <button id="save-profile-btn" class="btn-primary btn-save" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /></svg>Save Profile</button>
                 </div>

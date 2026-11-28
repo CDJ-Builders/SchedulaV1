@@ -13,19 +13,36 @@ tools/PROGRESS.md
 tools/AGENTS.md
 docs/GRAPHIFY_CODEBASE_INDEX.md
 
-# ── Dependencies ──────────────────────────────────────────────
+# ── Dependencies & caches ─────────────────────────────────────
 node_modules/
-schedulaml/.venv/
-schedulaml/.venv313/
-schedulaml/.uv-cache/
-schedulaml/**/__pycache__/
-schedulaml/.pytest_cache/
+.venv/
+.venv313/
+.uv-cache/
+__pycache__/
+.pytest_cache/
 *.py[cod]
+coverage/
 
-# ── Environment & secrets ───────────────────────────────────── 
+# ── Environment & secrets ─────────────────────────────────────
 .env
-.env.local
-.env.*.local
+.env.*
+*.env
+.env.example
+../.env.example
+!.env.example
+!.env.*.example
+# Local backend overrides; keep blank-value templates versioned.
+backend/.env
+backend/.env.*
+!backend/.env.example
+!backend/.env.*.example
+backend/.env.example
+*.pem
+*.key
+
+# ── Docker & deploy tooling ───────────────────────────────────
+docker-compose.override.yml
+.vercel/
 
 # ── Logs ──────────────────────────────────────────────────────
 *.log
@@ -41,5 +58,6 @@ Thumbs.db
 *.suo
 *.user
 
-# ── Kubernetes Files ──────────────────────────────────────────────
+# ── Kubernetes Files ──────────────────────────────────────────
 k8s/
+.neon

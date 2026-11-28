@@ -18,6 +18,31 @@ async function getSession(userId) {
   return result.rows[0];
 }
 
+async function getAvatarReference(userId) {
+  const result = await pool.query(
+    'SELECT avatar_url FROM profiles WHERE user_id = $1 AND deleted_at IS NULL',
+    [userId]
+  );
+  if (!result.rows.length) {
+    const error = new Error('User profile not found');
+    error.status = 404;
+    throw error;
+  }
+  return result.rows[0].avatar_url;
+}
+
+async function setAvatarReference(userId, reference) {
+  const result = await pool.query(
+    'UPDATE profiles SET avatar_url = $2 WHERE user_id = $1 AND deleted_at IS NULL RETURNING user_id',
+    [userId, reference]
+  );
+  if (!result.rows.length) {
+    const error = new Error('User profile not found');
+    error.status = 404;
+    throw error;
+  }
+}
+
 /** Update the user's profile and optional account credentials. @param {string} userId @param {object} input @returns {Promise<object>} @throws {Error} */
 async function updateProfile(userId, { display_name, timezone, locale, avatar_url, working_hours, email, password }) {
   const client = await pool.connect();
@@ -289,6 +314,8 @@ async function updatePreferences(userId, input) {
 
 module.exports = {
   getSession,
+  getAvatarReference,
+  setAvatarReference,
   updateProfile,
   deleteProfile,
   getPreferences,

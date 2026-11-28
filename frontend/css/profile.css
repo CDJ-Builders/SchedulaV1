@@ -901,6 +901,26 @@ body.pf .profile-account-panel {
   min-height: 680px;
 }
 
+body.pf .profile-avatar-setting {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 14px;
+}
+
+body.pf .profile-avatar-setting img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  grid-row: span 2;
+}
+
+body.pf .profile-avatar-setting p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 body.pf .profile-carousel {
   position: relative;
   display: flex;

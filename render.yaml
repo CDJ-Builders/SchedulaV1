@@ -43,6 +43,16 @@ services:
         sync: false
       - key: SCHEDULAML_TIMEOUT_MS
         value: "15000"
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: NEON_OBJECT_STORAGE_BUCKET
+        value: uploads
       - key: TRUST_PROXY           # Vercel rewrite + Render proxy; verify by logging req.ip
         value: "2"
       - key: ADMIN_ORIGIN          # e.g. https://schedula.vercel.app
