@@ -36,7 +36,9 @@ module.exports = {
     HOST: process.env.SMTP_HOST,
     PORT: parseInt(process.env.SMTP_PORT, 10),
     USER: process.env.SMTP_USER,
-    PASS: process.env.SMTP_PASS,
+    // Google displays app passwords in groups; remove presentation whitespace
+    // so pasted credentials are sent to SMTP as the actual 16-character key.
+    PASS: process.env.SMTP_PASS?.replace(/\s+/g, ''),
     SECURE: process.env.SMTP_SECURE === 'true',
     FROM: process.env.FROM_EMAIL
   }

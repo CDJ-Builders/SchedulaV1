@@ -8,6 +8,16 @@
 const SCHEDULA_HANDOFF_PREFIX = 'schedula-auth-handoff:';
 let bootstrappedToken = null;
 
+async function readAuthResponse(response) {
+  const body = await response.text();
+  try {
+    return body ? JSON.parse(body) : {};
+  } catch {
+    const summary = body.replace(/\s+/g, ' ').slice(0, 180);
+    throw new Error(`The server returned a non-JSON response (${response.status}). ${summary || 'Response body was empty.'}`);
+  }
+}
+
 function storeSessionHandoff(token, user) {
   if (token) {
     bootstrappedToken = token;
@@ -415,7 +425,7 @@ if (loginButton) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      const data = await response.json();
+      const data = await readAuthResponse(response);
       if (response.ok) {
         localStorage.setItem('token', data.token);
         if (data.refreshToken) {
@@ -512,7 +522,7 @@ if (signupButton) {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, pin })
         });
-        const verifyData = await verifyResponse.json();
+        const verifyData = await readAuthResponse(verifyResponse);
         if (!verifyResponse.ok) { showSignupMessage(verifyData.error || 'Email verification failed.', true); return; }
         // Verification creates the account and deletes its pending PIN row.
         // Do not let a later login failure prompt the user to reuse that PIN.
@@ -522,7 +532,7 @@ if (signupButton) {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })
         });
-        const loginData = await loginResponse.json();
+        const loginData = await readAuthResponse(loginResponse);
         if (!loginResponse.ok) { showSignupMessage('Your email is verified and your account was created. Please log in.', true); return; }
         localStorage.setItem('token', loginData.token);
         if (loginData.refreshToken) localStorage.setItem('refreshToken', loginData.refreshToken);
@@ -584,7 +594,7 @@ if (signupButton) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      const signupData = await signupResponse.json();
+      const signupData = await readAuthResponse(signupResponse);
 
       if (!signupResponse.ok) {
         showSignupMessage(signupData.error || 'Signup failed.', true);
@@ -664,7 +674,7 @@ if (forgotSubmitBtn) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
       });
-      const data = await response.json();
+      const data = await readAuthResponse(response);
 
       if (response.status === 404 || (data && data.exists === false)) {
         forgotSubmitBtn.disabled = false;
@@ -730,7 +740,7 @@ if (resendResetPinBtn) resendResetPinBtn.addEventListener('click', async () => {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: document.getElementById('reset-email').value.trim() })
     });
-    const data = await response.json();
+    const data = await readAuthResponse(response);
     if (!response.ok) throw new Error(data.error || 'Could not resend PIN.');
     showMessage('A new verification PIN has been sent.', false, 'PIN sent');
     let remaining = 30;
@@ -785,7 +795,7 @@ if (resetSubmitBtn) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, pin, password })
       });
-      const data = await response.json();
+      const data = await readAuthResponse(response);
       if (response.ok) {
         showMessage(
           'Your password has been reset successfully. You can now sign in with your new password.',
