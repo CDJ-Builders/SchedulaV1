@@ -72,8 +72,6 @@ Natural Language Processing Integration
 Browser → Vercel frontend → Render API → Neon PostgreSQL
                                   └──→ Render SchedulaML
 ```
-
-The Render services are configured in [`render.yaml`](render.yaml), Vercel routing in [`vercel.json`](vercel.json), and the Docker builds in [`Dockerfile`](Dockerfile) and [`schedulaml/Dockerfile`](schedulaml/Dockerfile). The full [Local and Production Deployment guide](docs/plans/DEPLOYMENT_PLAN.md) covers provisioning, secrets, migrations, admin bootstrap, and release verification.
 ---
 
 ## 📂 Project Structure
@@ -90,12 +88,12 @@ schedula/
 │   ├── config/                   # DB pool, env validation, retention & health thresholds
 │   ├── middleware/               # JWT auth, RBAC, step-up, network guard, metrics, validation
 │   ├── routes/                   # API routers (admin, auth, schedules, teams, user)
-│   ├── scripts/                  # DB setup, migrations, resets, super-admin & demo seeders
+│   ├── scripts/                  # DB setup, migrations, resets, Neon verification & seeders
 │   ├── services/                 # Business logic (auth, schedules, teams, recommendations, admin, audit)
 │   ├── sql/
 │   │   ├── 1setup.sql            # Initial database setup script
-│   │   └── migrations/           # Reversible SQL migrations (001_schedula_schema through 015)
-│   ├── test/                     # Backend test suite (admin, plotterModel, recommendation, teams)
+│   │   └── migrations/           # Reversible SQL migrations (001_schedula_schema through 017)
+│   ├── test/                     # Backend test suite (admin, dbConfig, plotterModel, recommendation, teams, trustProxy)
 │   ├── utils/                    # Async handler, email, helpers, logger, password policy
 │   ├── db-server.js              # Express application bootstrap & route mounting
 │   └── package.json
@@ -109,6 +107,9 @@ schedula/
 │   ├── artifacts/
 │   │   └── 1.1.0/                # Versioned LightGBM & GradientBoosting model bundles & manifest
 │   ├── tests/                    # Pytest suite (adapter, regression, feature contract, scoring)
+│   ├── Dockerfile                # Container build for Render SchedulaML service
+│   ├── MODEL_CARD.md             # Model documentation & evaluation metrics
+│   ├── README.md                 # SchedulaML service guide
 │   ├── requirements.txt
 │   ├── start.ps1                 # Python 3.13 launcher script
 │   └── start.bat                 # Windows launcher script
@@ -130,15 +131,22 @@ schedula/
 │   ├── ARCHITECTURE.md           # Frontend, backend, and SchedulaML flow
 │   ├── CONTRIBUTING.md           # Development and migration workflow
 │   ├── admin/                    # Admin API and operations guide
-│   ├── plans/                    # Migration guides, audits & UI/UX plans (incl. UIUX_AUDIT/)
+│   ├── archive/                  # Archived historical audits (REFACTOR_AUDIT.md)
+│   ├── plans/                    # Deployment, DB, SchedulaML & UI plans (incl. ui/)
 │   ├── schemas/                  # Backend, DB, security & SchedulaML contract specifications
 │   ├── scrum/                    # Agile SCRUM logs, requirements & proposals
 │   └── TODO.md                   # Development backlog and task tracking
 ├── assets/                       # Static branding images, icons, and diagrams
-├── scripts/                      # Repository maintenance scripts
-│   └── check-html-assets.js      # Check local HTML scripts and stylesheets
+├── scripts/                      # Repository build & verification scripts
+│   └── build.js                  # JavaScript syntax & Neon config check
+├── Dockerfile                    # Container build for Render API service
+├── docker-compose.yml            # Local full-stack Docker orchestration
 ├── index.html                    # Public landing page
-└── README.md                     # Project overview and reference guide
+├── neon.ts                       # Neon project configuration
+├── package.json                  # Root build scripts
+├── README.md                     # Project overview and reference guide
+├── render.yaml                   # Render service definitions
+└── vercel.json                   # Vercel static hosting & API rewrite config
 ```
 
 ---

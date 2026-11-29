@@ -2,7 +2,7 @@
 
 ## Branches
 
-Use short descriptive branch names with the `codex/` prefix for Codex changes, for example `codex/fix-schedule-export`.
+Use short descriptive branch names with the `dev/` prefix for development changes, for example `dev/fix-schedule-export`.
 
 ## Verify changes
 
