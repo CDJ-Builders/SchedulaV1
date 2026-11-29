@@ -1,4 +1,4 @@
-.time-picker { position:relative; width:100%; }
+.time-picker { position:relative; width:100%; font-variant-numeric:tabular-nums; }
 .time-picker-native { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
 .time-picker-trigger { box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; width:100%; min-height:48px; padding:0 14px; border:2px solid var(--plum,#2a1245); border-radius:12px; background:var(--input-bg,#fff); color:var(--plum,#2a1245); box-shadow:inset 0 2px 4px rgba(42,18,69,.14); font-family:inherit; font-size:15px; line-height:1.3; text-align:left; cursor:pointer; transition:border-color .16s,box-shadow .16s,background .16s; }
 .time-picker-trigger:hover,.time-picker-trigger:focus-visible,.time-picker-trigger.is-open { border-color:var(--purple,#62298a); outline:none; box-shadow:inset 0 2px 4px rgba(42,18,69,.08),0 0 0 3px rgba(98,41,138,.15); }
@@ -18,7 +18,7 @@
 .time-picker-wheel-toggle { box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:4px; width:100%; min-height:40px; padding:4px 6px; border:1px solid rgba(98,41,138,.22); border-radius:10px; background:var(--surface-white,#fff); color:var(--plum,#2a1245); box-shadow:inset 0 1px 3px rgba(42,18,69,.08); font-family:inherit; font-size:17px; font-weight:800; cursor:pointer; }
 .time-picker-wheel-toggle[hidden] { display:none; }
 .time-picker-wheel-toggle:hover,.time-picker-wheel-toggle:focus-visible,.time-picker-wheel-field.is-expanded .time-picker-wheel-toggle { border-color:var(--purple,#62298a); background:var(--lav-light,#e6d6f1); outline:2px solid rgba(98,41,138,.14); }
-.time-picker-wheel-toggle svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.time-picker-wheel-toggle svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; transition:transform var(--dur-ui,180ms) var(--ease-out,cubic-bezier(.23,1,.32,1)); }
 .time-picker-wheel-toggle[aria-expanded="true"] svg { transform:rotate(180deg); }
 .time-picker-wheel { box-sizing:border-box; width:100%; height:200px; margin-top:7px; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:y mandatory; scrollbar-width:none; border-top:1px solid rgba(98,41,138,.14); border-bottom:1px solid rgba(98,41,138,.14); background:linear-gradient(180deg,rgba(230,214,241,.12),transparent 30%,transparent 70%,rgba(230,214,241,.12)); mask-image:linear-gradient(180deg,transparent 0%,#000 16%,#000 84%,transparent 100%); }
 .time-picker-wheel::-webkit-scrollbar { display:none; }

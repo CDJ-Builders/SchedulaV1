@@ -43,10 +43,11 @@
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
-    border-top: 0;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
+    border-top: 1px solid var(--line, rgba(42, 18, 69, 0.14));
+    background: var(--glass, rgba(255, 255, 255, 0.88));
+    box-shadow: 0 -8px 24px var(--shadow-tint, rgba(42, 18, 69, 0.10));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
   body.has-mobile-nav .mobile-primary-nav a {
     min-width: 0;
@@ -78,7 +79,7 @@
   body.has-mobile-nav .plotter-canvas-wrapper:focus-visible,
   body.has-mobile-nav .teams-page .board:focus-visible { outline: 3px solid #62298a; outline-offset: 3px; }
   body.has-mobile-nav .teams-page .board { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
-  body.has-mobile-nav :is(.plotter-tab,.form-actions button,.builder-toolbar button,.page-content button) { min-height: 44px; }
+  body.has-mobile-nav :is(.plotter-tab,.form-actions button,.builder-toolbar button,.page-content button:not(.color-swatch)) { min-height: 44px; }
   body.has-mobile-nav :is(dialog,.team-dialog,.preferences-dialog,.team-proposal-review-dialog,.team-smart-schedule-dialog,.no-team-dialog) {
     max-width: calc(100vw - 24px) !important;
     max-height: calc(100dvh - 24px - env(safe-area-inset-top,0px)) !important;

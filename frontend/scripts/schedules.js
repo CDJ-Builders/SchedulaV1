@@ -138,14 +138,22 @@ smartScheduleTitle.addEventListener('input', () => {
 });
 smartScheduleModality.addEventListener('change', () => {
   eventModalityInput.value = smartScheduleModality.value;
+  eventModalityInput.dispatchEvent(new Event('change', { bubbles: true }));
   updateUnaddedBlockTip();
   updateSmartScheduleEligibility();
 });
 
+function syncControlValue(element, value) {
+  if (!element) return;
+  element.value = value;
+  if (element.tagName === 'INPUT') element.dispatchEvent(new Event('input', { bubbles: true }));
+  element.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 function chooseRecommendation(item, rank) {
-  document.getElementById('event-weekdays').value = item.weekday;
-  document.getElementById('event-start').value = item.start_time;
-  document.getElementById('event-end').value = item.end_time;
+  syncControlValue(document.getElementById('event-weekdays'), item.weekday);
+  syncControlValue(document.getElementById('event-start'), item.start_time);
+  syncControlValue(document.getElementById('event-end'), item.end_time);
   updateUnaddedBlockTip();
   smartScheduleDialog.close();
   setMessage('');
