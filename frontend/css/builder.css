@@ -1079,6 +1079,7 @@ dialog.smart-schedule-dialog.edit-weekly-block-dialog { position:fixed; inset:0;
   border-radius: 7px;
   background: #2a1245;
   color: #fff;
+  -webkit-text-fill-color: #fff;
   font-size: 12px;
   font-weight: 800;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 0 #160a24;

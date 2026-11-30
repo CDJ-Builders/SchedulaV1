@@ -63,11 +63,16 @@
     title = title || defaultTitle;
 
     // Purge outdated modal components
-    const existing = document.querySelector('.custom-modal-overlay');
-    if (existing) existing.remove();
+    const existing = document.querySelector('.custom-popup-overlay');
+    if (existing) {
+      if (existing.open) existing.close();
+      existing.remove();
+    }
 
-    const overlay = document.createElement('div');
-    overlay.className = 'custom-modal-overlay';
+    const activeModal = document.querySelector('dialog:modal');
+    const previousFocus = document.activeElement;
+    const overlay = document.createElement('dialog');
+    overlay.className = 'custom-modal-overlay custom-popup-overlay';
     overlay.innerHTML = `
       <div class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="cmod-title">
         <div class="custom-modal-icon ${iconClass}">${iconHtml}</div>
@@ -78,8 +83,8 @@
         </div>
       </div>
     `;
-    document.body.appendChild(overlay);
-    setTimeout(() => overlay.classList.add('active'), 10);
+    (activeModal || document.body).appendChild(overlay);
+    overlay.showModal();
 
     const close = () => {
       if (overlay.dataset.closing === 'true') return;
@@ -87,18 +92,33 @@
       overlay.classList.add('is-closing');
       overlay.classList.remove('active');
       setTimeout(() => {
+        if (overlay.open) overlay.close();
         overlay.remove();
+        document.removeEventListener('keydown', onEscape, true);
+        overlay.removeEventListener('cancel', onModalCancel);
+        if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') previousFocus.focus();
         if (typeof onClose === 'function') onClose();
       }, 150);
     };
 
+    const onEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      close();
+    };
+    const onModalCancel = (event) => {
+      event.preventDefault();
+      close();
+    };
+    document.addEventListener('keydown', onEscape, true);
+    overlay.addEventListener('cancel', onModalCancel);
+    setTimeout(() => {
+      overlay.classList.add('active');
+      overlay.querySelector('#custom-alert-ok').focus();
+    }, 10);
+
     overlay.querySelector('#custom-alert-ok').addEventListener('click', close);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-    document.addEventListener('keydown', function onEscape(event) {
-      if (event.key !== 'Escape') return;
-      close();
-      document.removeEventListener('keydown', onEscape);
-    });
   };
 
   window.successPopup = function (message, title, onClose) {

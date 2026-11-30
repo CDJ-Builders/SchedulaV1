@@ -223,11 +223,12 @@
   scrollbar-color: #b596c8 #f7f3fa;
 }
 
-.custom-dropdown-menu--dialog {
-  position:fixed;
-  z-index:110;
-  min-width:0;
-  max-width:calc(100vw - 24px);
+.custom-dropdown-menu.custom-dropdown-menu--dialog,
+.custom-dropdown-menu.custom-dropdown-menu--viewport {
+  position: fixed;
+  z-index: 110;
+  min-width: 0;
+  max-width: calc(100vw - 24px);
 }
 
 .custom-dropdown-menu[hidden] {
@@ -287,6 +288,19 @@
   padding-top: 10px;
   color: var(--purple, #62298a);
   font-weight: 800;
+}
+
+.custom-dropdown-item-content {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+
+.custom-dropdown-action-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .custom-dropdown-check {

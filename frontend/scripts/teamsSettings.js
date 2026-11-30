@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded', function () {
     teamSelect.textContent = '';
     var newTeamOption = document.createElement('option');
     newTeamOption.value = '__new_team__';
-    newTeamOption.textContent = 'New Team';
+    newTeamOption.textContent = '+ New Team';
     teamSelect.appendChild(newTeamOption);
     teams.forEach(function (team) {
       var option = document.createElement('option');

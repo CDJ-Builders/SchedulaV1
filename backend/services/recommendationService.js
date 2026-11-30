@@ -137,7 +137,7 @@ async function loadPreferences(userId) {
   return requireConfirmedPreferences(result.rows[0] || {});
 }
 
-/** Combine shared weekly schedules and team events into a model grid. @param {Array<object>} memberSchedules @param {Array<object>} teamEvents @returns {object} @throws {Error} */
+/** Combine team-visible shared schedules and team events into a model grid. @param {Array<object>} memberSchedules @param {Array<object>} teamEvents @returns {object} @throws {Error} */
 function buildConsolidatedTeamContext(memberSchedules, teamEvents) {
   const grid = Object.fromEntries(DAY_CODES.map(day => [day, Array(15).fill('OF')]));
   const warnings = [];

@@ -16,6 +16,12 @@
       <path d="M20 6 9 17l-5-5"/>
     </svg>`;
 
+  const DUPLICATE_SVG = `
+    <svg class="custom-dropdown-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="8" y="8" width="12" height="12" rx="2"/>
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+    </svg>`;
+
   function getVariant(select) {
     if (select.classList.contains('team-select') || select.classList.contains('settings-team-select')) {
       return 'variant-key-lavender';
@@ -37,6 +43,8 @@
 
     const variant = getVariant(select);
     const overflowDialog = select.closest('.edit-weekly-block-dialog, .setup-schedule-dialog');
+    const overflowPanel = select.closest('.plotter-tab-panel');
+    const viewportContainer = overflowDialog || overflowPanel;
 
     // Create wrapper
     const wrap = document.createElement('div');
@@ -89,6 +97,9 @@
     if (overflowDialog) {
       menu.classList.add('custom-dropdown-menu--dialog');
       overflowDialog.appendChild(menu);
+    } else if (overflowPanel) {
+      menu.classList.add('custom-dropdown-menu--viewport');
+      document.body.appendChild(menu);
     } else {
       wrap.appendChild(menu);
     }
@@ -178,14 +189,18 @@
           item.setAttribute('aria-selected', 'true');
         }
 
-        const isAction = opt.value === 'new' || opt.text.trim().startsWith('+');
+        const isAction = opt.value === 'new' || opt.value === 'duplicate' || opt.text.trim().startsWith('+');
         if (isAction) {
           item.classList.add('is-action');
         }
 
+        const itemContent = document.createElement('span');
+        itemContent.className = 'custom-dropdown-item-content';
+        if (opt.value === 'duplicate') itemContent.insertAdjacentHTML('beforeend', DUPLICATE_SVG);
         const itemText = document.createElement('span');
         itemText.textContent = opt.text;
-        item.appendChild(itemText);
+        itemContent.appendChild(itemText);
+        item.appendChild(itemContent);
         item.insertAdjacentHTML('beforeend', CHECK_SVG);
 
         item.addEventListener('click', (e) => {
@@ -224,7 +239,7 @@
       buildOptions();
       menu.hidden = false;
       wrap.closest('.dock')?.classList.add('has-open-dropdown');
-      if (overflowDialog) positionDialogMenu();
+      if (viewportContainer) positionViewportMenu();
       btn.classList.add('is-open');
       btn.setAttribute('aria-expanded', 'true');
       activeIndex = select.selectedIndex;
@@ -238,7 +253,7 @@
       wrap.closest('.dock')?.classList.remove('has-open-dropdown');
     }
 
-    function positionDialogMenu() {
+    function positionViewportMenu() {
       const trigger = btn.getBoundingClientRect();
       const viewportPadding = 12;
       const maxHeight = Math.max(120, Math.min(280, window.innerHeight - viewportPadding * 2));
@@ -254,9 +269,9 @@
         ? Math.max(viewportPadding, trigger.top - Math.min(contentHeight, above) - 8)
         : Math.min(trigger.bottom + 8, window.innerHeight - contentHeight - viewportPadding)}px`;
     }
-    if (overflowDialog) {
-      window.addEventListener('resize', positionDialogMenu);
-      overflowDialog.addEventListener('scroll', positionDialogMenu, true);
+    if (viewportContainer) {
+      window.addEventListener('resize', positionViewportMenu);
+      viewportContainer.addEventListener('scroll', positionViewportMenu, true);
     }
 
     btn.addEventListener('click', (e) => {

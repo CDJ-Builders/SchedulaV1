@@ -23,7 +23,9 @@ module.exports = {
   API_RATE_LIMIT: parseInt(process.env.API_RATE_LIMIT, 10) || (isProd ? 100 : 1000),
   SCHEDULAML_URL: process.env.SCHEDULAML_URL || 'http://127.0.0.1:8001',
   SCHEDULAML_API_KEY: process.env.SCHEDULAML_API_KEY || '',
-  SCHEDULAML_TIMEOUT_MS: Math.min(Math.max(parseInt(process.env.SCHEDULAML_TIMEOUT_MS, 10) || 5000, 250), 15000),
+  // Render Free services can take about a minute to spin back up after idle.
+  // Leave time for the health wake-up and the subsequent ranking request.
+  SCHEDULAML_TIMEOUT_MS: Math.min(Math.max(parseInt(process.env.SCHEDULAML_TIMEOUT_MS, 10) || 90000, 250), 90000),
   SMART_SCHEDULE_ENABLED: process.env.SMART_SCHEDULE_ENABLED === 'true',
   APP_VERSION: process.env.APP_VERSION || 'unknown',
   APP_COMMIT: process.env.APP_COMMIT || 'unknown',

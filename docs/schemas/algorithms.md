@@ -113,16 +113,16 @@ occupied cell.
 
 ```
 FUNCTION individualSmartSchedule(userId, scheduleId, body):
-    // ── Stage 1: Validate input ───────────────────────────────────────────
+    // ── Stage 1: Validate input · O(1) ────────────────────────────────────
     { meeting, limit } ← validateMeeting(body)
     L ← meeting.duration_minutes / 60    // whole hours in [1..15]
 
-    // ── Stage 2: Build 6 × 15 occupancy grid & load preferences ───────────
-    blocks ← fetchScheduleContext(userId, scheduleId)
+    // ── Stage 2: Grid/context · O(B + Q), Q = 6 × 15 fixed cells ──────────
+    blocks ← fetchScheduleContext(userId, scheduleId) // O(B) to materialize rows; DB latency excluded
     IF hasUpcomingOrRecurringDatedEvents(userId, scheduleId):
         THROW 503 "Convert dated events to canonical weekly blocks first."
 
-    grid ← { mon..sat: array of 15 cells initialized to "OF" }
+    grid ← { mon..sat: array of 15 cells initialized to "OF" } // O(Q)
     FOR EACH block IN blocks:
         FOR EACH weekday IN block.weekdays (excluding Sunday):
             startSlot ← floor(max(block.start, 07:00) / 60)
@@ -133,9 +133,9 @@ FUNCTION individualSmartSchedule(userId, scheduleId, body):
                 IF grid[weekday][h - 7] == "OF" OR cellState == "ON":
                     grid[weekday][h - 7] ← cellState
 
-    prefs ← loadAndConfirmPreferences(userId)
+    prefs ← loadAndConfirmPreferences(userId) // DB latency excluded
 
-    // ── Stage 3: Candidate generation (SchedulaML) ────────────────────────
+    // ── Stage 3: Candidate generation · O(D × H × L), bounded by 6 × 15 ──
     candidates ← []
     FOR EACH day IN ["mon", "tue", "wed", "thu", "fri", "sat"]:
         FOR s FROM 7 TO (22 - L):
@@ -145,10 +145,10 @@ FUNCTION individualSmartSchedule(userId, scheduleId, body):
     IF candidates is EMPTY:
         RETURN { recommendations: [], warnings: ["No feasible meeting slots."] }
 
-    // ── Stage 4: Feature engineering ──────────────────────────────────────
+    // ── Stage 4: Feature engineering · O(C × F) ──────────────────────────
     featureMatrix ← buildFeatures(candidates, grid, prefs, meeting)
 
-    // ── Stage 5: Scoring (L1 or L3 Layered Ensemble) ──────────────────────
+    // ── Stage 5: Scoring · O(C × R × d), plus O(C log C) percentile ranks ─
     IF scorer == "l3":
         FOR EACH m IN ["gb", "lgb", "rf"]:
             l1Scores[m] ← predictL1(m, featureMatrix)
@@ -169,7 +169,7 @@ FUNCTION individualSmartSchedule(userId, scheduleId, body):
     ELSE:
         scores ← l1Model[scorer].predict(featureMatrix)
 
-    // ── Stage 6: Sort, safety-filter & return top-k ───────────────────────
+    // ── Stage 6: Sort/filter · O(C log C) + O(C) ─────────────────────────
     ranked ← sort candidates by score DESC
     recommendations ← []
     FOR EACH item IN ranked:
@@ -189,18 +189,34 @@ FUNCTION individualSmartSchedule(userId, scheduleId, body):
 
 ### Complexity Analysis
 
+The pseudocode annotations use $B$ for weekly blocks, $Q=90$ for occupancy
+cells, $C$ for feasible candidates, $F$ for features per candidate, and $R$
+and $d$ for tree count and maximum tree depth. Combining the stages gives
+$O(B + Q + DHL + CF + CRd + C\log C)$. Since $Q$, $D=6$, $H=15$, $F$, $R$,
+and $d$ are fixed by the deployed grid/model, and $C\le90$, the in-memory
+bound simplifies to $O(B)$. Database/network latency is separate.
+
 | Stage | Operation | Time Complexity |
 |---|---|---|
-| Grid construction | Mark $B$ weekly blocks onto $6 \times 15$ grid | $O(B)$ |
-| Dated-event check & preferences | Indexed DB queries | $O(\log N + 1)$ |
-| Candidate generation | Scan $6 \times (15 - L + 1)$ slots of length $L$ | $O(D \cdot H \cdot L) = O(1)$ (fixed $6 \times 15$ grid, $C \le 90$) |
-| Feature engineering | Compute fixed $F$ features for $C$ candidates | $O(C \cdot F)$ |
-| ML inference | Tree ensemble evaluation across $C$ rows | $O(C \cdot T_{\text{trees}} \cdot \text{depth})$ |
-| Sorting & safety filtering | Sort $C$ scored candidates + grid check | $O(C \log C)$ |
+| Grid construction | Clip and mark $B$ weekly blocks on the fixed 90-cell grid | $O(B)$ |
+| Candidate generation | Scan candidate windows across $D=6$ days and $H=15$ hours | $O(DHL)=O(1)$ for the fixed grid; $C \le 90$ |
+| Feature engineering | Compute $F$ features for each of $C$ candidates | $O(CF)$ |
+| ML inference | Evaluate $R$ trees of maximum depth $d$ for each candidate | $O(CRd)$ |
+| Sorting & safety filtering | Sort scores and recheck each candidate against the grid | $O(C\log C + C)$ |
+| Database/network reads | Fetch schedule and preferences | Data-dependent; latency is excluded from in-memory algorithm bounds |
 
-* **Overall Time Complexity**: **$O(B + C \log C)$**
-  Since the weekly grid has fixed dimensions ($D = 6$ days $\times$ $H = 15$ hours), the candidate count is strictly bounded by **$C \le 90$**, making the ML scoring and sorting stages constant-bounded in practice and the overall runtime effectively **$O(B)$** in the number of user weekly blocks.
-* **Space Complexity**: **$O(B + C \cdot F)$** (fixed-size 90-cell grid plus feature matrix of at most 90 rows).
+* **Overall in-memory time**: $O(B + C(F + Rd + \log C))$. With the deployed grid dimensions, feature set, model bundle, and $C \le 90$ fixed, this simplifies to **$O(B)$** as schedule size grows.
+* **Space complexity**: $O(B + CF + Q)$, where $Q=90$ is the fixed occupancy grid.
+
+#### Sample workload scenarios
+
+For the scenario expressions below, each block scan or candidate operation is treated as one abstract work unit. The model parameters $F$, $R$, and $d$ are kept explicit because they depend on the deployed feature and model bundle. Database and network latency are excluded.
+
+| Scenario | Parameters | Substituted time complexity |
+|---|---|---|
+| Typical personal schedule | $B=24$, $C=60$ | $O(24 + 60(F + Rd + \log_2 60)) = O(24 + 60(F + Rd + 5.91))$ |
+| Dense schedule with few openings | $B=75$, $C=18$ | $O(75 + 18(F + Rd + \log_2 18)) = O(75 + 18(F + Rd + 4.17))$ |
+| Empty grid with all windows available | $B=0$, $C=90$ | $O(90(F + Rd + \log_2 90)) = O(90(F + Rd + 6.49))$ |
 
 ---
 
@@ -281,9 +297,9 @@ Team Smart Scheduling on `main` operates across two coordinated flows:
 // ── Part A: Team ML Slot Recommendation ───────────────────────────────────
 
 FUNCTION teamSmartSchedule(userId, teamId, body):
-    { meeting, limit } ← validateMeeting(body)
+    { meeting, limit } ← validateMeeting(body) // O(1)
 
-    // Stage 1: Verify membership & fetch shared schedules + team events
+    // Stage 1: Fetch contexts · O(M × B_m + E) to materialize records
     assertMembership(teamId, userId)
     memberSchedules ← fetchReadSharedSchedulesForTeam(teamId)
     teamEvents      ← fetchTeamEvents(teamId)
@@ -291,7 +307,7 @@ FUNCTION teamSmartSchedule(userId, teamId, body):
     IF anySharedScheduleHasUpcomingDatedEvents(memberSchedules):
         THROW 503 "Shared schedule contains dated events."
 
-    // Stage 2: Build consolidated union occupancy grid
+    // Stage 2: Build union grid · O(M × B_m + E + Q), Q = 90 fixed cells
     unionGrid ← { mon..sat: array of 15 cells initialized to "OF" }
     FOR EACH row IN memberSchedules:
         FOR EACH block IN row.configuration:
@@ -300,7 +316,7 @@ FUNCTION teamSmartSchedule(userId, teamId, body):
     FOR EACH event IN teamEvents:
         markWeeklyBlock(unionGrid, event)
 
-    // Stage 3: Rank common free slots via SchedulaML
+    // Stage 3: Rank slots · O(C × (F + R × d + log C)); C ≤ 90
     prefs    ← loadAndConfirmPreferences(userId)
     context  ← { occupancy: unionGrid, preferences: prefs, warnings }
     response ← callSchedulaMLRank(context, meeting, limit)
@@ -313,13 +329,13 @@ FUNCTION addProposalToSharedSchedule(client, teamId, userId, proposal):
     IF alreadySaved(schedule.configuration, proposal):
         RETURN schedule.id
 
-    // Check personal shared schedule blocks on matching weekday
+    // Check personal blocks · O(B_self)
     FOR EACH block IN schedule.configuration:
         IF proposal.weekday IN block.weekdays:
             IF proposal.start < block.end AND proposal.end > block.start:
                 THROW 409 "Overlaps with personal block"
 
-    // Check existing team events on matching weekday
+    // Check same-day team events · O(E_day)
     teamEvents ← fetchTeamEventsForWeekday(client, teamId, proposal.weekday)
     FOR EACH ev IN teamEvents:
         IF proposal.start < ev.end AND proposal.end > ev.start:
@@ -336,44 +352,60 @@ FUNCTION addProposalToSharedSchedule(client, teamId, userId, proposal):
 
 | Stage | Operation | Time Complexity |
 |---|---|---|
-| Shared context fetch | Query shared schedules for $M$ members & $E$ team events | $O(M \cdot B_m + E)$ |
-| Union grid construction | Mark each member's blocks & team events onto $6 \times 15$ grid | $O(M \cdot B_m + E)$ |
-| SchedulaML ranking | Candidate extraction ($C \le 90$), features, ML inference, sort | $O(C \log C)$ ($C \le 90$) |
-| Proposal conflict check | Scan caller's $B_{\text{self}}$ blocks + $E_{\text{day}}$ team events | $O(B_{\text{self}} + E_{\text{day}})$ |
+| Shared context processing | Read and project $M$ members with average $B_m$ blocks and $E$ team events | $O(MB_m + E)$ after data is loaded |
+| Union grid construction | Mark blocks and events on the fixed 90-cell grid | $O(MB_m + E)$ |
+| SchedulaML ranking | Generate $C$ candidates, compute $F$ features, evaluate $R$ trees of depth $d$, and sort | $O(C(F + Rd + \log C))$, $C \le 90$ |
+| Proposal conflict check | Scan caller's $B_{\text{self}}$ blocks and $E_{\text{day}}$ events | $O(B_{\text{self}} + E_{\text{day}})$ when accepting a slot |
 
-* **Overall Time Complexity**: **$O(M \cdot B_m + E + C \log C)$**
-  Where $M$ = number of team members, $B_m$ = average shared blocks per member, $E$ = team events, and $C \le 90$ = feasible common slots on the $6 \times 15$ grid. Because $C$ is bounded by a constant (90), the runtime scales linearly as **$O(M \cdot B_m + E)$** with total team schedule size.
-* **Space Complexity**: **$O(M \cdot B_m + E)$** to hold the fetched schedule blocks before projection onto the fixed 90-cell union grid.
+* **Recommendation time**: $O(MB_m + E + C(F + Rd + \log C))$. With fixed grid/model dimensions and $C \le 90$, this simplifies to **$O(MB_m + E)$** as team schedule size grows.
+* **Proposal acceptance** adds $O(B_{\text{self}} + E_{\text{day}})$ for the transactional conflict guard.
+* **Full recommendation + acceptance flow**: $O(MB_m + E + C(F + Rd + \log C) + B_{\text{self}} + E_{\text{day}})$; with fixed grid/model dimensions, $O(MB_m + E + B_{\text{self}} + E_{\text{day}})$.
+* **Space complexity**: $O(MB_m + E + CF + Q)$, where $Q=90$ is the fixed union grid.
+
+#### Sample workload scenarios
+
+The examples cover recommendation generation. If the user accepts a slot, add the proposal-conflict scan shown above. Database/network latency is excluded.
+
+| Scenario | Parameters | Substituted recommendation time complexity |
+|---|---|---|
+| Small study group | $M=5$, $B_m=18$, $E=8$, $C=60$ | $O(5\cdot18 + 8 + 60(F + Rd + 5.91)) = O(98 + 60(F + Rd + 5.91))$ |
+| Medium project team | $M=20$, $B_m=32$, $E=45$, $C=24$ | $O(20\cdot32 + 45 + 24(F + Rd + 4.58)) = O(685 + 24(F + Rd + 4.58))$ |
+| Large team with no common opening | $M=60$, $B_m=45$, $E=180$, $C=0$ | $O(60\cdot45 + 180) = O(2{,}880)$ |
 
 ---
 
 ## 3. NLP Quick Add Parser
 
-> **Branch Status on `main`**: The NLP Quick Add parser (`quickAdd.js`) is
-> **not yet merged into `main`** (it resides on feature branches such as
-> `adrian/quickadd` and `new-page-tests`). On `main`, schedule creation and
-> smart recommendations use the structured builder form and SchedulaML dialog
-> in `frontend/scripts/schedules.js`. The specification below documents the
-> Quick Add parser design and complexity for integration.
-
 ### Overview & Explanation
 
-The NLP Quick Add parser converts a single natural-language sentence into one
-of four structured scheduling intents using a deterministic, rule-based
-**regex and token-extraction pipeline**:
+The browser Quick Add parser converts one natural-language request into a
+structured result using a slot-consuming pipeline. The input is limited to 240
+characters. Wink NLP supplies token, stopword, and part-of-speech data when it
+loads; a deterministic lexicon and regular-expression path handles requests if
+the optional import is unavailable.
 
-| Intent | Example Input | Resulting Action |
+| Result intent | Example | Result |
 |---|---|---|
-| `delete` | `"Cancel my Monday CS 301"` | Removes matching weekday occurrences from blocks |
-| `smart_schedule_request` | `"Find a time for capstone sync 2 hrs this week"` | Creates a `smart_schedule_request` |
-| `meeting_request` | `"Meeting with Mika tomorrow 1 hr afternoon"` | Creates a `meeting_request` |
-| `weekly_block` | `"CS 301 Mon Wed 9am-10:30am onsite Rm 402"` | Adds a recurring weekly block |
+| `block` | `please add a meeting on Thursday 8am to 10am` | Weekly block titled “Meeting” on Thursday, 08:00–10:00 |
+| `meeting` | `find time for team mtg 2 hrs this week` | Smart Schedule request with title, duration, and constraints |
+| `delete` | `please remove Tuesday Math 210` | Cancellation request for Tuesday, subject “Math 210” |
+| `error` | `move my Friday class to Monday` | Action-specific unsupported-operation message |
 
-It first sanitizes whitespace and punctuation, extracts canonical weekday
-tokens, classifies the intent in strict priority order (cancel → smart request →
-meeting request → weekly block), extracts branch-specific entities (12h/24h time
-ranges, durations, relative English/Tagalog dates and time-of-day hints, room
-descriptions, and online/onsite modality), and validates the normalized output.
+The parser's `action` field identifies `add`, `cancel`, `find_time`, or
+`unsupported`; `context` identifies meeting, project, event, class, study, or
+no context. A meeting with a weekday and time becomes a weekly block. A meeting
+request without a complete weekly slot, or an explicit `find_time` request,
+routes to Smart Schedule. Project and event context is passed through to the
+Smart Schedule type. The data model remains weekly-block based; this parser does
+not persist a separate one-off event type.
+
+**Primary source files**
+- `frontend/scripts/quickAddParser.js` — normalization, analysis, slot extraction, and intent routing
+- `frontend/scripts/quickAddExamples.js` — shared examples, placeholders, chips, and parser suggestions
+- `frontend/scripts/schedules.js` — builder dialog and Smart Schedule integration
+- `frontend/scripts/setup.js` — setup dialog integration
+- `backend/test/quickAddParser.test.js` — fixed-clock golden cases using the real Wink runtime
+- `docs/demo/quickAdd.js` and `docs/demo/quickAddInput.txt` — runnable parser demo
 
 ---
 
@@ -381,40 +413,40 @@ descriptions, and online/onsite modality), and validates the normalized output.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  STAGE 1 · Input Sanitisation                                            │
-│  cleanText(): collapse repeated whitespace, trim leading/trailing        │
-│  punctuation (.,;:/-), reject empty strings.                             │
+│  STAGE 1 · Normalize and Bound Input                                     │
+│  NFKC, normalize quotes/dashes/whitespace; empty input and inputs over   │
+│  240 characters return an error.                                         │
 └────────────────────────────────────┬─────────────────────────────────────┘
                                      │
                                      ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  STAGE 2 · Intent Classification (Priority Decision Tree)                │
-│  1. Extract canonical weekday tokens via dayMatches().                   │
-│  2. Cancel verb prefix (cancel/remove/delete/drop)  → delete             │
-│  3. "find/look for time" or "smart schedule"        → smart_schedule_req │
-│  4. "meeting" / "mtg" / "meet"                      → meeting_request    │
-│  5. Weekday tokens + valid time range               → weekly_block       │
-│  6. Otherwise                                       → throw parse error  │
+│  STAGE 2 · Build Token Analysis                                          │
+│  Normalize Taglish schedule terms; use Wink token/lemma/stem/stopword/   │
+│  POS data when available, otherwise use the built-in token lexicon.     │
 └────────────────────────────────────┬─────────────────────────────────────┘
                                      │
                                      ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  STAGE 3 · Branch-Specific Entity Extraction                             │
-│  • Cancel: strip verb/filler/day tokens → lowercase title filter.        │
-│  • Request: parseDuration(), resolve relative date (today,               │
-│    tomorrow/bukas, nextWeekday, this week), map English/Tagalog          │
-│    time-of-day (morning/umaga, afternoon/hapon, evening/gabi), parse     │
-│    preferred start time, derive cleaned topic title.                     │
-│  • Weekly Block: slice text before first day token for title, strip      │
-│    days/time/title for description ("rm 402" → "Room 402"), detect       │
-│    modality (online/zoom/google meet/teams → "online", else "onsite").   │
+│  STAGE 3 · Detect Request Frame, Action, and Context                     │
+│  Remove polite/request framing; match action verbs and context lexicons; │
+│  use Wink POS as a fallback for an unknown leading command verb.         │
 └────────────────────────────────────┬─────────────────────────────────────┘
                                      │
                                      ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  STAGE 4 · Normalisation & Validation                                    │
-│  Format times to 24-hour HH:MM, enforce duration ∈ [1..1440] min and     │
-│  end > start, validate YYYY-MM-DD dates, and dispatch to builder/API.    │
+│  STAGE 4 · Extract and Consume Slots                                     │
+│  Parse time range first (including noon/12nn/midnight, 24-hour times,    │
+│  and start + duration); then duration, relative date/week/day, weekday,  │
+│  day part, modality, room, and instructor. Remove each matched span.     │
+└────────────────────────────────────┬─────────────────────────────────────┘
+                                     │
+                                     ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│  STAGE 5 · Clean Title and Route Result                                  │
+│  Trim request/function words from the leftover title. Route cancel to   │
+│  delete; unsupported edits to a friendly error; complete weekday + time │
+│  to a block; meeting/find-time requests to Smart Schedule; all other     │
+│  inputs to an error with shared example suggestions.                    │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -423,74 +455,91 @@ descriptions, and online/onsite modality), and validates the normalized output.
 ### Pseudocode
 
 ```
-FUNCTION parseQuickAdd(input):
-    // ── Stage 1: Sanitise ─────────────────────────────────────────────────
-    text ← cleanText(String(input))
-    IF text is EMPTY: THROW "Type a schedule sentence first."
+FUNCTION parseQuickAdd(input, now):
+    text ← normalizeInput(input)                 // NFKC, punctuation, whitespace
+    IF text is EMPTY: RETURN error("Type a schedule request first.")
+    IF length(text) > 240: RETURN error("Keep Quick Add under 240 characters.")
 
-    // ── Stage 2: Extract weekdays & classify intent ───────────────────────
-    days ← deduplicate(regexMatchAll(DAY_PATTERN, text) mapped to canonical names)
+    runtime ← await loadOptionalWink()            // null if CDN import fails
+    analysis ← buildAnalysis(text, runtime)        // Taglish normalization + tokens/POS
+    framedText ← stripRequestFrames(text)          // please, can you, paki, etc.
+    context ← detectContext(framedText)
+    hasMeetingCue ← meetingContextPatternMatches(framedText)
+    actionInfo ← detectAction(framedText, analysis)
+    action ← actionInfo.action OR null
 
-    IF text matches /^\s*(?:please\s+)?(?:cancel|remove|delete|drop)\b/i:
-        RETURN parseCancel(text, days)
+    // Time is consumed before title cleanup so range words such as "to" remain.
+    timeRange ← extractTimeRange(framedText, timeOfDayHint(framedText))
+    duration ← extractDuration(framedText)
+    remaining ← consume(framedText, timeRange, duration)
+    when ← extractWhen(remaining, now, timeRange)
+    remaining ← consume(remaining, when)
+    modality ← extractAndConsumeModality(remaining)
+    room ← extractAndConsumeRoom(remaining)
+    instructor ← extractAndConsumeInstructor(remaining)
+    title ← cleanTitle(removeAction(remaining, actionInfo))
 
-    isSmart   ← text matches /\b(?:find|look for)\s+(?:a\s+)?time\b|\bsmart schedule\b/i
-    isMeeting ← text matches /\b(?:meeting|mtg|meet)\b/i
-    IF isSmart OR isMeeting:
-        RETURN parseRequest(text, days, isSmart)
+    IF action == "unsupported":
+        RETURN error(action, context, when, "Moving blocks isn’t supported yet.")
 
-    timeRange ← getTimeRange(text)
-    IF days is NOT EMPTY AND timeRange is NOT null:
-        RETURN parseClass(text, days, timeRange)
+    IF action == "cancel":
+        subject ← cleanSubject(title)
+        RETURN { intent: "delete", action, context, when, subject }
 
-    THROW "Could not recognize schedule sentence."
+    IF hasMeetingCue AND
+       (action == "find_time" OR timeRange is null OR when.weekdays is empty):
+        RETURN { intent: "meeting", action, context, when, title,
+                 durationMinutes: duration, constraints: inferConstraints(when),
+                 needsDuration: duration is null }
 
-FUNCTION parseCancel(text, days):
-    IF days is EMPTY: THROW "Say which weekday to cancel."
-    titleFilter ← cleanText(stripCancelVerbAndDayTokens(text)).toLowerCase()
-    RETURN { type: "delete", weekdays: days, title_filter: titleFilter }
+    IF timeRange exists AND when.weekdays is not empty AND action != "find_time":
+        IF title is EMPTY AND context is not null: title ← titleCase(context)
+        IF title is EMPTY: RETURN error("Add a class or event name to the request.")
+        block ← { title, description: join(room, instructor),
+                  weekdays: when.weekdays, start_time: timeRange.start,
+                  end_time: timeRange.end, modality: modality OR "onsite" }
+        blocks ← []
+        FOR EACH weekday IN when.weekdays:
+            copy ← clone(block)
+            copy.weekdays ← [weekday]
+            blocks.append(copy)
+        RETURN { intent: "block", action, context, when, blocks }
 
-FUNCTION parseRequest(text, days, isSmart):
-    duration ← parseDuration(text)   // 1..1440 minutes
-    IF duration is null: THROW "Add a request duration."
-
-    preferredDate ← resolveRelativeDate(text, days, today)  // tomorrow/bukas, today, nextWeekday
-    windowRange   ← resolveThisWeekWindow(text, today)      // if "this week"
-    timeOfDay     ← mapEnglishOrTagalogTimeOfDay(text)      // morning/umaga, afternoon/hapon, evening/gabi
-    prefStartTime ← parsePreferredStartTime(text)           // HH:MM
-    title         ← deriveRequestTitle(text, isSmart)       // fallback "Meeting"
-
-    RETURN { type: isSmart ? "smart_schedule_request" : "meeting_request",
-             request: { title, duration_minutes: duration, preferredDate,
-                        windowRange, prefStartTime, timeOfDay, weekdays: days } }
-
-FUNCTION parseClass(text, days, timeRange):
-    firstDayIdx ← indexOfFirstDayToken(text)
-    title       ← cleanText(text[0 .. firstDayIdx]).stripLeadingActionVerbs()
-    IF title is EMPTY: THROW "Include a class or block name before the weekday."
-
-    description ← cleanText(stripDaysTimeAndTitle(text)).normalizeRoomLabels()
-    modality    ← "online" IF text matches /\b(?:online|zoom|google meet|teams)\b/i ELSE "onsite"
-
-    RETURN { type: "weekly_block",
-             block: { title, description, weekdays: days,
-                      start_time: formatHHMM(timeRange.start),
-                      end_time:   formatHHMM(timeRange.end), modality } }
+    RETURN error(action, context, when, actionSpecificMessage(),
+                 examples: getRandomSharedExamples())
 ```
 
 ---
 
 ### Complexity Analysis
 
+Let $L$ be normalized input characters (maximum 240), $T$ be the number of
+Wink/fallback tokens, and $K$ be the fixed number of regex rules and slot
+extractors. Here $T=O(L)$ and $K$ does not grow with input size.
+
 | Stage | Operation | Time Complexity |
 |---|---|---|
-| Input sanitisation | Whitespace/punctuation regex replacements | $O(L)$ |
-| Intent classification | Fixed sequence of 3–4 regex tests | $O(L)$ |
-| Entity extraction | Fixed number of regex scans/replacements + $O(1)$ date math | $O(L)$ |
-| Normalisation & validation | String formatting & bounds checks | $O(1)$ |
+| Normalize and tokenize | Fixed string passes plus optional Wink or fallback tokenization | $O(L + T)=O(L)$ |
+| Frame/action/context detection | $K$ fixed pattern scans | $O(KL)=O(L)$ |
+| Slot extraction | Fixed time, duration, when, modality, room, and instructor scans | $O(KL)=O(L)$ |
+| Clean title/subject | Repeatedly split and remove edge function words | $O(T^2)$ worst case in the current implementation |
+| Build result | Format time/date and copy at most seven weekdays | $O(1)$ with the weekday set bounded by 7 |
 
-* **Overall Time Complexity**: **$O(L)$**, where $L$ is the character length of the input string (bounded by 1000 characters in backend validation, making it $O(1)$ in practice).
-* **Space Complexity**: **$O(L)$** for intermediate cleaned substrings and matched token arrays (at most 7 weekday tokens).
+* **Warm per-request time**: **$O(L + T^2)$**, which is **$O(L^2)$ worst case** because $T=O(L)$. The repeated edge-word cleanup is the quadratic term; ordinary requests use only a small number of cleanup iterations.
+* **Input-bound effect**: since $L \le 240$, the parser's in-memory work has a fixed upper input size in this application. This is a bounded workload, not a claim that the algorithm is asymptotically linear.
+* **Cold-start cost**: the first optional Wink ESM import/model initialization is a separate startup cost and is excluded from per-request complexity. If it fails, the built-in tokenizer/lexicon continues with $O(L)$ analysis.
+* **Space complexity**: **$O(L + T)=O(L)$** for normalized strings, token records, matched spans, and result fields.
+
+#### Sample workload scenarios
+
+The table uses actual normalized character lengths and token counts from the demo's local Wink model. The numeric proxy is $L+T^2$; it illustrates how the bound changes with request size and is not a measured wall-clock time or exact operation count.
+
+| Scenario | Sample input | Parameters | Complexity expression and scale proxy |
+|---|---|---|---|
+| Short weekly block | `CS321 Mon 8-9am` | $L=15$, $T=5$ | $O(15 + 5^2)$; proxy $L+T^2=40$ |
+| Wordy meeting block | `please add a meeting on Thursday 8am to 10am` | $L=44$, $T=9$ | $O(44 + 9^2)$; proxy $L+T^2=125$ |
+| Smart Schedule request | `find time for team mtg 2 hrs this week` | $L=38$, $T=9$ | $O(38 + 9^2)$; proxy $L+T^2=119$ |
+
 
 ---
 
@@ -498,8 +547,8 @@ FUNCTION parseClass(text, days, timeRange):
 
 | Algorithm | Time Complexity | Space Complexity | Primary Bottleneck |
 |---|---|---|---|
-| **Individual Smart Scheduling (SchedulaML)** | $O(B + C \log C)$ *(effectively $O(B)$ since $C \le 90$)* | $O(B + C \cdot F)$ | Mapping $B$ weekly blocks & running ML inference on $\le 90$ grid slots |
-| **Team Smart Scheduling** | $O(M \cdot B_m + E + C \log C)$ *(effectively $O(M \cdot B_m + E)$)* | $O(M \cdot B_m + E)$ | Loading & projecting $M$ members' shared blocks and $E$ team events onto the $6 \times 15$ union grid |
-| **NLP Quick Add Parser** | $O(L)$ | $O(L)$ | Linear regex passes over input sentence of length $L$ |
+| **Individual Smart Scheduling (SchedulaML)** | $O(B + C(F + Rd + \log C))$ *(effectively $O(B)$ with fixed $C \le 90$ and fixed model)* | $O(B + CF + Q)$ | Projecting $B$ weekly blocks and scoring up to 90 candidate slots |
+| **Team Smart Scheduling** | $O(MB_m + E + C(F + Rd + \log C))$ *(effectively $O(MB_m + E)$ with fixed grid/model)* | $O(MB_m + E + CF + Q)$ | Projecting member blocks/events onto the 90-cell union grid |
+| **NLP Quick Add Parser** | $O(L + T^2)$ *(worst case $O(L^2)$; $L \le 240$)* | $O(L + T)$ | Repeated edge-word cleanup after the fixed linear NLP and slot-extraction passes |
 
-**Legend**: $B$ = user weekly blocks, $C$ = feasible slots ($\le 90$), $F$ = model feature count, $M$ = team members, $B_m$ = blocks per member, $E$ = team events, $L$ = input string length.
+**Legend**: $B$ = user weekly blocks; $C$ = feasible slots ($\le 90$); $F$ = feature count per candidate; $R$ = trees evaluated per candidate; $d$ = maximum tree depth; $Q=90$ = fixed occupancy-grid cells; $M$ = team members; $B_m$ = average blocks per member; $E$ = team events; $B_{\text{self}}$ and $E_{\text{day}}$ = caller blocks and same-day team events scanned on proposal acceptance; $L$ = Quick Add input characters ($\le 240$); $T$ = Quick Add token count.

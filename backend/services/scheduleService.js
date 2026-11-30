@@ -1,6 +1,10 @@
 const { pool } = require('../config/database');
 const WEEKDAYS = new Set(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
-const BLOCK_OVERRIDE_KEYS = new Set(['color', 'fontColor', 'title', 'description', 'notes']);
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const BLOCK_OVERRIDE_KEYS = new Set([
+  'color', 'fontColor', 'gradient', 'fontGradient', 'fontFamily', 'title', 'description', 'notes'
+]);
+const BLOCK_FONT_FAMILIES = new Set(['system', 'arial', 'georgia', 'verdana', 'trebuchet']);
 
 function normalizeBlockOverrides(overrides) {
   if (overrides === undefined || overrides === null) return {};
@@ -13,6 +17,14 @@ function normalizeBlockOverrides(overrides) {
     if (key === 'color' || key === 'fontColor') {
       if (typeof value !== 'string' || !/^#[\da-f]{6}$/i.test(value)) throw configurationError(`${key} must be a six-digit hex color`);
       normalized[key] = value.toLowerCase();
+    } else if (key === 'gradient' || key === 'fontGradient') {
+      if (typeof value !== 'boolean') throw configurationError(`${key} must be a boolean`);
+      normalized[key] = value;
+    } else if (key === 'fontFamily') {
+      if (typeof value !== 'string' || !BLOCK_FONT_FAMILIES.has(value)) {
+        throw configurationError('fontFamily must be a supported block font');
+      }
+      normalized[key] = value;
     } else {
       const limit = key === 'title' ? 120 : 240;
       if (typeof value !== 'string' || value.length > limit) throw configurationError(`${key} must be a string of ${limit} characters or fewer`);
@@ -26,6 +38,24 @@ function configurationError(message) {
   const error = new Error(message);
   error.status = 400;
   return error;
+}
+
+function normalizeTeamEvent(teamEvent) {
+  if (teamEvent === undefined || teamEvent === null) return null;
+  if (!teamEvent || typeof teamEvent !== 'object' || Array.isArray(teamEvent)
+    || teamEvent.type !== 'commitment'
+    || typeof teamEvent.team_id !== 'string' || !UUID_PATTERN.test(teamEvent.team_id)
+    || (teamEvent.proposal_id !== undefined && teamEvent.proposal_id !== null
+      && (typeof teamEvent.proposal_id !== 'string' || !UUID_PATTERN.test(teamEvent.proposal_id)))
+    || (teamEvent.team_name !== undefined && (typeof teamEvent.team_name !== 'string' || teamEvent.team_name.length > 120))) {
+    throw configurationError('team_event must identify a valid team commitment');
+  }
+  return {
+    type: 'commitment',
+    team_id: teamEvent.team_id,
+    ...(teamEvent.proposal_id ? { proposal_id: teamEvent.proposal_id } : {}),
+    ...(teamEvent.team_name ? { team_name: teamEvent.team_name } : {})
+  };
 }
 
 /** Validate and normalize a persisted weekly schedule configuration. @param {Array<object>} configuration @returns {Array<object>} @throws {Error} */
@@ -55,6 +85,7 @@ function normalizeConfiguration(configuration) {
     const blockId = typeof block.id === 'string' && /^[\w-]{1,80}$/.test(block.id) ? block.id : null;
     if (block.id !== undefined && blockId === null) throw configurationError('block id is invalid');
     const overrides = normalizeBlockOverrides(block.overrides);
+    const teamEvent = normalizeTeamEvent(block.team_event);
     return {
       ...(blockId ? { id: blockId } : {}),
       title,
@@ -64,7 +95,8 @@ function normalizeConfiguration(configuration) {
       start_time: startTime,
       end_time: endTime,
       modality,
-      ...(Object.keys(overrides).length ? { overrides } : {})
+      ...(Object.keys(overrides).length ? { overrides } : {}),
+      ...(teamEvent ? { team_event: teamEvent } : {})
     };
   });
 }

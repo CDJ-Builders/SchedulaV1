@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../frontend/css/background.css">
   <link rel="stylesheet" href="../frontend/css/chrome.css" data-schedula-header data-site-footer>
   <link rel="stylesheet" href="../frontend/css/popup.css" data-schedula-popup>
-  <link rel="stylesheet" href="../frontend/css/custom-dropdown.css">
+  <link rel="stylesheet" href="../frontend/css/custom-dropdown.css?v=20261201">
   <link rel="stylesheet" href="../frontend/css/time-picker.css?v=20261128">
   <link rel="stylesheet" href="../frontend/css/dark-theme.css?v=20261128">
   <link rel="stylesheet" href="../frontend/css/responsive-chrome.css">
@@ -89,7 +89,7 @@
               </div>
             </div>
             <select id="schedule-selector" class="schedule-selector" aria-label="Select schedule">
-              <option value="new">+ Create New Schedule</option>
+              <option value="new">+ New Schedule</option>
             </select>
             <button id="delete-schedule-btn" class="btn-remove btn-delete-schedule" type="button"><svg
                 viewBox="0 0 24 24" aria-hidden="true">
@@ -198,8 +198,12 @@
       <label class="field" for="quick-add-input">
         <span>Schedule request</span>
         <input id="quick-add-input" class="quick-add-input" type="text" maxlength="240"
-          placeholder="Type your Quick Add request here.">
+          placeholder="">
       </label>
+      <div class="quick-add-examples" role="group" aria-labelledby="quick-add-examples-label">
+        <span id="quick-add-examples-label" class="quick-add-examples-label">Try an example</span>
+        <div id="quick-add-examples-list" class="quick-add-example-list"></div>
+      </div>
       <p id="quick-add-status" class="smart-schedule-status" role="status" aria-live="polite"></p>
       <footer class="smart-schedule-dialog-footer">
         <button id="quick-add-cancel" class="btn-primary smart-schedule-cancel" type="button">Cancel</button>
@@ -335,13 +339,14 @@
   <script src="../frontend/scripts/popup.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="../frontend/scripts/scheduleExcel.js"></script>
-  <script src="../frontend/scripts/quickAddParser.js?v=20261130"></script>
+  <script src="../frontend/scripts/quickAddExamples.js?v=20261201"></script>
+  <script src="../frontend/scripts/quickAddParser.js?v=20261201"></script>
   <script src="../frontend/scripts/background.js"></script>
   <script src="../frontend/scripts/header.js"></script>
   <script src="../frontend/scripts/footer.js?v=20261128"></script>
   <script src="../frontend/scripts/auth.js?v=20261129-3"></script>
   <script src="../frontend/scripts/schedules.js"></script>
-  <script src="../frontend/scripts/customDropdown.js?v=20261128"></script>
+  <script src="../frontend/scripts/customDropdown.js?v=20261201"></script>
   <script src="../frontend/scripts/timePicker.js?v=20261128"></script>
 </body>
 

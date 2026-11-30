@@ -48,6 +48,54 @@ Maintenance
 | :--- | :--- | :---: |
 | **6: Enhanced UI/UX** | Responsive layouts, accessible forms, tactile skeuomorphic & glassmorphic design system, and smooth CSS transitions. | **Done** |
 
+## 📝 Quick Add Natural-Language Scheduling
+
+Quick Add is available in the builder and setup dialogs. It turns a short
+English or Taglish request into a weekly block, a cancellation request, a
+Smart Schedule request, or a guided error. It recognizes command verbs and
+meeting/project/event/class/study context; weekdays in English and Filipino;
+relative days and day parts; time ranges such as `8 to 10`, `13:00-14:30`,
+`12nn`, and `8am for 2 hours`; plus modality, room, and instructor details.
+
+The parser consumes matched slots before cleaning the title. Wink NLP provides
+token and part-of-speech hints when available, with a built-in lexicon fallback
+when the optional import is unavailable. Meeting requests without a complete
+weekday/time slot route to Smart Schedule. A request such as “project meeting”
+can carry project context into the recommendation type. The current schedule
+model stores weekly blocks; Quick Add does not create a separate one-off event
+record.
+
+The warm parser uses `O(L + T^2)` time in the worst case, where `L` is the
+request length (capped at 240 characters) and `T` is its token count. The
+quadratic term comes from repeated edge-function-word cleanup; space use is
+`O(L + T)`. First-load Wink import/model initialization is a separate
+cold-start cost. The algorithms reference includes the new flow and three
+parameterized workload scenarios for each scheduling algorithm:
+[Core algorithm reference](docs/schemas/algorithms.md).
+
+The shared 27-example catalog drives dialog chips, placeholders, parser
+regressions, suggestions, and the demo input. Run the demo from the repository
+root with:
+
+```powershell
+node docs/demo/quickAdd.js
+```
+
+The demo source at `docs/demo/quickAdd.js` reads
+`docs/demo/quickAddInput.txt`, then prints each structured result and its
+`L + T^2` warm-parse scale proxy. Pass another input file path as the first
+argument to try a custom set of requests.
+
+To regenerate `docs/demo/quickAddInput.txt` from the catalog:
+
+```powershell
+npm --prefix backend run generate:quick-add-demo
+```
+
+The parser and examples live in `frontend/scripts/quickAddParser.js` and
+`frontend/scripts/quickAddExamples.js`; integration points are
+`frontend/scripts/schedules.js` and `frontend/scripts/setup.js`.
+
 ---
 
 ## 💻 Technology Stack
@@ -88,12 +136,12 @@ schedula/
 │   ├── config/                   # DB pool, env validation, retention & health thresholds
 │   ├── middleware/               # JWT auth, RBAC, step-up, network guard, metrics, validation
 │   ├── routes/                   # API routers (admin, auth, schedules, teams, user)
-│   ├── scripts/                  # DB setup, migrations, resets, Neon verification & seeders
+│   ├── scripts/                  # DB setup, migrations, resets, Neon verification, seeders & demo input generator
 │   ├── services/                 # Business logic (auth, schedules, teams, recommendations, admin, audit)
 │   ├── sql/
 │   │   ├── 1setup.sql            # Initial database setup script
 │   │   └── migrations/           # Reversible SQL migrations (001_schedula_schema through 017)
-│   ├── test/                     # Backend test suite (admin, dbConfig, plotterModel, recommendation, teams, trustProxy)
+│   ├── test/                     # Backend tests, including Quick Add golden cases using Wink NLP
 │   ├── utils/                    # Async handler, email, helpers, logger, password policy
 │   ├── db-server.js              # Express application bootstrap & route mounting
 │   └── package.json
@@ -115,7 +163,7 @@ schedula/
 │   └── start.bat                 # Windows launcher script
 ├── frontend/                     # Client stylesheets and interactive logic
 │   ├── css/                      # Modular stylesheets (auth, builder, chrome, plotter, profile, teams, theme, etc.)
-│   └── scripts/                  # Interactive logic (auth, plotter, preferences, schedules, teams, timePicker, etc.)
+│   └── scripts/                  # Interactive logic, including quickAddParser.js and quickAddExamples.js
 ├── pages/                        # Application views
 │   ├── builder.html              # Timetable builder & Smart Schedule recommendation dialog
 │   ├── forgot-password.html      # Password reset request page
@@ -128,6 +176,7 @@ schedula/
 │   ├── teams.html                # Team schedules, member availability & meeting proposals
 │   └── teams-settings.html       # Team management, invites & role administration
 ├── docs/                         # Comprehensive project documentation
+│   ├── demo/                     # Quick Add demo source and generated quickAddInput.txt
 │   ├── ARCHITECTURE.md           # Frontend, backend, and SchedulaML flow
 │   ├── CONTRIBUTING.md           # Development and migration workflow
 │   ├── admin/                    # Admin API and operations guide

@@ -102,5 +102,12 @@
     return blocks.map(block => block.id === id ? clearOneBlockOverride(block, field) : block);
   }
 
-  return { STYLE_KEYS, getTimelineStartMinutes, resolveBlockStyle, setBlockOverride, clearBlockOverride, applyBatch };
+  function setBlockSelected(selectedIds, id, selected) {
+    const next = new Set(selectedIds);
+    if (selected) next.add(id);
+    else next.delete(id);
+    return next;
+  }
+
+  return { STYLE_KEYS, getTimelineStartMinutes, resolveBlockStyle, setBlockOverride, clearBlockOverride, setBlockSelected, applyBatch };
 });

@@ -146,12 +146,16 @@
  <div class="setup-schedule-content">
   <header class="setup-schedule-header">
    <h2 id="setup-quick-add-title">Quick Add</h2>
-   <p>Describe a class or event with its weekdays and time.</p>
+   <p>Describe a weekly class or event with its weekdays and time.</p>
   </header>
   <label class="profile-info-field-wrapper pf-field" for="setup-quick-add-input">
    Schedule request
-   <input id="setup-quick-add-input" class="quick-add-input" type="text" maxlength="240" placeholder="Type your Quick Add request here.">
+   <input id="setup-quick-add-input" class="quick-add-input" type="text" maxlength="240" placeholder="">
   </label>
+  <div class="quick-add-examples" role="group" aria-labelledby="setup-quick-add-examples-label">
+   <span id="setup-quick-add-examples-label" class="quick-add-examples-label">Try an example</span>
+   <div id="setup-quick-add-examples-list" class="quick-add-example-list"></div>
+  </div>
   <p id="setup-quick-add-status" class="setup-schedule-status" role="status" aria-live="polite"></p>
   <footer class="setup-schedule-actions">
    <button id="setup-quick-add-back" class="setup-nav-btn" type="button">Back to schedule</button>
@@ -169,7 +173,8 @@
 <script src="../frontend/scripts/popup.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="../frontend/scripts/scheduleExcel.js"></script>
-<script src="../frontend/scripts/quickAddParser.js?v=20261130"></script>
+<script src="../frontend/scripts/quickAddExamples.js?v=20261201"></script>
+<script src="../frontend/scripts/quickAddParser.js?v=20261201"></script>
 <script src="../frontend/scripts/background.js"></script>
 <script src="../frontend/scripts/header.js"></script>
 <script src="../frontend/scripts/footer.js?v=20261128"></script>
