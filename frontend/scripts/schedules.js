@@ -489,7 +489,7 @@ function selectSchedule(id) {
 /** Load the user's schedules and select the active builder schedule. @returns {Promise<void>} @throws {Error} */
 async function loadBuilderSchedules() {
   schedules = await requestJson('/schedules');
-  scheduleSelector.innerHTML = '<option value="new">+ Create new schedule</option>';
+  scheduleSelector.innerHTML = '<option value="new">+ New Schedule</option>';
   schedules.forEach(schedule => {
     const option = document.createElement('option');
     option.value = schedule.id;
@@ -859,7 +859,7 @@ smartScheduleGenerateButton.addEventListener('click', async () => {
   smartScheduleModel.hidden = true;
   smartScheduleResults.replaceChildren();
   smartScheduleWarnings.hidden = true;
-  setSmartScheduleStatus('Finding the top five available times…');
+  setSmartScheduleStatus('Waking the scheduling service if it is idle, then finding the top five available times…');
   try {
     const data = await requestJson(`/schedules/${encodeURIComponent(activeScheduleId)}/recommendations`, {
       method: 'POST',

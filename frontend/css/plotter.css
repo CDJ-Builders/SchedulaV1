@@ -232,9 +232,6 @@
 }
 .plotter-tab-panel > h2, .options-title { margin:0 0 16px; color:#29242f; font-size:18px; }
 .plotter-options-box { width:100%; }
-.plotter-font-picker { position:relative; z-index:1060; }
-.plotter-font-picker .custom-dropdown-wrap { position:relative; z-index:1060; }
-.plotter-font-picker .custom-dropdown-menu { z-index:1070; }
 .block-editor { margin:0; padding:0; border:0; border-radius:0; background:transparent; }
 .block-empty-hint { margin:2px 0; color:#625c68; font-size:14px; }
 .plotter-workspace :focus-visible { outline:2px solid #29242f; outline-offset:2px; }

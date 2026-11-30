@@ -42,7 +42,7 @@ services:
       - key: SCHEDULAML_API_KEY    # same value as on schedula-ml
         sync: false
       - key: SCHEDULAML_TIMEOUT_MS
-        value: "15000"
+        value: "90000"
       - key: TRUST_PROXY           # Vercel rewrite + Render proxy; verify by logging req.ip
         value: "2"
       - key: ADMIN_ORIGIN          # e.g. https://schedula.vercel.app

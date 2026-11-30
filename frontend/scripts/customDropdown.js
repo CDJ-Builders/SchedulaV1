@@ -37,6 +37,8 @@
 
     const variant = getVariant(select);
     const overflowDialog = select.closest('.edit-weekly-block-dialog, .setup-schedule-dialog');
+    const overflowPanel = select.closest('.plotter-tab-panel');
+    const viewportContainer = overflowDialog || overflowPanel;
 
     // Create wrapper
     const wrap = document.createElement('div');
@@ -89,6 +91,9 @@
     if (overflowDialog) {
       menu.classList.add('custom-dropdown-menu--dialog');
       overflowDialog.appendChild(menu);
+    } else if (overflowPanel) {
+      menu.classList.add('custom-dropdown-menu--viewport');
+      document.body.appendChild(menu);
     } else {
       wrap.appendChild(menu);
     }
@@ -224,7 +229,7 @@
       buildOptions();
       menu.hidden = false;
       wrap.closest('.dock')?.classList.add('has-open-dropdown');
-      if (overflowDialog) positionDialogMenu();
+      if (viewportContainer) positionViewportMenu();
       btn.classList.add('is-open');
       btn.setAttribute('aria-expanded', 'true');
       activeIndex = select.selectedIndex;
@@ -238,7 +243,7 @@
       wrap.closest('.dock')?.classList.remove('has-open-dropdown');
     }
 
-    function positionDialogMenu() {
+    function positionViewportMenu() {
       const trigger = btn.getBoundingClientRect();
       const viewportPadding = 12;
       const maxHeight = Math.max(120, Math.min(280, window.innerHeight - viewportPadding * 2));
@@ -254,9 +259,9 @@
         ? Math.max(viewportPadding, trigger.top - Math.min(contentHeight, above) - 8)
         : Math.min(trigger.bottom + 8, window.innerHeight - contentHeight - viewportPadding)}px`;
     }
-    if (overflowDialog) {
-      window.addEventListener('resize', positionDialogMenu);
-      overflowDialog.addEventListener('scroll', positionDialogMenu, true);
+    if (viewportContainer) {
+      window.addEventListener('resize', positionViewportMenu);
+      viewportContainer.addEventListener('scroll', positionViewportMenu, true);
     }
 
     btn.addEventListener('click', (e) => {
