@@ -153,6 +153,7 @@ function renderOnboardingBlocks() {
       || left.block.title.localeCompare(right.block.title));
 
   list.replaceChildren();
+  list.classList.toggle('is-empty', visibleBlocks.length === 0);
   getElement('setup-schedule-finish').disabled = onboardingBlocks.length === 0;
   if (!visibleBlocks.length) {
     const emptyState = document.createElement('p');

@@ -19,6 +19,7 @@ const quickAddOpenButton = document.getElementById('quick-add-open');
 const quickAddDialog = document.getElementById('quick-add-dialog');
 const quickAddInput = document.getElementById('quick-add-input');
 const quickAddButton = document.getElementById('quick-add-submit');
+const quickAddButtonLabel = quickAddButton.querySelector('.quick-add-submit-label');
 const quickAddStatus = document.getElementById('quick-add-status');
 const addEventButton = document.getElementById('add-event-btn');
 const smartScheduleButton = document.getElementById('smart-schedule-btn');
@@ -293,7 +294,7 @@ function setQuickAddStatus(message, isError = false) {
 async function runQuickAdd() {
   if (quickAddButton.disabled) return;
   quickAddButton.disabled = true;
-  quickAddButton.textContent = 'Analyzing…';
+  quickAddButtonLabel.textContent = 'Analyzing…';
   setQuickAddStatus('Analyzing your request…');
 
   try {
@@ -320,8 +321,14 @@ async function runQuickAdd() {
       events.push(...parsed.blocks);
       renderEvents();
       quickAddInput.value = '';
-      setMessage(`${parsed.blocks.length > 1 ? 'Weekly blocks' : 'Weekly block'} added. Save the schedule to sync ${parsed.blocks.length > 1 ? 'them' : 'it'}.`);
+      const multipleBlocks = parsed.blocks.length > 1;
+      const message = `${multipleBlocks ? 'Weekly blocks' : 'Weekly block'} added. Save the schedule to sync ${multipleBlocks ? 'them' : 'it'}.`;
       quickAddDialog.close();
+      if (typeof window.successPopup === 'function') {
+        window.successPopup(message, `${multipleBlocks ? 'Weekly blocks' : 'Weekly block'} added`);
+      } else {
+        setMessage(message);
+      }
       return;
     }
 
@@ -376,7 +383,7 @@ async function runQuickAdd() {
     setQuickAddStatus(error.message, true);
   } finally {
     quickAddButton.disabled = false;
-    quickAddButton.textContent = 'Quick Add';
+    quickAddButtonLabel.textContent = 'Quick Add';
   }
 }
 

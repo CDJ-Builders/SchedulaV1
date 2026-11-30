@@ -239,9 +239,49 @@
     minuteToggle.addEventListener('click', () => setWheelExpanded('minute', minuteToggle.getAttribute('aria-expanded') !== 'true'));
 
     const scrollTimers = { hour: 0, minute: 0 };
+    const wheelInput = {
+      hour: { delta: 0, lastStepAt: 0, timer: 0 },
+      minute: { delta: 0, lastStepAt: 0, timer: 0 }
+    };
+    const wheelScrollThreshold = rowHeight * 2;
+    const wheelStepInterval = 100;
+    function processWheelInput(type) {
+      const state = wheelInput[type];
+      if (Math.abs(state.delta) < wheelScrollThreshold) {
+        window.clearTimeout(state.timer);
+        state.timer = 0;
+        return;
+      }
+
+      const wait = wheelStepInterval - (performance.now() - state.lastStepAt);
+      if (wait > 0) {
+        if (!state.timer) {
+          state.timer = window.setTimeout(() => {
+            state.timer = 0;
+            processWheelInput(type);
+          }, wait);
+        }
+        return;
+      }
+
+      const direction = Math.sign(state.delta);
+      state.delta = 0;
+      state.lastStepAt = performance.now();
+      setWheel(type, selected[type] + direction);
+      writeValue();
+    }
+
     [['hour', hourWheel], ['minute', minuteWheel]].forEach(([type, wheel]) => {
       const toggle = type === 'hour' ? hourToggle : minuteToggle;
       const count = type === 'hour' ? 12 : 60;
+      wheel.addEventListener('wheel', event => {
+        if (!event.deltaY) return;
+        event.preventDefault();
+        window.clearTimeout(scrollTimers[type]);
+        const unit = event.deltaMode === 1 ? rowHeight : event.deltaMode === 2 ? wheel.clientHeight : 1;
+        wheelInput[type].delta += event.deltaY * unit;
+        processWheelInput(type);
+      }, { passive: false });
       wheel.addEventListener('click', () => {
         setWheelExpanded(type, false);
         toggle.focus({ preventScroll: true });
@@ -262,7 +302,7 @@
           const normalizedVal = type === 'hour' ? ((rawIndex % 12) + 1) : (rawIndex % 60);
           setWheel(type, normalizedVal, false);
           writeValue();
-        }, 80);
+        }, 180);
       });
       wheel.addEventListener('scroll', () => updateWheelVisual(type), { passive: true });
       wheel.addEventListener('keydown', event => {

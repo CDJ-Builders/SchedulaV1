@@ -869,11 +869,43 @@ body.setup-page #setup-next-btn svg * {
 
 @media (max-width: 720px) {
   body.setup-page .page {
-    padding: 12px 18px 0;
-    grid-template-rows: auto auto;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 0;
+    grid-template-rows: 56px minmax(0, 1fr);
+  }
+
+  body.setup-page .app-shell-header {
+    position: fixed;
+    top: env(safe-area-inset-top, 0px);
+    left: 50%;
+    z-index: var(--z-sticky, 20);
+    width: calc(100% - 36px);
+    min-height: 56px;
+    margin: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    transform: translateX(-50%);
+  }
+
+  body.setup-page .app-shell-header .brand {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 18px;
+  }
+
+  body.setup-page .app-shell-header .brand .mark {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  body.setup-page .app-shell-header .tools {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 6px;
   }
 
   body.setup-page .setup-carousel {
+    grid-row: 2;
     height: auto;
     min-height: 0;
     padding: 0 6px;
@@ -1207,7 +1239,13 @@ body.setup-page .setup-onboarding-list {
   overflow: auto;
   border: 1px solid rgba(98, 41, 138, .14);
   border-radius: 14px;
-  background: #f7f1fb;
+  background-color: #c9b4d7;
+}
+
+body.setup-page .setup-onboarding-list.is-empty {
+  min-height: min(38dvh, 320px);
+  align-content: center;
+  justify-items: center;
 }
 
 body.setup-page .setup-onboarding-list > p {
@@ -1273,6 +1311,18 @@ body.setup-page .setup-schedule-actions button {
   body.setup-page .setup-schedule-actions button {
     width: 100%;
     min-width: 0;
+  }
+
+  body.setup-page #setup-schedule-finish {
+    border: 2px solid #16724a;
+    background: linear-gradient(180deg, #75d9ac 0%, #3fc58a 48%, #20a96f 100%);
+    color: #fff;
+    text-shadow: 0 -1px 0 rgba(20, 112, 72, .45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .72),
+      inset 0 -3px 0 rgba(20, 112, 72, .18),
+      0 5px 0 #16724a,
+      0 10px 18px rgba(20, 112, 72, .28);
   }
 
   body.setup-page .setup-onboarding-card {
