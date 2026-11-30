@@ -9,9 +9,15 @@
   text-rendering: optimizeLegibility;
 }
 
+html {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 .hero-root {
   position: relative;
   width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;

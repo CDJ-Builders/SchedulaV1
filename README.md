@@ -169,7 +169,7 @@ docker compose up -d --build
 docker compose --profile tools run --rm db-setup
 ```
 
-The API is available at `http://localhost:3001` by default. Compose maps Postgres to `localhost:5433` and keeps SchedulaML private on its internal network. After schema changes, run `docker compose --profile tools run --rm db-migrate`.
+- The API is available at `http://localhost:3001` by default. Compose maps Postgres to `localhost:5433` and keeps SchedulaML private on its internal network. After schema changes, run `docker compose --profile tools run --rm db-migrate`.
 ---
 
 *© 2026 CDJ Builders (De La Salle University - Dasmarinas)*

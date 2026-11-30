@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const hideTitle = document.getElementById('hide-name');
   const hideTime = document.getElementById('hide-time');
   const hideDay = document.getElementById('hide-day');
+  const compactToggle = document.getElementById('compact-schedule-toggle');
   const colorInput = document.getElementById('custom-color');
   const fontColorInput = document.getElementById('custom-font-color');
   const gradientInput = document.getElementById('block-gradient');
@@ -255,7 +256,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       : Model.resolveBlockStyle(item, batchDefaults());
     block.style.top = `${startMinutes - dayStartMinutes}px`; block.style.height = `${endMinutes - startMinutes}px`;
     const laneCount = layout.laneCount || 1; const lane = layout.lane || 0; const dayWidth = 100 / dayNames.length;
-    block.style.left = `${column * dayWidth + lane * dayWidth / laneCount}%`; block.style.width = `${dayWidth / laneCount}%`;
+    const laneLeftPct = column * dayWidth + lane * dayWidth / laneCount;
+    const laneWidthPct = dayWidth / laneCount;
+    block.style.left = `calc(${laneLeftPct}% + 3px)`;
+    block.style.width = `calc(${laneWidthPct}% - 6px)`;
+    block.dataset.originalLeftPct = String(laneLeftPct);
+    block.dataset.originalWidthPct = String(laneWidthPct);
+    block.dataset.columnIndex = String(column);
     setBlockPaint(block, style); block.style.fontFamily = fontFamilyCss(style.fontFamily);
     if (!legacy) {
       block.tabIndex = 0; block.setAttribute('role', 'group'); block.classList.toggle('is-block-selected', selectedBlockIds.has(blockId));
@@ -289,11 +296,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     block.querySelector('.block-overflow-indicator')?.remove();
     block.classList.remove('has-overflowing-content');
     const overflowing = () => block.scrollHeight > block.clientHeight + 1;
-    let scale = 1;
+
+    const width = block.clientWidth || block.offsetWidth || 140;
+    const height = block.clientHeight || block.offsetHeight || 60;
+
+    // Responsive scaling based on block width & height:
+    // When blocks expand (e.g. compact mode with fewer columns), scale up for better balance and readability.
+    // When blocks are compact or narrow, scale down to fit without clipping.
+    const widthFactor = Math.min(1.35, Math.max(0.75, 0.75 + (width / 140) * 0.25));
+    const heightFactor = Math.min(1.25, Math.max(0.7, height / 90));
+    let scale = Math.min(1.35, Math.max(0.65, +(widthFactor * Math.min(1.15, heightFactor)).toFixed(2)));
+
     block.style.setProperty('--block-font-scale', String(scale));
-    if (!overflowing()) return;
-    while (scale > .58 && overflowing()) {
-      scale = Math.max(.58, +(scale - .04).toFixed(2));
+
+    while (scale > 0.55 && overflowing()) {
+      scale = Math.max(0.55, +(scale - 0.03).toFixed(2));
       block.style.setProperty('--block-font-scale', String(scale));
     }
     if (!overflowing()) return;
@@ -329,11 +346,74 @@ document.addEventListener('DOMContentLoaded', async () => {
     return configuration.length + events.length;
   }
 
+  function applyCompact() {
+    const isCompact = compactToggle?.checked ?? false;
+    const dayCols = [...document.querySelectorAll('.day-col[data-day]')];
+    const dayHeaders = [...document.querySelectorAll('.day-header')];
+
+    // Which days have at least one event block?
+    const allBlocks = [...blocks.querySelectorAll('.event-block')];
+    const hasBlocksForDay = dayNames.map(day => allBlocks.some(el => el.dataset.day === day));
+
+    // Show/hide flex columns and their headers
+    dayNames.forEach((day, index) => {
+      const col = dayCols[index];
+      const header = dayHeaders[index];
+      const hide = isCompact && !hasBlocksForDay[index];
+      if (col) { col.hidden = hide; col.style.display = hide ? 'none' : ''; }
+      if (header) { header.hidden = hide; header.style.display = hide ? 'none' : ''; }
+    });
+
+    // Build ordered list of visible day indices (matches the new flex order)
+    const visibleIndices = dayNames.map((_, i) => i).filter(i => !isCompact || hasBlocksForDay[i]);
+    const visibleCount = Math.max(1, visibleIndices.length);
+    // In compact mode the flex container only has visibleCount equal children,
+    // so each column is 100/visibleCount % of the container width.
+    const colWidthPct = 100 / (isCompact ? visibleCount : dayNames.length);
+
+    allBlocks.forEach(el => {
+      const originalIndex = parseInt(el.dataset.columnIndex ?? '-1', 10);
+      if (originalIndex < 0) return;
+
+      if (isCompact) {
+        const visiblePos = visibleIndices.indexOf(originalIndex);
+        if (visiblePos < 0) { el.style.display = 'none'; return; }
+        el.style.display = '';
+        // Re-map lane within the new column width
+        const origColWidth = 100 / dayNames.length;
+        const origLeftPct = parseFloat(el.dataset.originalLeftPct ?? el.dataset.originalLeft);
+        const origWidthPct = parseFloat(el.dataset.originalWidthPct ?? el.dataset.originalWidth);
+        const laneOffsetRatio = (origLeftPct - originalIndex * origColWidth) / origColWidth;
+        const laneWidthRatio = origWidthPct / origColWidth;
+        const newLeftPct = visiblePos * colWidthPct + laneOffsetRatio * colWidthPct;
+        const newWidthPct = laneWidthRatio * colWidthPct;
+        el.style.left = `calc(${newLeftPct}% + 3px)`;
+        el.style.width = `calc(${newWidthPct}% - 6px)`;
+      } else {
+        el.style.display = '';
+        const origLeftPct = parseFloat(el.dataset.originalLeftPct ?? el.dataset.originalLeft);
+        const origWidthPct = parseFloat(el.dataset.originalWidthPct ?? el.dataset.originalWidth);
+        el.style.left = `calc(${origLeftPct}% + 3px)`;
+        el.style.width = `calc(${origWidthPct}% - 6px)`;
+      }
+    });
+
+    // Re-fit text after repositioning so font scales to the new block dimensions
+    requestAnimationFrame(() => {
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(() => allBlocks.forEach(fitBlockText));
+      } else {
+        allBlocks.forEach(fitBlockText);
+      }
+    });
+  }
+
   function renderSelectedSchedule() {
     if (!selectedSchedule) return;
     blocks.replaceChildren(); latestEventEnd = null;
     document.getElementById('capture-area').classList.add('visible'); exportButton.parentElement.classList.add('visible');
     plotSchedule(selectedSchedule); renderTimeline();
+    applyCompact();
     if (document.fonts?.ready) document.fonts.ready.then(() => blocks.querySelectorAll('.event-block').forEach(fitBlockText));
   }
 
@@ -537,31 +617,47 @@ document.addEventListener('DOMContentLoaded', async () => {
       entries.forEach(item => { let lane = laneEnds.findIndex(end => end <= item.start); if (lane < 0) lane = laneEnds.length; laneEnds[lane] = item.end; item.lane = lane; });
       entries.forEach(item => { item.laneCount = Math.max(1, laneEnds.length); item.column = column; });
     });
+
+    // In compact mode only export days that have blocks
+    const isCompact = compactToggle?.checked ?? false;
+    const daysWithBlocks = new Set(exportItems.map(item => item.day));
+    const exportDayNames = isCompact && daysWithBlocks.size > 0
+      ? dayNames.filter(day => daysWithBlocks.has(day))
+      : dayNames;
+    const exportDayCount = exportDayNames.length;
+
     const allEnd = Math.max(dayStartMinutes + 60, ...exportItems.map(item => item.end));
     const maxEnd = allEnd;
     const endMinute = Math.min(24 * 60, Math.ceil((maxEnd + 60) / 60) * 60);
     const view = document.createElement('section'); view.className = 'schedule-export-view'; view.setAttribute('aria-label', 'Schedule export');
+    if (isCompact && exportDayCount < dayNames.length) view.classList.add('is-compact-export');
     const head = document.createElement('header'); head.className = 'export-header';
     const title = document.createElement('h1'); title.textContent = schedule.title || 'Schedule';
     head.appendChild(title); view.appendChild(head);
     const grid = document.createElement('div'); grid.className = 'export-grid';
+    const gridCols = `84px repeat(${exportDayCount}, minmax(0, 1fr))`;
     const headerRow = document.createElement('div'); headerRow.className = 'export-head-row';
+    headerRow.style.gridTemplateColumns = gridCols;
     const blank = document.createElement('div'); blank.className = 'export-time-head'; headerRow.appendChild(blank);
-    dayNames.forEach(day => { const cell = document.createElement('div'); cell.className = 'export-day-head'; cell.textContent = day; headerRow.appendChild(cell); }); grid.appendChild(headerRow);
+    exportDayNames.forEach(day => { const cell = document.createElement('div'); cell.className = 'export-day-head'; cell.textContent = day; headerRow.appendChild(cell); }); grid.appendChild(headerRow);
     const body = document.createElement('div'); body.className = 'export-grid-body';
+    body.style.gridTemplateColumns = gridCols;
     const times = document.createElement('div'); times.className = 'export-times';
     for (let minute = dayStartMinutes; minute < endMinute; minute += 60) { const label = document.createElement('div'); label.textContent = formatHour(minute); times.appendChild(label); }
     body.appendChild(times);
     const canvasColor = canvasBackgroundInput.value;
     const canvasGradient = canvasGradientInput.checked ? colorGradient(canvasColor) : 'none';
-    const columns = dayNames.map(() => {
+    // Map day name → export column element (only for visible days)
+    const columnMap = {};
+    exportDayNames.forEach(day => {
       const col = document.createElement('div'); col.className = 'export-day-column';
       col.style.setProperty('--canvas-background', canvasColor);
       col.style.setProperty('--canvas-gradient', canvasGradient);
-      body.appendChild(col); return col;
+      body.appendChild(col); columnMap[day] = col;
     });
     const duration = endMinute - dayStartMinutes;
     exportItems.forEach(item => {
+      if (!columnMap[item.day]) return; // skip days not in export (empty days in compact mode)
       const resolvedStyle = item.legacy
         ? { ...batchDefaults(), title: item.block.title || '', description: item.block.description || '', notes: item.block.notes || '' }
         : Model.resolveBlockStyle(item.block, batchDefaults());
@@ -569,7 +665,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const card = document.createElement('article'); card.className = 'export-block';
       card.dataset.modality = item.block.modality || 'onsite';
       card.style.top = `${((item.start - dayStartMinutes) / duration) * 100}%`; card.style.height = `${((item.end - item.start) / duration) * 100}%`;
-      card.style.left = `${(item.lane / item.laneCount) * 100}%`; card.style.width = `${100 / item.laneCount}%`;
+      card.style.left = `calc(${(item.lane / item.laneCount) * 100}% + 2px)`;
+      card.style.width = `calc(${100 / item.laneCount}% - 4px)`;
       setBlockPaint(card, style); card.style.fontFamily = fontFamilyCss(style.fontFamily);
       if (!hideDay.checked) { const dayLabel = document.createElement('span'); dayLabel.className = 'export-day'; dayLabel.textContent = item.day; card.appendChild(dayLabel); }
       if (!hideTitle.checked) { const name = document.createElement('strong'); name.className = 'export-title'; name.textContent = style.title || 'Untitled block'; card.appendChild(name); }
@@ -583,7 +680,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           : `${item.block.start_time}–${item.block.end_time}`; card.appendChild(time);
       }
       setBlockTextPaint(card, style);
-      columns[item.column].appendChild(card);
+      columnMap[item.day].appendChild(card);
     });
     const rowCount = duration / 60;
     body.style.height = `${rowCount * 66}px`; body.style.setProperty('--rows', String(rowCount)); grid.appendChild(body); view.appendChild(grid);
@@ -623,6 +720,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       .export-block[data-modality="onsite"] .export-meta{background:#ffedd5;color:#9a3412}
       .export-block[data-modality="online"] .export-meta{background:#dbeafe;color:#1e40af}
       .export-block .export-time{font-size:9px;font-weight:800;font-variant-numeric:tabular-nums}
+      .is-compact-export .export-day-head{font-size:15px;letter-spacing:.06em}
+      .is-compact-export .export-block{padding:9px 12px;font-size:13px;border-radius:10px}
+      .is-compact-export .export-block .export-title{font-size:14px;margin-bottom:4px}
+      .is-compact-export .export-block .export-detail{font-size:12px;margin-bottom:4px}
+      .is-compact-export .export-block .export-day{font-size:9px;margin-bottom:4px}
+      .is-compact-export .export-block .export-time{font-size:11px}
+      .is-compact-export .export-block .export-meta{font-size:9px;padding:2px 5px}
       .export-legend{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 0;color:#5f6368;font-size:14px}
       @media print{@page{size:A4 landscape;margin:10mm}html,body{margin:0!important;padding:0!important;background:#fff!important}.schedule-export-view{width:100%;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.export-header{margin-bottom:14px;padding:15px 18px}.export-header h1{font-size:22px}.export-grid-body{height:calc(190mm - 68px)!important}.export-times div{height:calc((190mm - 68px)/var(--rows))}.export-day-column{background-size:100% calc((190mm - 68px)/var(--rows))}.export-block{font-size:9px}.export-block .export-time{font-size:8px}}
     `;
@@ -684,6 +788,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   generateButton.addEventListener('click', () => { if (!selectedSchedule) { notifyExport('Select a schedule first.', true); return; } renderSelectedSchedule(); });
   [hideDetails, hideTitle, hideTime, hideDay].forEach(input => input.addEventListener('change', renderSelectedSchedule));
+  compactToggle?.addEventListener('change', () => { if (selectedSchedule) applyCompact(); });
   window.addEventListener('resize', () => {
     clearTimeout(fitResizeTimer);
     fitResizeTimer = window.setTimeout(() => blocks.querySelectorAll('.event-block').forEach(fitBlockText), 100);

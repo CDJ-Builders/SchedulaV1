@@ -74,9 +74,16 @@
   display: none !important;
 }
 
+html {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--page);
   color: var(--ink);
   font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
@@ -94,6 +101,7 @@ h1, h2, h3, h4 {
 .page {
   width: 100%;
   max-width: 1280px;
+  min-width: 0;
   margin: 0 auto;
   padding: 28px 32px 56px;
   min-height: 100vh;
@@ -101,6 +109,10 @@ h1, h2, h3, h4 {
   display: grid;
   grid-template-rows: auto 1fr;
   gap: 24px;
+}
+
+.page > * {
+  min-width: 0;
 }
 
 :focus-visible {

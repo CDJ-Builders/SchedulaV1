@@ -1,3 +1,9 @@
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 /* Responsive application chrome and shared access affordances. */
 .skip-link {
   position: fixed;
@@ -14,6 +20,7 @@
 .mobile-primary-nav { display: none; }
 
 @media (max-width: 700px) {
+  .page, main, .page-content, .card { min-width: 0; max-width: 100%; }
   body.has-mobile-nav { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   body.has-mobile-nav .app-shell-header .nav { display: none !important; }
   body.has-mobile-nav .app-shell-header {
