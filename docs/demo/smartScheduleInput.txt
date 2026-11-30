@@ -1,0 +1,58 @@
+# ==============================================================================
+# Schedula - Individual Smart Scheduling Demo Input
+# ==============================================================================
+# HOW TO USE THIS FILE:
+#   1. Edit the values below to simulate a user's meeting request, preferences,
+#      and existing weekly schedule blocks.
+#   2. Lines starting with '#' and blank lines are ignored.
+#   3. Run:  python smartScheduleDemo.py
+#      (Or pass another file: python smartScheduleDemo.py myInput.txt)
+#
+# FORMAT RULES:
+#   [MEETING]
+#     duration_minutes = integer multiple of 60, from 60 to 900 (e.g. 60, 120)
+#     modality         = onsite | online
+#     type             = project | event | meeting
+#     limit            = integer from 1 to 20 (number of recommendations)
+#
+#   [PREFERENCES]
+#     commute_minutes         = integer >= 0 (minutes per onsite trip)
+#     preferred_break_minutes = integer >= 0 (desired break between blocks)
+#     back_to_back_tolerance  = integer 0..6 (higher = more tolerant of b2b)
+#     preferred_modality      = Onsite | Online | No Preference
+#     preferred_days          = comma-separated: mon, tue, wed, thu, fri, sat
+#     avoided_days            = comma-separated: mon, tue, wed, thu, fri, sat
+#     preferred_time_bins     = comma-separated from:
+#                               0708, 0810, 1012, 1214, 1416, 1618, 1820, 2022, 2224
+#     avoided_time_bins       = comma-separated from the same 9 bins above
+#
+#   [SCHEDULE]
+#     One weekly block per line using pipe-separated fields:
+#     Weekday | HH:MM-HH:MM | modality (onsite/online) | Title
+#     Supported weekdays: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday
+# ==============================================================================
+
+[MEETING]
+duration_minutes = 120
+modality = onsite
+type = project
+limit = 5
+
+[PREFERENCES]
+commute_minutes = 30
+preferred_break_minutes = 60
+back_to_back_tolerance = 2
+preferred_modality = Onsite
+preferred_days = mon, wed, fri
+avoided_days = sat
+preferred_time_bins = 1012, 1416
+avoided_time_bins = 0708, 2022, 2224
+
+[SCHEDULE]
+Monday    | 08:00-10:00 | onsite | CS 301 - Algorithms
+Monday    | 13:00-14:00 | online | Career Seminar
+Tuesday   | 09:00-12:00 | onsite | IT 220 - Software Engineering
+Wednesday | 08:00-10:00 | onsite | CS 301 - Algorithms
+Thursday  | 10:00-12:00 | online | Math 210 - Discrete Math
+Thursday  | 14:00-16:00 | onsite | CS 315 - Database Lab
+Friday    | 13:00-15:00 | onsite | Capstone Consultation

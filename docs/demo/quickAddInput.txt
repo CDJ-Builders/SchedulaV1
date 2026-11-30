@@ -1,0 +1,39 @@
+# ==============================================================================
+# Schedula - NLP Quick Add Parser Demo Input
+# ==============================================================================
+# HOW TO USE THIS FILE:
+#   1. Optionally edit [EXISTING_SCHEDULE] to test overlap & cancellation logic.
+#   2. Add natural-language sentences under [INPUTS] (one sentence per line).
+#   3. Lines starting with '#' and blank lines are ignored.
+#   4. Run:  python quickAdd.py
+#      (Or pass another file: python quickAdd.py myQuickAdd.txt)
+#
+# FORMAT RULES:
+#   [EXISTING_SCHEDULE]
+#     Weekday | HH:MM-HH:MM | modality (onsite/online) | Title
+#
+#   [INPUTS]
+#     Any natural-language sentence supported by Quick Add:
+#       - Weekly class/block:  "CS 301 Mon Wed 9am-10:30am onsite Rm 402"
+#       - Meeting request:     "Meeting with Mika tomorrow 1 hr afternoon"
+#       - Smart schedule req:  "Find a time for capstone sync 2 hrs this week"
+#       - Bilingual hints:     "Meeting with Ana bukas 1 hr umaga at 10am"
+#       - Cancellation:        "Cancel my Monday CS 301"
+# ==============================================================================
+
+[EXISTING_SCHEDULE]
+Monday    | 09:00-10:30 | onsite | CS 301
+Wednesday | 09:00-10:30 | onsite | CS 301
+Tuesday   | 11:00-12:30 | online | Math 210
+
+[INPUTS]
+CS 315 Fri 1pm-2:30pm onsite Rm 204
+Discrete Math Tue Thu 9:30am-11am online via Zoom
+Meeting with Mika tomorrow 1 hr afternoon
+Meeting with Ana bukas 90 min umaga at 10am
+Find a time for capstone sync 2 hrs this week
+Smart schedule thesis defense prep 1.5 hrs Friday afternoon
+Cancel my Monday CS 301
+Please remove Tuesday Math 210
+CS 301 Monday 10:00am-11:00am onsite
+Random unrecognized sentence without time or duration

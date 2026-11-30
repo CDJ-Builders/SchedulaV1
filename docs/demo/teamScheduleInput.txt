@@ -1,0 +1,71 @@
+# ==============================================================================
+# Schedula - Team Smart Scheduling Demo Input
+# ==============================================================================
+# HOW TO USE THIS FILE:
+#   1. Edit the meeting request, your preferences, shared team events, and each
+#      team member's weekly schedule blocks below.
+#   2. Add as many [MEMBER: Name] sections as you want.
+#   3. Lines starting with '#' and blank lines are ignored.
+#   4. Run:  python teamScheduleDemo.py
+#      (Or pass another file: python teamScheduleDemo.py myTeamInput.txt)
+#
+# FORMAT RULES:
+#   [MEETING]
+#     duration_minutes = integer multiple of 60, from 60 to 900
+#     modality         = onsite | online
+#     type             = project | event | meeting
+#     limit            = integer from 1 to 20
+#
+#   [PREFERENCES]   (requester's personal preferences used to rank common slots)
+#     Same fields as smartScheduleInput.txt
+#
+#   [TEAM_EVENTS]
+#     Weekday | HH:MM-HH:MM | modality (onsite/online) | Event Title
+#
+#   [MEMBER: <Member Name>]
+#     Weekday | HH:MM-HH:MM | modality (onsite/online) | Block Title
+#
+#   [PROPOSAL_CHECK]  (optional: test conflict detection for a proposed slot)
+#     Weekday | HH:MM-HH:MM | Proposal Title
+# ==============================================================================
+
+[MEETING]
+duration_minutes = 60
+modality = onsite
+type = project
+limit = 5
+
+[PREFERENCES]
+commute_minutes = 30
+preferred_break_minutes = 60
+back_to_back_tolerance = 2
+preferred_modality = Onsite
+preferred_days = mon, wed, fri
+avoided_days = sat
+preferred_time_bins = 1012, 1416
+avoided_time_bins = 0708, 2022, 2224
+
+[TEAM_EVENTS]
+Tuesday | 15:00-16:00 | onsite | Weekly Capstone Sync
+
+[MEMBER: You]
+Monday    | 08:00-10:00 | onsite | CS 301
+Wednesday | 08:00-10:00 | onsite | CS 301
+Thursday  | 10:00-12:00 | online | Math 210
+Friday    | 13:00-15:00 | onsite | Lab Duty
+
+[MEMBER: Mika]
+Monday    | 09:00-11:00 | onsite | Elective A
+Tuesday   | 10:00-12:00 | online | Research Talk
+Wednesday | 14:00-16:00 | onsite | Lab Session
+Friday    | 10:00-12:00 | onsite | Thesis Prep
+
+[MEMBER: Jun]
+Monday    | 15:00-17:00 | onsite | Org Meeting
+Tuesday   | 08:00-10:00 | onsite | PE Class
+Wednesday | 09:00-11:00 | online | Humanities
+Thursday  | 13:00-15:00 | onsite | Software Lab
+
+[PROPOSAL_CHECK]
+Wednesday | 11:00-12:00 | Sprint Retro
+Monday    | 09:00-10:00 | Morning Standup
