@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../frontend/css/auth.css">
 <link rel="stylesheet" href="../frontend/css/background.css">
 <link rel="stylesheet" href="../frontend/css/profile.css">
+<link rel="stylesheet" href="../frontend/css/quick-add.css">
 <link rel="stylesheet" href="../frontend/css/chrome.css" data-schedula-header data-site-footer>
 <link rel="stylesheet" href="../frontend/css/popup.css" data-schedula-popup>
 <link rel="stylesheet" href="../frontend/css/custom-dropdown.css">
@@ -137,17 +138,20 @@
  aria-labelledby="setup-quick-add-title">
  <div class="setup-schedule-content">
   <header class="setup-schedule-header">
-   <h2 id="setup-quick-add-title">Quick Add a weekly block</h2>
+   <h2 id="setup-quick-add-title">Quick Add</h2>
    <p>Describe a class or event with its weekdays and time.</p>
   </header>
   <label class="profile-info-field-wrapper pf-field" for="setup-quick-add-input">
-   Describe a weekly block
-   <input id="setup-quick-add-input" type="text" maxlength="240" placeholder="CS321 Mon/Wed 1-2:30pm rm 402">
+   Schedule request
+   <input id="setup-quick-add-input" class="quick-add-input" type="text" maxlength="240" placeholder="CS321 Mon/Wed 1-2:30pm rm 402">
   </label>
   <p id="setup-quick-add-status" class="setup-schedule-status" role="status" aria-live="polite"></p>
   <footer class="setup-schedule-actions">
    <button id="setup-quick-add-back" class="setup-nav-btn" type="button">Back to schedule</button>
-   <button id="setup-quick-add-submit" class="btn-primary" type="button">Add blocks</button>
+   <button id="setup-quick-add-submit" class="btn-primary quick-add-submit" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z" /></svg>
+    Quick Add
+   </button>
   </footer>
  </div>
 </dialog>
