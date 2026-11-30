@@ -19,6 +19,9 @@ const scheduleExcelButton = document.getElementById('schedule-excel-btn');
 const quickAddOpenButton = document.getElementById('quick-add-open');
 const quickAddDialog = document.getElementById('quick-add-dialog');
 const quickAddInput = document.getElementById('quick-add-input');
+if (window.QuickAddExamples) {
+  window.QuickAddExamples.mount(quickAddInput, document.getElementById('quick-add-examples-list'));
+}
 const quickAddButton = document.getElementById('quick-add-submit');
 const quickAddButtonLabel = quickAddButton.querySelector('.quick-add-submit-label');
 const quickAddStatus = document.getElementById('quick-add-status');
@@ -346,7 +349,7 @@ async function runQuickAdd() {
       openSmartScheduleDialog({
         title: parsed.title,
         durationMinutes: parsed.durationMinutes,
-        type: 'meeting',
+        type: ['project', 'event'].includes(parsed.context) ? parsed.context : 'meeting',
         constraints: parsed.constraints
       });
       if (parsed.needsDuration) smartScheduleDuration.focus();

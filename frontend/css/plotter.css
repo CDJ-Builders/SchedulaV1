@@ -386,6 +386,12 @@
 .custom-color-row .hex-field-label { font-size:12px; }
 .block-edit-color-picker { width:100%; }
 .block-edit-color-picker .reset-block-button { width:100%; }
+/* Multi-select keeps the font selector above a level pair of color controls,
+   with reset below. Single-block editing keeps its original field order. */
+@media (min-width: 821px) {
+  .block-editor-fields.is-multi-select > .block-edit-font-field,
+  .block-editor-fields.is-multi-select > .reset-block-button { grid-column:1/-1; }
+}
 .plotter-font-picker { display:grid; grid-template-columns:1fr; gap:8px; }
 .plotter-font-picker>label { color:var(--plum); font-size:13px; font-weight:800; letter-spacing:.04em; }
 .plotter-font-picker .custom-dropdown-wrap { width:100%; }

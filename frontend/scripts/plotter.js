@@ -496,6 +496,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderEditor() {
     const selected = currentSelectedBlocks();
     editor.hidden = !selected.length; blockEmptyHint.hidden = Boolean(selected.length);
+    editorFields.classList.toggle('is-multi-select', selected.length > 1);
     if (!selected.length) return;
     editorFields.replaceChildren();
     const style = Model.resolveBlockStyle(selected[0], batchDefaults());

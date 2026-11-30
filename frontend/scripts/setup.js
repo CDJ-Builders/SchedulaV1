@@ -4,6 +4,13 @@ const getElement = window.APP_UTILS.getElement;
 let currentStep = 0;
 const totalSteps = 5;
 const onboardingBlocks = [];
+if (window.QuickAddExamples) {
+  window.QuickAddExamples.mount(
+    getElement('setup-quick-add-input'),
+    getElement('setup-quick-add-examples-list'),
+    { filter: example => example.expect.intent === 'block', featuredCategories: ['weekly_class'] }
+  );
+}
 
 const api = (url, options = {}) => window.APP_API.request(url, options, {
   errorMessage: ({ data }) => data.error || 'Setup failed'
