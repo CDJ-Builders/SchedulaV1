@@ -35,7 +35,7 @@
   z-index: 0;
 }
 
-.schedula-background > :not(.particleCanvas):not(.accent-lines):not(.custom-modal-overlay):not(.footer-info-modal) {
+.schedula-background > :where(:not(.particleCanvas):not(.accent-lines):not(.custom-modal-overlay):not(.footer-info-modal)) {
   position: relative;
   z-index: 1;
 }

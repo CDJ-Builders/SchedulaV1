@@ -9,7 +9,9 @@
 <link rel="stylesheet" href="../frontend/css/theme.css">
 <link rel="stylesheet" href="../frontend/css/auth.css">
 <link rel="stylesheet" href="../frontend/css/background.css">
+<link rel="stylesheet" href="../frontend/css/builder.css">
 <link rel="stylesheet" href="../frontend/css/profile.css">
+<link rel="stylesheet" href="../frontend/css/quick-add.css">
 <link rel="stylesheet" href="../frontend/css/chrome.css" data-schedula-header data-site-footer>
 <link rel="stylesheet" href="../frontend/css/popup.css" data-schedula-popup>
 <link rel="stylesheet" href="../frontend/css/custom-dropdown.css">
@@ -20,7 +22,7 @@
 <body class="schedula-background pf setup-page has-site-footer">
 <div class="page">
  <header class="top app-shell-header">
-  <a class="brand" href="../index.html" aria-label="Schedula home"><img src="../assets/logo.png" alt="" class="mark" aria-hidden="true">Schedula</a>
+  <span class="brand"><img src="../assets/logo.png" alt="" class="mark" aria-hidden="true">Schedula</span>
   <div class="tools">
    <button class="theme-toggle key sm icon" type="button" aria-label="Toggle theme"></button>
    <button class="key sm lav icon" type="button" data-action="logout" data-redirect="../index.html" aria-label="Log out" title="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg></button>
@@ -99,12 +101,75 @@
  </main>
 </div>
 
+<dialog id="setup-schedule-dialog" class="setup-schedule-dialog" aria-labelledby="setup-schedule-title">
+ <div class="setup-schedule-content">
+  <header class="setup-schedule-header">
+   <h2 id="setup-schedule-title">Set up your weekly schedule</h2>
+   <p>Add blocks with Quick Add or upload an Excel template. You can also finish setup without a schedule.</p>
+  </header>
+  <button id="setup-template-download" class="btn-primary setup-template-download" type="button">Download template</button>
+  <div class="setup-onboarding-heading">
+   <h3>Weekly blocks</h3>
+   <label class="events-filter-label" for="setup-events-day-filter">
+    <span>Filter by day</span>
+    <select id="setup-events-day-filter" class="events-day-filter">
+     <option value="all">All</option>
+     <option value="Monday">Monday</option>
+     <option value="Tuesday">Tuesday</option>
+     <option value="Wednesday">Wednesday</option>
+     <option value="Thursday">Thursday</option>
+     <option value="Friday">Friday</option>
+     <option value="Saturday">Saturday</option>
+     <option value="Sunday">Sunday</option>
+    </select>
+   </label>
+  </div>
+  <section id="setup-onboarding-list" class="setup-onboarding-list events-list lane" aria-label="Weekly blocks" aria-live="polite"></section>
+  <p id="setup-schedule-status" class="setup-schedule-status" role="status" aria-live="polite"></p>
+  <footer class="setup-schedule-actions">
+   <button id="setup-quick-add-open" class="btn-primary" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z" /></svg>
+    <span>Quick Add</span>
+   </button>
+   <button id="setup-excel-upload" class="btn-primary" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 4v16M12 4v16M16 4v16M4 9h16M4 14h16" /></svg>
+    <span>Upload Excel</span>
+   </button>
+   <button id="setup-schedule-skip" class="btn-primary" type="button">Skip</button>
+   <button id="setup-schedule-finish" class="btn-primary" type="button" disabled>Finish Setup</button>
+  </footer>
+ </div>
+</dialog>
+
+<dialog id="setup-quick-add-dialog" class="setup-schedule-dialog setup-quick-add-dialog"
+ aria-labelledby="setup-quick-add-title">
+ <div class="setup-schedule-content">
+  <header class="setup-schedule-header">
+   <h2 id="setup-quick-add-title">Quick Add</h2>
+   <p>Describe a class or event with its weekdays and time.</p>
+  </header>
+  <label class="profile-info-field-wrapper pf-field" for="setup-quick-add-input">
+   Schedule request
+   <input id="setup-quick-add-input" class="quick-add-input" type="text" maxlength="240" placeholder="Type your Quick Add request here.">
+  </label>
+  <p id="setup-quick-add-status" class="setup-schedule-status" role="status" aria-live="polite"></p>
+  <footer class="setup-schedule-actions">
+   <button id="setup-quick-add-back" class="setup-nav-btn" type="button">Back to schedule</button>
+   <button id="setup-quick-add-submit" class="btn-primary quick-add-submit" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z" /></svg>
+    Quick Add
+   </button>
+  </footer>
+ </div>
+</dialog>
+
 <footer class="site-footer site-footer--static" role="contentinfo" aria-busy="true"></footer>
 <script src="../frontend/scripts/utils.js?v=20261129"></script>
 <script src="../frontend/scripts/api.js"></script>
 <script src="../frontend/scripts/popup.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="../frontend/scripts/scheduleExcel.js"></script>
+<script src="../frontend/scripts/quickAddParser.js?v=20261130"></script>
 <script src="../frontend/scripts/background.js"></script>
 <script src="../frontend/scripts/header.js"></script>
 <script src="../frontend/scripts/footer.js?v=20261128"></script>

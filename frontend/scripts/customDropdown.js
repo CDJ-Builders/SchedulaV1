@@ -36,7 +36,7 @@
     if (select.multiple || (select.size > 1 && !select.hasAttribute('data-custom-dropdown'))) return;
 
     const variant = getVariant(select);
-    const overflowDialog = select.closest('.edit-weekly-block-dialog');
+    const overflowDialog = select.closest('.edit-weekly-block-dialog, .setup-schedule-dialog');
 
     // Create wrapper
     const wrap = document.createElement('div');

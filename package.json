@@ -1,7 +1,8 @@
 {
   "dependencies": {
     "@neon/config": "^1.14.8",
-    "@neon/env": "^2.1.11"
+    "@neon/env": "^2.1.11",
+    "@playwright/mcp": "^0.0.86"
   },
   "scripts": {
     "build": "node scripts/build.js"
