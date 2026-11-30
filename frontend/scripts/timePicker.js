@@ -42,7 +42,7 @@
     const trigger = wrap.querySelector('.time-picker-trigger');
     const display = wrap.querySelector('.time-picker-value');
     const popover = wrap.querySelector('.time-picker-popover');
-    popover.classList.add('time-picker-popover--floating');
+    const supportsPopover = typeof popover.showPopover === 'function';
     const hourWheel = popover.querySelector('.time-picker-hour-wheel');
     const minuteWheel = popover.querySelector('.time-picker-minute-wheel');
     const hourValue = popover.querySelector('.time-picker-hour-value');
@@ -58,25 +58,27 @@
     const labels = [...(input.labels || [])];
     const fieldName = input.getAttribute('aria-label') || labels[0]?.querySelector('span')?.textContent.trim() || labels[0]?.textContent.trim() || 'Time';
     trigger.setAttribute('aria-label', `Choose ${fieldName.toLowerCase()}`);
-    const supportsPopover = typeof popover.showPopover === 'function';
-    // Keep modal-owned pickers inside their dialog. A modal makes the rest of
-    // the document inert, so a body-portaled popover can appear but not receive
-    // pointer or keyboard interaction while these dialogs are open.
+    popover.classList.add('time-picker-popover--floating');
     (input.closest('dialog') || document.body).append(popover);
 
     const wheelOptions = { hour: [], minute: [] };
+    const COPIES = 5;
+    const MIDDLE_COPY = 2; // index 0, 1, 2, 3, 4 -> 2 is middle
     function addOptions(wheel, type, count, format) {
-      for (let i = 0; i < count; i++) {
-        const option = document.createElement('button');
-        option.type = 'button';
-        option.className = `time-picker-wheel-option time-picker-${type}-option`;
-        option.setAttribute('role', 'option');
-        option.setAttribute('aria-selected', 'false');
-        option.tabIndex = -1;
-        option.dataset.value = String(i + (type === 'hour' ? 1 : 0));
-        option.textContent = format(i);
-        wheelOptions[type].push(option);
-        wheel.append(option);
+      for (let c = 0; c < COPIES; c++) {
+        for (let i = 0; i < count; i++) {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = `time-picker-wheel-option time-picker-${type}-option`;
+          option.setAttribute('role', 'option');
+          option.setAttribute('aria-selected', 'false');
+          option.tabIndex = -1;
+          const val = i + (type === 'hour' ? 1 : 0);
+          option.dataset.value = String(val);
+          option.textContent = format(i);
+          wheelOptions[type].push(option);
+          wheel.append(option);
+        }
       }
     }
     addOptions(hourWheel, 'hour', 12, i => String(i + 1));
@@ -86,8 +88,16 @@
 
     function updateWheelVisual(type) {
       const wheel = type === 'hour' ? hourWheel : minuteWheel;
-      wheelOptions[type].forEach((option, index) => {
-        const distance = index - wheel.scrollTop / rowHeight;
+      const count = type === 'hour' ? 12 : 60;
+      const centerScroll = wheel.scrollTop;
+      wheelOptions[type].forEach((option, globalIndex) => {
+        const optionTop = globalIndex * rowHeight;
+        const distance = (optionTop - centerScroll) / rowHeight;
+        if (Math.abs(distance) > 4) {
+          option.style.opacity = '0';
+          option.style.transform = 'none';
+          return;
+        }
         const curve = Math.max(-68, Math.min(68, distance * 22));
         const fade = Math.max(0.28, 1 - Math.abs(distance) * 0.22);
         option.style.transform = `perspective(420px) rotateX(${curve}deg) scale(${1 - Math.min(Math.abs(distance), 3) * 0.045})`;
@@ -96,29 +106,47 @@
     }
 
     function setWheel(type, value, scroll = true) {
-      const maximum = type === 'hour' ? 12 : 59;
+      const count = type === 'hour' ? 12 : 60;
       const normalized = type === 'hour' ? ((Number(value) - 1 + 12) % 12) + 1 : ((Number(value) % 60) + 60) % 60;
       selected[type] = normalized;
       const key = type === 'hour' ? 'hour' : 'minute';
       const valueElement = type === 'hour' ? hourValue : minuteValue;
       const wheel = type === 'hour' ? hourWheel : minuteWheel;
       valueElement.textContent = type === 'hour' ? String(normalized) : pad(normalized);
-      wheelOptions[key].forEach(option => option.setAttribute('aria-selected', String(Number(option.dataset.value) === normalized)));
-      if (scroll) wheel.scrollTop = (type === 'hour' ? normalized - 1 : normalized) * rowHeight;
+      
+      const localIndex = type === 'hour' ? normalized - 1 : normalized;
+      if (scroll) {
+        wheel.scrollTop = (MIDDLE_COPY * count + localIndex) * rowHeight;
+      }
+      const copyIndex = Math.min(COPIES - 1, Math.floor(wheel.scrollTop / (count * rowHeight)));
+      const selectedIndex = copyIndex * count + localIndex;
+      wheelOptions[key].forEach((option, index) => {
+        option.setAttribute('aria-selected', String(index === selectedIndex));
+      });
       updateWheelVisual(type);
-      return maximum;
+      return count;
     }
 
     function setWheelExpanded(type, expanded) {
       const wheel = type === 'hour' ? hourWheel : minuteWheel;
+      const otherWheel = type === 'hour' ? minuteWheel : hourWheel;
+      const otherToggle = type === 'hour' ? minuteToggle : hourToggle;
       const button = type === 'hour' ? hourToggle : minuteToggle;
+
+      if (expanded) {
+        // Close the other wheel if open so only one wheel dropdown is active
+        otherWheel.hidden = true;
+        otherToggle.setAttribute('aria-expanded', 'false');
+        otherToggle.closest('.time-picker-wheel-field').classList.remove('is-expanded');
+      }
+
       wheel.hidden = !expanded;
-      button.hidden = expanded;
       button.setAttribute('aria-expanded', String(expanded));
       button.closest('.time-picker-wheel-field').classList.toggle('is-expanded', expanded);
       if (expanded) {
-        setWheel(type, selected[type]);
         requestAnimationFrame(() => {
+          wheel.getBoundingClientRect();
+          setWheel(type, selected[type]);
           wheel.focus({ preventScroll: true });
           updateWheelVisual(type);
         });
@@ -162,11 +190,12 @@
       const rect = trigger.getBoundingClientRect();
       const viewportWidth = document.documentElement.clientWidth;
       const viewportHeight = document.documentElement.clientHeight;
-      const panelWidth = Math.min(360, viewportWidth - 32);
-      const left = Math.max(16, Math.min(rect.left, viewportWidth - panelWidth - 16));
+      const maxWidth = viewportWidth <= 560 ? 400 : 360;
+      const panelWidth = Math.min(maxWidth, viewportWidth - 24);
       popover.style.width = `${panelWidth}px`;
-      popover.style.maxHeight = `${Math.max(180, viewportHeight - 24)}px`;
+      popover.style.maxHeight = `${Math.max(120, viewportHeight - 24)}px`;
       const panelHeight = popover.offsetHeight;
+      const left = Math.max(12, Math.min(rect.left, viewportWidth - panelWidth - 12));
       const below = viewportHeight - rect.bottom - 8;
       const above = rect.top - 8;
       let top = rect.bottom + 8;
@@ -212,16 +241,26 @@
     const scrollTimers = { hour: 0, minute: 0 };
     [['hour', hourWheel], ['minute', minuteWheel]].forEach(([type, wheel]) => {
       const toggle = type === 'hour' ? hourToggle : minuteToggle;
+      const count = type === 'hour' ? 12 : 60;
       wheel.addEventListener('click', () => {
         setWheelExpanded(type, false);
         toggle.focus({ preventScroll: true });
       });
       wheel.addEventListener('scroll', () => {
+        // Infinite scroll wrap normalization: if user scrolls near top or bottom copy, jump back to middle copy
+        const currentScroll = wheel.scrollTop;
+        const oneSetHeight = count * rowHeight;
+        if (currentScroll < oneSetHeight) {
+          wheel.scrollTop = currentScroll + oneSetHeight * 2;
+        } else if (currentScroll > oneSetHeight * 3.5) {
+          wheel.scrollTop = currentScroll - oneSetHeight * 2;
+        }
+
         window.clearTimeout(scrollTimers[type]);
         scrollTimers[type] = window.setTimeout(() => {
-          const max = type === 'hour' ? 11 : 59;
-          const index = Math.max(0, Math.min(max, Math.round(wheel.scrollTop / rowHeight)));
-          setWheel(type, type === 'hour' ? index + 1 : index, false);
+          const rawIndex = Math.round(wheel.scrollTop / rowHeight);
+          const normalizedVal = type === 'hour' ? ((rawIndex % 12) + 1) : (rawIndex % 60);
+          setWheel(type, normalizedVal, false);
           writeValue();
         }, 80);
       });
