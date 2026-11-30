@@ -3,6 +3,7 @@ const getElement = window.APP_UTILS.getElement;
 
 let currentStep = 0;
 const totalSteps = 5;
+const onboardingBlocks = [];
 
 const api = (url, options = {}) => window.APP_API.request(url, options, {
   errorMessage: ({ data }) => data.error || 'Setup failed'
@@ -124,6 +125,211 @@ function continueToHome() {
   window.location.href = './home.html';
 }
 
+function findOnboardingConflict(block, existingBlocks) {
+  return existingBlocks.find(existing =>
+    block.weekdays.some(day => existing.weekdays.includes(day))
+    && block.start_time < existing.end_time
+    && block.end_time > existing.start_time
+  );
+}
+
+function validateOnboardingBlock(block) {
+  if (!block.title || !Array.isArray(block.weekdays) || !block.weekdays.length
+    || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(block.start_time)
+    || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(block.end_time)
+    || block.end_time <= block.start_time
+    || !['onsite', 'online'].includes(block.modality)) {
+    throw new Error('The request did not produce a complete weekly block.');
+  }
+}
+
+function renderOnboardingBlocks() {
+  const list = getElement('setup-onboarding-list');
+  const selectedDay = getElement('setup-events-day-filter').value;
+  const visibleBlocks = onboardingBlocks
+    .map((block, index) => ({ block, index }))
+    .filter(({ block }) => selectedDay === 'all' || block.weekdays.includes(selectedDay))
+    .sort((left, right) => left.block.start_time.localeCompare(right.block.start_time)
+      || left.block.title.localeCompare(right.block.title));
+
+  list.replaceChildren();
+  getElement('setup-schedule-finish').disabled = onboardingBlocks.length === 0;
+  if (!visibleBlocks.length) {
+    const emptyState = document.createElement('p');
+    emptyState.textContent = onboardingBlocks.length
+      ? `No weekly blocks scheduled for ${selectedDay}.`
+      : 'No weekly blocks added yet.';
+    list.appendChild(emptyState);
+    return;
+  }
+
+  visibleBlocks.forEach(({ block, index }) => {
+    const card = document.createElement('article');
+    card.className = 'setup-onboarding-card';
+    const details = document.createElement('div');
+    const title = document.createElement('h4');
+    title.textContent = block.title;
+    const schedule = document.createElement('p');
+    schedule.textContent = `${block.weekdays.join(', ')} · ${block.start_time}–${block.end_time} · ${block.modality === 'online' ? 'Online' : 'Onsite'}`;
+    details.append(title, schedule);
+    if (block.description) {
+      const description = document.createElement('p');
+      description.textContent = block.description;
+      details.appendChild(description);
+    }
+
+    const removeButton = document.createElement('button');
+    removeButton.className = 'setup-nav-btn';
+    removeButton.type = 'button';
+    removeButton.textContent = 'Remove';
+    removeButton.setAttribute('aria-label', `Remove ${block.title}`);
+    removeButton.addEventListener('click', () => {
+      onboardingBlocks.splice(index, 1);
+      renderOnboardingBlocks();
+    });
+    card.append(details, removeButton);
+    list.appendChild(card);
+  });
+}
+
+function openOnboardingSchedule(message = '') {
+  const status = getElement('setup-schedule-status');
+  status.textContent = message;
+  status.classList.remove('is-error');
+  renderOnboardingBlocks();
+  getElement('setup-schedule-dialog').showModal();
+}
+
+function openOnboardingQuickAdd() {
+  const status = getElement('setup-quick-add-status');
+  status.textContent = '';
+  status.classList.remove('is-error');
+  getElement('setup-schedule-dialog').close();
+  getElement('setup-quick-add-dialog').showModal();
+  getElement('setup-quick-add-input').focus();
+}
+
+function openOnboardingUpload() {
+  getElement('setup-schedule-dialog').close();
+  let importMessage = '';
+  window.SchedulaScheduleExcel.open({
+    getExistingEvents: () => onboardingBlocks,
+    onImport: importedEvents => {
+      onboardingBlocks.push(...importedEvents);
+      renderOnboardingBlocks();
+      importMessage = `${importedEvents.length} ${importedEvents.length === 1 ? 'weekly block' : 'weekly blocks'} added.`;
+    },
+    onClose: () => openOnboardingSchedule(importMessage)
+  });
+}
+
+getElement('setup-events-day-filter').addEventListener('change', renderOnboardingBlocks);
+getElement('setup-template-download').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  const status = getElement('setup-schedule-status');
+  button.disabled = true;
+  status.classList.remove('is-error');
+  try {
+    await window.SchedulaScheduleExcel.downloadTemplate();
+    status.textContent = 'The Excel template has been downloaded.';
+  } catch (error) {
+    status.textContent = error.message;
+    status.classList.add('is-error');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+getElement('setup-quick-add-open').addEventListener('click', openOnboardingQuickAdd);
+getElement('setup-excel-upload').addEventListener('click', openOnboardingUpload);
+getElement('setup-schedule-skip').addEventListener('click', () => {
+  getElement('setup-schedule-dialog').close();
+  continueToHome();
+});
+getElement('setup-schedule-finish').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  const status = getElement('setup-schedule-status');
+  button.disabled = true;
+  status.classList.remove('is-error');
+  try {
+    if (onboardingBlocks.length) {
+      await importOnboardingSchedule(onboardingBlocks, 'My schedule');
+    }
+    getElement('setup-schedule-dialog').close();
+    continueToHome();
+  } catch (error) {
+    status.textContent = error.message;
+    status.classList.add('is-error');
+  } finally {
+    button.disabled = onboardingBlocks.length === 0;
+  }
+});
+getElement('setup-schedule-dialog').addEventListener('cancel', event => event.preventDefault());
+
+getElement('setup-quick-add-submit').addEventListener('click', async () => {
+  const input = getElement('setup-quick-add-input');
+  const submitButton = getElement('setup-quick-add-submit');
+  const status = getElement('setup-quick-add-status');
+  submitButton.disabled = true;
+  status.classList.remove('is-error');
+  status.textContent = 'Analyzing your request…';
+
+  try {
+    const parsed = await window.QuickAddParser.parse(input.value);
+    if (parsed.intent === 'error') throw new Error(parsed.message);
+    if (parsed.intent === 'meeting') {
+      throw new Error('Meeting requests can be added from the Builder after setup.');
+    }
+
+    if (parsed.intent === 'delete') {
+      const matches = onboardingBlocks.filter(block =>
+        (!parsed.weekday || block.weekdays.includes(parsed.weekday))
+        && (!parsed.subject || block.title.toLowerCase().includes(parsed.subject.toLowerCase()))
+      );
+      if (matches.length !== 1) {
+        throw new Error(matches.length
+          ? 'More than one block matches. Add its title to identify which one to remove.'
+          : 'No matching weekly block was found.');
+      }
+      const [removed] = onboardingBlocks.splice(onboardingBlocks.indexOf(matches[0]), 1);
+      input.value = '';
+      getElement('setup-quick-add-dialog').close();
+      openOnboardingSchedule(`Removed “${removed.title}” from this setup schedule.`);
+      return;
+    }
+
+    const pendingBlocks = [...onboardingBlocks];
+    parsed.blocks.forEach(block => {
+      validateOnboardingBlock(block);
+      const conflict = findOnboardingConflict(block, pendingBlocks);
+      if (conflict) throw new Error(`“${block.title}” overlaps “${conflict.title}”. Nothing was added.`);
+      pendingBlocks.push(block);
+    });
+
+    onboardingBlocks.splice(0, onboardingBlocks.length, ...pendingBlocks);
+    input.value = '';
+    getElement('setup-quick-add-dialog').close();
+    openOnboardingSchedule(`${parsed.blocks.length} ${parsed.blocks.length === 1 ? 'weekly block' : 'weekly blocks'} added.`);
+  } catch (error) {
+    status.textContent = error.message;
+    status.classList.add('is-error');
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+getElement('setup-quick-add-back').addEventListener('click', () => {
+  getElement('setup-quick-add-dialog').close();
+  openOnboardingSchedule();
+});
+getElement('setup-quick-add-input').addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    getElement('setup-quick-add-submit').click();
+  }
+});
+getElement('setup-quick-add-dialog').addEventListener('cancel', event => event.preventDefault());
+
 getElement('setup-back-btn').addEventListener('click', () => showStep(currentStep - 1));
 getElement('setup-next-btn').addEventListener('click', async () => {
   try {
@@ -146,11 +352,7 @@ getElement('setup-next-btn').addEventListener('click', async () => {
   try {
     await finishSetup();
     if (window.SchedulaScheduleExcel) {
-      window.SchedulaScheduleExcel.open({
-        showSkip: true,
-        onImport: importOnboardingSchedule,
-        onClose: continueToHome
-      });
+      openOnboardingSchedule();
     } else {
       continueToHome();
     }

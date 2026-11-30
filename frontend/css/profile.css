@@ -1132,3 +1132,150 @@ body.pf .profile-save-preferences[hidden] { display: none !important; }
   }
   body.pf #profile-preferences .preference-check-grid { grid-template-columns: 1fr; }
 }
+
+body.setup-page dialog.setup-schedule-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(760px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(88dvh, 780px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgba(42, 18, 69, .18);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--plum);
+  box-shadow: 0 28px 80px rgba(26, 10, 42, .32);
+  font: inherit;
+}
+
+body.setup-page dialog.setup-schedule-dialog::backdrop {
+  background: rgba(23, 11, 35, .66);
+  backdrop-filter: blur(5px);
+}
+
+body.setup-page .setup-schedule-content {
+  padding: clamp(20px, 4vw, 34px);
+}
+
+body.setup-page .setup-schedule-header {
+  margin-bottom: 20px;
+}
+
+body.setup-page .setup-schedule-header h2 {
+  color: var(--plum);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.1;
+}
+
+body.setup-page .setup-schedule-header p {
+  margin-top: 8px;
+  color: #655174;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body.setup-page .setup-template-download {
+  margin-bottom: 18px;
+}
+
+body.setup-page .setup-onboarding-heading,
+body.setup-page .setup-schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body.setup-page .setup-onboarding-heading {
+  margin: 8px 0 12px;
+}
+
+body.setup-page .setup-onboarding-heading h3 {
+  color: var(--plum);
+  font-size: 1rem;
+}
+
+body.setup-page .setup-onboarding-list {
+  display: grid;
+  gap: 10px;
+  max-height: min(38dvh, 320px);
+  min-height: 64px;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid rgba(98, 41, 138, .14);
+  border-radius: 14px;
+  background: #f7f1fb;
+}
+
+body.setup-page .setup-onboarding-list > p {
+  margin: 0;
+  color: #655174;
+}
+
+body.setup-page .setup-onboarding-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid rgba(98, 41, 138, .14);
+  border-radius: 12px;
+  background: #fff;
+}
+
+body.setup-page .setup-onboarding-card h4 {
+  color: var(--plum);
+}
+
+body.setup-page .setup-onboarding-card p {
+  margin: 4px 0 0;
+  color: #655174;
+  font-size: 13px;
+}
+
+body.setup-page .setup-onboarding-card .setup-nav-btn {
+  min-width: 76px;
+  height: 38px;
+  flex: none;
+}
+
+body.setup-page .setup-schedule-status {
+  min-height: 1.4em;
+  margin: 12px 0;
+  color: #655174;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body.setup-page .setup-schedule-status.is-error {
+  color: #a1264b;
+}
+
+body.setup-page .setup-schedule-actions {
+  justify-content: flex-end;
+  padding-top: 14px;
+  border-top: 1px solid rgba(42, 18, 69, .1);
+}
+
+body.setup-page .setup-schedule-actions button {
+  min-height: 44px;
+}
+
+@media (max-width: 560px) {
+  body.setup-page .setup-schedule-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.setup-page .setup-schedule-actions button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  body.setup-page .setup-onboarding-card {
+    align-items: flex-start;
+  }
+}

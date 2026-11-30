@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../frontend/css/theme.css">
   <link rel="stylesheet" href="../frontend/css/builder.css">
+  <link rel="stylesheet" href="../frontend/css/quick-add.css">
   <link rel="stylesheet" href="../frontend/css/background.css">
   <link rel="stylesheet" href="../frontend/css/chrome.css" data-schedula-header data-site-footer>
   <link rel="stylesheet" href="../frontend/css/popup.css" data-schedula-popup>
@@ -65,10 +66,28 @@
         <div class="schedules-header-container dock">
           <h2 class="schedules-title">Schedules</h2>
           <div class="flex-center-gap">
-            <button id="schedule-excel-btn" class="btn-primary btn-excel-import" type="button"><svg viewBox="0 0 24 24"
-                aria-hidden="true">
-                <path d="M4 4h16v16H4zM8 4v16M12 4v16M16 4v16M4 9h16M4 14h16" />
-              </svg>Import Excel</button>
+            <div class="builder-actions-dropdown">
+              <button id="builder-actions-toggle" class="btn-primary builder-actions-toggle" type="button"
+                aria-haspopup="true" aria-expanded="false" aria-controls="builder-actions-menu">
+                Quick actions
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              <div id="builder-actions-menu" class="builder-actions-menu" hidden>
+                <button id="schedule-excel-btn" class="builder-actions-item" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 4h16v16H4zM8 4v16M12 4v16M16 4v16M4 9h16M4 14h16" />
+                  </svg>
+                  <span>Import Excel</span>
+                </button>
+                <button id="quick-add-open" class="builder-actions-item" type="button"
+                  aria-haspopup="dialog" aria-controls="quick-add-dialog">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m13 2-9 12h7l-1 8 10-12h-7z" />
+                  </svg>
+                  <span>Quick Add</span>
+                </button>
+              </div>
+            </div>
             <select id="schedule-selector" class="schedule-selector" aria-label="Select schedule">
               <option value="new">+ Create New Schedule</option>
             </select>
@@ -170,6 +189,30 @@
     </main>
   </div>
 
+  <dialog id="quick-add-dialog" class="smart-schedule-dialog quick-add-dialog" aria-labelledby="quick-add-title">
+    <div class="smart-schedule-dialog-content">
+      <header class="smart-schedule-dialog-header">
+        <h2 id="quick-add-title">Quick Add</h2>
+        <p>Describe a weekly block, meeting request, or cancellation.</p>
+      </header>
+      <label class="field" for="quick-add-input">
+        <span>Schedule request</span>
+        <input id="quick-add-input" class="quick-add-input" type="text" maxlength="240"
+          placeholder="CS321 Mon/Wed 1-2:30pm rm 402">
+      </label>
+      <p id="quick-add-status" class="smart-schedule-status" role="status" aria-live="polite"></p>
+      <footer class="smart-schedule-dialog-footer">
+        <button id="quick-add-cancel" class="btn-primary smart-schedule-cancel" type="button">Cancel</button>
+        <button id="quick-add-submit" class="btn-primary quick-add-submit" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m13 2-9 12h7l-1 8 10-12h-7z" />
+          </svg>
+          Quick Add
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
   <dialog id="smart-schedule-dialog" class="smart-schedule-dialog" aria-labelledby="smart-schedule-title"
     aria-describedby="smart-schedule-description">
     <div class="smart-schedule-dialog-content">
@@ -214,6 +257,7 @@
 
       <p id="smart-schedule-status" class="smart-schedule-status" role="status" aria-live="polite" aria-atomic="true">
         Enter title and select modality to unlock ranked slots.</p>
+      <p id="quick-add-request-note" class="quick-add-request-note" role="status" hidden></p>
       <section class="smart-schedule-results" aria-label="Smart Schedule recommendations">
         <div id="smart-schedule-model" class="smart-schedule-model" hidden>
           <strong id="smart-schedule-model-name"></strong>
@@ -291,6 +335,7 @@
   <script src="../frontend/scripts/popup.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="../frontend/scripts/scheduleExcel.js"></script>
+  <script src="../frontend/scripts/quickAddParser.js?v=20261130"></script>
   <script src="../frontend/scripts/background.js"></script>
   <script src="../frontend/scripts/header.js"></script>
   <script src="../frontend/scripts/footer.js?v=20261128"></script>
