@@ -99,12 +99,66 @@
  </main>
 </div>
 
+<dialog id="setup-schedule-dialog" class="setup-schedule-dialog" aria-labelledby="setup-schedule-title">
+ <div class="setup-schedule-content">
+  <header class="setup-schedule-header">
+   <h2 id="setup-schedule-title">Set up your weekly schedule</h2>
+   <p>Add blocks with Quick Add or upload an Excel template. You can also finish setup without a schedule.</p>
+  </header>
+  <button id="setup-template-download" class="btn-primary setup-template-download" type="button">Download template</button>
+  <div class="setup-onboarding-heading">
+   <h3>Weekly blocks</h3>
+   <label class="events-filter-label" for="setup-events-day-filter">
+    <span>Filter by day</span>
+    <select id="setup-events-day-filter">
+     <option value="all">All days</option>
+     <option value="Monday">Monday</option>
+     <option value="Tuesday">Tuesday</option>
+     <option value="Wednesday">Wednesday</option>
+     <option value="Thursday">Thursday</option>
+     <option value="Friday">Friday</option>
+     <option value="Saturday">Saturday</option>
+     <option value="Sunday">Sunday</option>
+    </select>
+   </label>
+  </div>
+  <section id="setup-onboarding-list" class="setup-onboarding-list" aria-label="Weekly blocks" aria-live="polite"></section>
+  <p id="setup-schedule-status" class="setup-schedule-status" role="status" aria-live="polite"></p>
+  <footer class="setup-schedule-actions">
+   <button id="setup-quick-add-open" class="btn-primary" type="button">Quick Add</button>
+   <button id="setup-excel-upload" class="btn-primary" type="button">Upload Excel</button>
+   <button id="setup-schedule-skip" class="setup-nav-btn" type="button">Skip</button>
+   <button id="setup-schedule-finish" class="btn-primary" type="button" disabled>Finish setup</button>
+  </footer>
+ </div>
+</dialog>
+
+<dialog id="setup-quick-add-dialog" class="setup-schedule-dialog setup-quick-add-dialog"
+ aria-labelledby="setup-quick-add-title">
+ <div class="setup-schedule-content">
+  <header class="setup-schedule-header">
+   <h2 id="setup-quick-add-title">Quick Add a weekly block</h2>
+   <p>Describe a class or event with its weekdays and time.</p>
+  </header>
+  <label class="profile-info-field-wrapper pf-field" for="setup-quick-add-input">
+   Describe a weekly block
+   <input id="setup-quick-add-input" type="text" maxlength="240" placeholder="CS321 Mon/Wed 1-2:30pm rm 402">
+  </label>
+  <p id="setup-quick-add-status" class="setup-schedule-status" role="status" aria-live="polite"></p>
+  <footer class="setup-schedule-actions">
+   <button id="setup-quick-add-back" class="setup-nav-btn" type="button">Back to schedule</button>
+   <button id="setup-quick-add-submit" class="btn-primary" type="button">Add blocks</button>
+  </footer>
+ </div>
+</dialog>
+
 <footer class="site-footer site-footer--static" role="contentinfo" aria-busy="true"></footer>
 <script src="../frontend/scripts/utils.js?v=20261129"></script>
 <script src="../frontend/scripts/api.js"></script>
 <script src="../frontend/scripts/popup.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="../frontend/scripts/scheduleExcel.js"></script>
+<script src="../frontend/scripts/quickAddParser.js?v=20261130"></script>
 <script src="../frontend/scripts/background.js"></script>
 <script src="../frontend/scripts/header.js"></script>
 <script src="../frontend/scripts/footer.js?v=20261128"></script>
