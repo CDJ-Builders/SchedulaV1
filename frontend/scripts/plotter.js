@@ -123,7 +123,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       start_time: typeof block.start_time === 'string' ? block.start_time : '',
       end_time: typeof block.end_time === 'string' ? block.end_time : '',
       modality: block.modality === 'online' ? 'online' : 'onsite',
-      overrides: block.overrides && typeof block.overrides === 'object' && !Array.isArray(block.overrides) ? { ...block.overrides } : {}
+      overrides: block.overrides && typeof block.overrides === 'object' && !Array.isArray(block.overrides) ? { ...block.overrides } : {},
+      ...(block.team_event && typeof block.team_event === 'object' && !Array.isArray(block.team_event)
+        ? { team_event: { ...block.team_event } } : {})
     })).filter(block => block.weekdays.length && block.start_time && block.end_time);
   }
 

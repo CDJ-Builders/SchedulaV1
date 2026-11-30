@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', async function () {
      var rowButtons = row.querySelectorAll('button');
      rowButtons.forEach(function (item) { item.disabled = true; });
      $('team-proposal-review-status').hidden = false;
-     $('team-proposal-review-status').textContent = choice[0] === 'accept' ? 'Adding this block to your shared schedule…' : 'Removing this proposal for everyone…';
+     $('team-proposal-review-status').textContent = choice[0] === 'accept' ? 'Adding this block to your personal schedule shared with this team…' : 'Removing this proposal for everyone…';
      try {
       await api('/teams/' + encodeURIComponent(team.id) + '/proposals/' + encodeURIComponent(proposal.id) + '/responses', {
        method:'POST', body:JSON.stringify({ response:choice[0] })
@@ -305,11 +305,11 @@ document.addEventListener('DOMContentLoaded', async function () {
       await refreshTeams(teamId);
       if ($('team-proposal-review-dialog').open) {
        $('team-proposal-review-status').textContent = choice[0] === 'accept'
-        ? 'Added to your shared schedule.' : 'Proposal rejected and removed for everyone.';
-       showStatus(choice[0] === 'accept' ? 'Weekly block added to your shared schedule.' : 'Proposal rejected for everyone.');
+        ? 'Added to your personal schedule shared with this team.' : 'Proposal rejected and removed for everyone.';
+       showStatus(choice[0] === 'accept' ? 'Weekly block added to your personal schedule shared with this team.' : 'Proposal rejected for everyone.');
       }
       if (choice[0] === 'accept') {
-       popupSuccess('The proposed block was added to your shared schedule.', 'Proposal accepted');
+       popupSuccess('The proposed block was added to your personal schedule shared with this team.', 'Proposal accepted');
       }
      } catch (error) {
       if (choice[0] === 'accept' && /^schedule conflict:/i.test(error.message)) {
@@ -349,7 +349,7 @@ document.addEventListener('DOMContentLoaded', async function () {
  });
 
  var sel = $('team');
- function fill() { sel.textContent = ''; var newTeam = el('option', '', 'New Team'); newTeam.value = '__new_team__'; sel.appendChild(newTeam); TEAMS.forEach(function (x) { var o = el('option', '', x.name); o.value = x.id; sel.appendChild(o); }); if (team) sel.value = team.id; }
+ function fill() { sel.textContent = ''; var newTeam = el('option', '', '+ New Team'); newTeam.value = '__new_team__'; sel.appendChild(newTeam); TEAMS.forEach(function (x) { var o = el('option', '', x.name); o.value = x.id; sel.appendChild(o); }); if (team) sel.value = team.id; }
  function updateSettingsLink() { $('team-settings-link').href = 'teams-settings.html?team=' + encodeURIComponent(team.id); }
 
  function renderSharedScheduleOptions() {
@@ -491,7 +491,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
  }
  function showTeamChoices() {
-  $('no-team-title').textContent = 'New Team';
+  $('no-team-title').textContent = '+ New Team';
   $('close-new-team-dialog').hidden = false;
   noTeamDialog.classList.add('is-choice');
   if (noTeamDialog.open) noTeamDialog.close();
@@ -525,7 +525,7 @@ document.addEventListener('DOMContentLoaded', async function () {
  window.addEventListener('schedula:team-proposal-created', async function (event) {
   if (!team || String(event.detail && event.detail.teamId) !== String(team.id)) return;
   await refreshTeams(team.id);
-  showStatus('Proposal sent and saved to your shared personal schedule.');
+  showStatus('Proposal sent and saved to your personal schedule shared with this team.');
  });
 
  $('import-team-schedule').addEventListener('click', async function () {

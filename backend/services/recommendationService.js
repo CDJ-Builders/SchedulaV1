@@ -1,6 +1,5 @@
 const { pool } = require('../config/database');
 const env = require('../config/env');
-const filterTeamScopedBlocks = require('./teamEventVisibility');
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DAY_CODES = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -138,8 +137,8 @@ async function loadPreferences(userId) {
   return requireConfirmedPreferences(result.rows[0] || {});
 }
 
-/** Combine team-visible shared schedules and team events into a model grid. @param {Array<object>} memberSchedules @param {Array<object>} teamEvents @param {string} [teamId] @returns {object} @throws {Error} */
-function buildConsolidatedTeamContext(memberSchedules, teamEvents, teamId) {
+/** Combine team-visible shared schedules and team events into a model grid. @param {Array<object>} memberSchedules @param {Array<object>} teamEvents @returns {object} @throws {Error} */
+function buildConsolidatedTeamContext(memberSchedules, teamEvents) {
   const grid = Object.fromEntries(DAY_CODES.map(day => [day, Array(15).fill('OF')]));
   const warnings = [];
   const memberIds = new Set(memberSchedules.map(row => row.user_id));
@@ -156,7 +155,6 @@ function buildConsolidatedTeamContext(memberSchedules, teamEvents, teamId) {
       warnings.push('A shared schedule had an unsupported configuration and was excluded.');
       return;
     }
-    blocks = filterTeamScopedBlocks(blocks, teamId);
     blocks.forEach(block => markWeeklyBlock(grid, block, warnings));
   });
 
@@ -243,7 +241,7 @@ async function buildTeamContext(userId, teamId) {
     'WHERE group_id = $1 ORDER BY weekday, start_time',
     [teamId]
   );
-  return buildConsolidatedTeamContext(memberSchedules.rows, teamEvents.rows, teamId);
+  return buildConsolidatedTeamContext(memberSchedules.rows, teamEvents.rows);
 }
 
 /** Reject model responses that contain malformed metadata or candidates. @param {object} response @param {number} durationMinutes @returns {object} @throws {Error} */

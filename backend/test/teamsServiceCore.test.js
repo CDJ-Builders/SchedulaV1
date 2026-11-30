@@ -167,7 +167,7 @@ test('the last member leaving deletes the team for everyone', async () => {
   assert.equal(statements.at(-1), 'COMMIT');
 });
 
-test('accepting a proposal adds a described weekly block to the reviewers shared personal schedule', async () => {
+test('accepting a proposal saves its weekly block to the reviewer’s personal schedule shared with the team', async () => {
   const statements = [];
   let savedConfiguration;
   const db = {
@@ -179,7 +179,10 @@ test('accepting a proposal adds a described weekly block to the reviewers shared
           if (sql.startsWith('SELECT g.id, g.name')) return { rows: [{ id: 'team-id', name: 'Study Crew', owner_user_id: 'owner-id', role: 'member' }] };
           if (sql.startsWith('SELECT * FROM team_proposals')) return { rows: [{ id: 'proposal-id', title: 'Weekly study', weekday: 'Tuesday', start_time: '10:00:00', end_time: '11:00:00', modality: 'online', status: 'pending' }] };
           if (sql.startsWith('SELECT response FROM proposal_responses')) return { rows: [] };
-          if (sql.startsWith('SELECT s.id, COALESCE(sc.context')) return { rows: [{ id: 'schedule-id', configuration: [{ title: 'Existing', description: '', weekdays: ['Monday'], start_time: '08:00', end_time: '09:00', modality: 'onsite' }] }] };
+          if (sql.startsWith('SELECT s.id, COALESCE(sc.context')) {
+            assert.deepEqual(params, ['team-id', 'reviewer-id']);
+            return { rows: [{ id: 'schedule-id', configuration: [{ title: 'Existing', description: '', weekdays: ['Monday'], start_time: '08:00', end_time: '09:00', modality: 'onsite' }] }] };
+          }
           if (sql.startsWith('INSERT INTO schedule_context')) savedConfiguration = JSON.parse(params[1]);
           return { rows: [] };
         },
@@ -194,12 +197,11 @@ test('accepting a proposal adds a described weekly block to the reviewers shared
   });
   assert.equal(savedConfiguration.length, 2);
   assert.deepEqual(savedConfiguration[1], {
+    id: 'team-event-proposal-id',
     title: 'Weekly study', description: 'Commitment for Study Crew', weekdays: ['Tuesday'],
     start_time: '10:00', end_time: '11:00', modality: 'online',
     team_event: {
-      type: 'commitment', team_id: 'team-id', team_name: 'Study Crew', proposal_id: 'proposal-id',
-      title: 'Weekly study', description: 'Commitment for Study Crew', weekday: 'Tuesday',
-      start_time: '10:00', end_time: '11:00', modality: 'online'
+      type: 'commitment', team_id: 'team-id', team_name: 'Study Crew', proposal_id: 'proposal-id'
     }
   });
   assert.ok(statements.some(sql => sql.startsWith('INSERT INTO proposal_responses')));
@@ -232,7 +234,7 @@ test('rejecting a proposal removes it for all team members', async () => {
   assert.equal(statements.at(-1), 'COMMIT');
 });
 
-test('creating a proposal immediately adds it to the proposers shared personal schedule', async () => {
+test('creating a proposal immediately adds it to the proposer’s personal schedule shared with the team', async () => {
   const statements = [];
   let savedConfiguration;
   const db = {
@@ -258,19 +260,18 @@ test('creating a proposal immediately adds it to the proposers shared personal s
   });
   assert.equal(result.proposal.current_user_response, 'accept');
   assert.deepEqual(savedConfiguration, [{
+    id: 'team-event-proposal-id',
     title: 'Weekly study', description: 'Commitment for Study Crew', weekdays: ['Tuesday'],
     start_time: '10:00', end_time: '11:00', modality: 'online',
     team_event: {
-      type: 'commitment', team_id: 'team-id', team_name: 'Study Crew', proposal_id: 'proposal-id',
-      title: 'Weekly study', description: 'Commitment for Study Crew', weekday: 'Tuesday',
-      start_time: '10:00', end_time: '11:00', modality: 'online'
+      type: 'commitment', team_id: 'team-id', team_name: 'Study Crew', proposal_id: 'proposal-id'
     }
   }]);
   assert.ok(statements.some(sql => sql.startsWith('INSERT INTO proposal_responses')));
   assert.equal(statements.at(-1), 'COMMIT');
 });
 
-test('proposal creation does not duplicate an identical block already on the shared schedule', async () => {
+test('proposal creation tags an identical existing block instead of duplicating it', async () => {
   let savedConfiguration;
   const existingBlock = {
     title: 'Weekly study', description: 'Already there', weekdays: ['Tuesday'],
@@ -296,10 +297,53 @@ test('proposal creation does not duplicate an identical block already on the sha
   await service.createProposal('team-id', 'proposer-id', {
     title: 'Weekly study', weekday: 'Tuesday', start_time: '10:00', end_time: '11:00', modality: 'online'
   });
-  assert.deepEqual(savedConfiguration, [existingBlock]);
+  assert.equal(savedConfiguration.length, 1);
+  assert.deepEqual(savedConfiguration[0], {
+    ...existingBlock,
+    id: 'team-event-proposal-id',
+    team_event: {
+      type: 'commitment', proposal_id: 'proposal-id', team_id: 'team-id', team_name: 'Study Crew'
+    }
+  });
 });
 
-test('team schedule views exclude commitments owned by another team', async () => {
+test('a proposal cannot reuse a commitment belonging to another team', async () => {
+  const statements = [];
+  const otherTeamBlock = {
+    title: 'Weekly study', description: 'Team A details', weekdays: ['Tuesday'],
+    start_time: '10:00', end_time: '11:00', modality: 'online',
+    team_event: { type: 'commitment', team_id: 'team-a' }
+  };
+  const db = {
+    query() { throw new Error('Proposal review must run in a transaction.'); },
+    connect() {
+      return Promise.resolve({
+        async query(sql) {
+          statements.push(sql);
+          if (sql.startsWith('SELECT g.id, g.name')) return { rows: [{ id: 'team-b', name: 'Team B', owner_user_id: 'owner-id', role: 'member' }] };
+          if (sql.startsWith('SELECT * FROM team_proposals')) {
+            return { rows: [{ id: 'proposal-id', title: 'Weekly study', weekday: 'Tuesday', start_time: '10:00:00', end_time: '11:00:00', modality: 'online', status: 'pending' }] };
+          }
+          if (sql.startsWith('SELECT response FROM proposal_responses')) return { rows: [] };
+          if (sql.startsWith('SELECT s.id, COALESCE(sc.context')) return { rows: [{ id: 'schedule-id', configuration: [otherTeamBlock] }] };
+          if (sql.startsWith('SELECT title, start_time::text')) return { rows: [] };
+          return { rows: [] };
+        },
+        release() {}
+      });
+    }
+  };
+  const service = createTeamsService(db);
+
+  await assert.rejects(
+    service.respondToProposal('team-b', 'reviewer-id', 'proposal-id', 'accept'),
+    error => error.status === 409 && /overlaps with "Weekly study"/.test(error.message)
+  );
+  assert.equal(statements.some(sql => sql.startsWith('INSERT INTO schedule_context')), false);
+  assert.equal(statements.at(-1), 'ROLLBACK');
+});
+
+test('team schedule views keep other-team commitments busy and gate their details', async () => {
   const blocks = [
     {
       title: 'Team A commitment', description: 'Private to Team A', weekdays: ['Monday'],
@@ -316,26 +360,39 @@ test('team schedule views exclude commitments owned by another team', async () =
       start_time: '10:00', end_time: '11:00', modality: 'online'
     }
   ];
-  const db = {
-    async query(sql) {
-      if (sql.startsWith('SELECT g.id, g.name')) {
-        return { rows: [{ id: 'team-a', name: 'Team A', group_code: 'SCH-A1B2', owner_user_id: 'member-id', role: 'owner' }] };
-      }
-      if (sql.startsWith('SELECT m.user_id, m.role')) {
-        return { rows: [{ user_id: 'member-id', role: 'owner', display_name: 'Member', timezone: 'UTC', email: 'member@example.test' }] };
-      }
-      if (sql.startsWith('SELECT p.id')) return { rows: [] };
-      if (sql.startsWith('SELECT s.owner_user_id')) {
-        return { rows: [{ owner_user_id: 'member-id', context: blocks, show_details: true }] };
-      }
-      if (sql.startsWith('SELECT id, title')) return { rows: [] };
-      if (sql.startsWith('SELECT s.id, sh.show_details')) return { rows: [] };
-      throw new Error('Unexpected query: ' + sql);
-    },
-    connect() { throw new Error('Read-only team view must not open a write transaction.'); }
-  };
-  const team = await createTeamsService(db).getTeam('team-a', 'member-id');
+  async function loadTeam(showDetails) {
+    const db = {
+      async query(sql) {
+        if (sql.startsWith('SELECT g.id, g.name')) {
+          return { rows: [{ id: 'team-a', name: 'Team A', group_code: 'SCH-A1B2', owner_user_id: 'member-id', role: 'owner' }] };
+        }
+        if (sql.startsWith('SELECT m.user_id, m.role')) {
+          return { rows: [{ user_id: 'member-id', role: 'owner', display_name: 'Member', timezone: 'UTC', email: 'member@example.test' }] };
+        }
+        if (sql.startsWith('SELECT p.id')) return { rows: [] };
+        if (sql.startsWith('SELECT s.owner_user_id')) {
+          return { rows: [{ owner_user_id: 'member-id', context: blocks, show_details: showDetails }] };
+        }
+        if (sql.startsWith('SELECT id, title')) return { rows: [] };
+        if (sql.startsWith('SELECT s.id, sh.show_details')) return { rows: [] };
+        throw new Error('Unexpected query: ' + sql);
+      },
+      connect() { throw new Error('Read-only team view must not open a write transaction.'); }
+    };
+    return createTeamsService(db).getTeam('team-a', 'member-id');
+  }
 
-  assert.deepEqual(team.members[0].busy.Mon.map(([, , title]) => title), ['Team A commitment']);
-  assert.deepEqual(team.members[0].busy.Tue.map(([, , title]) => title), ['Class']);
+  const hiddenDetailsTeam = await loadTeam(false);
+  assert.deepEqual(hiddenDetailsTeam.members[0].busy.Mon, [
+    [8, 9, 'Team A commitment', 'Private to Team A', 'commitment', 'onsite'],
+    [9, 10, 'Busy', '', 'shared', '']
+  ]);
+  assert.deepEqual(hiddenDetailsTeam.members[0].busy.Tue.map(([, , title]) => title), ['Busy']);
+
+  const visibleDetailsTeam = await loadTeam(true);
+  assert.deepEqual(visibleDetailsTeam.members[0].busy.Mon, [
+    [8, 9, 'Team A commitment', 'Private to Team A', 'commitment', 'onsite'],
+    [9, 10, 'Team B commitment', 'Private to Team B', 'shared', 'online']
+  ]);
+  assert.deepEqual(visibleDetailsTeam.members[0].busy.Tue.map(([, , title]) => title), ['Class']);
 });

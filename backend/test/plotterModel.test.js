@@ -86,3 +86,34 @@ test('configuration validation preserves valid overrides and rejects invalid sty
   assert.throws(() => normalizeConfiguration([{ title: 'Class', weekdays: ['Monday'], start_time: '09:00', end_time: '10:00', overrides: { fontFamily: 'Comic Sans' } }]), /supported block font/);
   assert.throws(() => normalizeConfiguration([{ title: 'Class', weekdays: ['Monday'], start_time: '09:00', end_time: '10:00', overrides: { unexpected: 'value' } }]), /Unsupported block override/);
 });
+
+test('configuration validation preserves valid team commitment identity', () => {
+  const [block] = normalizeConfiguration([{
+    id: 'team-event-123',
+    title: 'Study group',
+    weekdays: ['Tuesday'],
+    start_time: '10:00',
+    end_time: '11:00',
+    team_event: {
+      type: 'commitment',
+      team_id: '123e4567-e89b-12d3-a456-426614174000',
+      proposal_id: '223e4567-e89b-12d3-a456-426614174000',
+      team_name: 'Study Crew'
+    }
+  }]);
+
+  assert.equal(block.id, 'team-event-123');
+  assert.deepEqual(block.team_event, {
+    type: 'commitment',
+    team_id: '123e4567-e89b-12d3-a456-426614174000',
+    proposal_id: '223e4567-e89b-12d3-a456-426614174000',
+    team_name: 'Study Crew'
+  });
+  assert.throws(() => normalizeConfiguration([{
+    title: 'Study group',
+    weekdays: ['Tuesday'],
+    start_time: '10:00',
+    end_time: '11:00',
+    team_event: { type: 'commitment', team_id: 'not-a-uuid' }
+  }]), /team_event must identify a valid team commitment/);
+});

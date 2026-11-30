@@ -69,7 +69,7 @@ test('consolidates shared member schedules and confirmed team blocks', () => {
   assert.equal(Object.hasOwn(context, 'preferences'), false);
 });
 
-test('excludes another team’s commitments from shared schedule recommendations', () => {
+test('keeps another team’s commitments occupied in shared schedule recommendations', () => {
   const context = service.buildConsolidatedTeamContext([{
     user_id: 'member-1',
     schedule_id: 'schedule-1',
@@ -83,9 +83,9 @@ test('excludes another team’s commitments from shared schedule recommendations
         team_event: { type: 'commitment', team_id: 'team-b' }
       }
     ]
-  }], [], 'team-a');
+  }], []);
 
-  assert.deepEqual(context.occupancy.mon.slice(1, 3), ['ON', 'OF']);
+  assert.deepEqual(context.occupancy.mon.slice(1, 3), ['ON', 'OL']);
 });
 
 test('warns when some members have not shared a schedule', () => {

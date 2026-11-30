@@ -469,12 +469,14 @@ function parseConfiguration(configuration) {
   }
   if (!Array.isArray(configuration)) return [];
   return configuration.filter(block => block && typeof block === 'object').map(block => ({
+    ...(typeof block.id === 'string' ? { id: block.id } : {}),
     title: typeof block.title === 'string' ? block.title : '',
     description: typeof block.description === 'string' ? block.description : '',
     weekdays: Array.isArray(block.weekdays) ? block.weekdays.filter(day => typeof day === 'string') : [],
     start_time: typeof block.start_time === 'string' ? block.start_time : '',
     end_time: typeof block.end_time === 'string' ? block.end_time : '',
-    modality: block.modality === 'online' ? 'online' : 'onsite'
+    modality: block.modality === 'online' ? 'online' : 'onsite',
+    ...(block.team_event && typeof block.team_event === 'object' ? { team_event: { ...block.team_event } } : {})
   })).filter(block => !validateBlock(block));
 }
 

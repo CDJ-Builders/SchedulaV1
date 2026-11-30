@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const filterTeamScopedBlocks = require('./teamEventVisibility');
+const isTeamEventForTeam = require('./teamEventVisibility');
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const SHORT_DAY = Object.freeze({
@@ -139,7 +139,6 @@ function createTeamsService(db) {
         try { blocks = JSON.parse(blocks); } catch { blocks = []; }
       }
       if (!Array.isArray(blocks)) return;
-      blocks = filterTeamScopedBlocks(blocks, teamId);
       blocks.forEach(block => {
         if (!block || !Array.isArray(block.weekdays)) return;
         const start = timeToHour(block.start_time);
@@ -163,13 +162,15 @@ function createTeamsService(db) {
             modality: scheduledProposal.modality,
             description: scheduledProposal.description || block.description || 'Scheduled for ' + team.name
           } : null);
+          const isCurrentTeamEvent = isTeamEventForTeam(block, teamId) || Boolean(scheduledProposal);
+          const showBlockDetails = showOwnerDetails || isCurrentTeamEvent;
           members[index].busy[key].push([
             start,
             end,
-            teamEvent ? block.title || teamEvent.title || 'Team commitment' : showOwnerDetails ? block.title || 'Busy' : 'Busy',
-            teamEvent ? teamEvent.description || block.description || '' : showOwnerDetails ? block.description || '' : '',
-            teamEvent ? 'commitment' : 'shared',
-            teamEvent ? teamEvent.modality || block.modality || '' : showOwnerDetails ? block.modality || '' : ''
+            isCurrentTeamEvent ? block.title || teamEvent?.title || 'Team commitment' : showBlockDetails ? block.title || 'Busy' : 'Busy',
+            showBlockDetails ? block.description || teamEvent?.description || '' : '',
+            isCurrentTeamEvent ? 'commitment' : 'shared',
+            showBlockDetails ? block.modality || teamEvent?.modality || '' : ''
           ]);
         });
       });
@@ -636,7 +637,9 @@ function createTeamsService(db) {
       Array.isArray(block.weekdays) && block.weekdays.some(day => String(day).toLowerCase() === proposal.weekday.toLowerCase()) &&
       typeof block.start_time === 'string' && block.start_time.slice(0, 5) === startTime &&
       typeof block.end_time === 'string' && block.end_time.slice(0, 5) === endTime &&
-      block.modality === proposal.modality
+      block.modality === proposal.modality &&
+      (!block.team_event || (isTeamEventForTeam(block, teamId) &&
+        (!block.team_event.proposal_id || !proposalId || String(block.team_event.proposal_id) === String(proposalId))))
     );
     const alreadySaved = Boolean(alreadySavedBlock);
     if (rejectConflicts && !alreadySaved) {
@@ -677,17 +680,13 @@ function createTeamsService(db) {
       end_time: endTime,
       modality: proposal.modality
     };
+    if (!scheduledBlock.description) scheduledBlock.description = proposal.description || 'Commitment for ' + teamName;
+    if (!scheduledBlock.id) scheduledBlock.id = 'team-event-' + (proposalId || crypto.randomUUID());
     scheduledBlock.team_event = {
       type: 'commitment',
       proposal_id: proposalId,
       team_id: teamId,
-      team_name: teamName,
-      title: proposal.title,
-      description: proposal.description || scheduledBlock.description,
-      weekday: proposal.weekday,
-      start_time: startTime,
-      end_time: endTime,
-      modality: proposal.modality
+      team_name: teamName
     };
     if (!alreadySaved) configuration.push(scheduledBlock);
     await client.query(
