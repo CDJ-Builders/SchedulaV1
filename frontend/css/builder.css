@@ -156,6 +156,12 @@
   margin-top: 36px;
 }
 
+.event-form-panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
 .event-form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -275,6 +281,22 @@
 }
 
 /* ─── Event Schedule List on Lavender Lane ───────────────────── */
+.events-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  min-height: 480px;
+}
+
+.events-panel .well {
+  flex: 1 1 auto;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .events-panel-heading {
   display: flex;
   flex-wrap: wrap;
@@ -282,6 +304,7 @@
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 14px;
+  flex-shrink: 0;
 }
 
 .events-filter-group {
@@ -362,8 +385,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  flex: 1 1 auto;
   min-height: 180px;
-  max-height: min(34vh, 320px);
+  max-height: none;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -490,6 +514,7 @@
 /* ─── Save Schedule Bottom Dock ──────────────────────────────── */
 .save-schedule-container {
   margin-top: 20px;
+  flex-shrink: 0;
   padding: 16px 18px 20px;
   border-radius: 18px;
   background: #e6d6f1;
@@ -1017,6 +1042,16 @@ dialog.smart-schedule-dialog.edit-weekly-block-dialog { position:fixed; inset:0;
   .work {
     grid-template-columns: 1fr;
     gap: 36px;
+  }
+
+  .events-panel {
+    min-height: auto;
+  }
+
+  .events-panel .well {
+    height: 420px;
+    max-height: 55vh;
+    min-height: 240px;
   }
 }
 

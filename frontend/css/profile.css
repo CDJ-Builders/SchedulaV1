@@ -1085,7 +1085,35 @@ body.pf .profile-save-preferences[hidden] { display: none !important; }
 
 @media (max-width: 600px) {
   body.pf .profile-settings-layout { margin-top: 18px; }
-  body.pf .profile-step-panel { padding-bottom: 22px; }
+  body.pf .profile-account-panel {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  body.pf .profile-carousel .profile-step-panel {
+    height: 480px;
+    max-height: 480px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-bottom: 22px;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(98, 41, 138, 0.35) transparent;
+  }
+  body.pf .profile-carousel .profile-step-panel::-webkit-scrollbar {
+    width: 6px;
+  }
+  body.pf .profile-carousel .profile-step-panel::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  body.pf .profile-carousel .profile-step-panel::-webkit-scrollbar-thumb {
+    background: rgba(98, 41, 138, 0.28);
+    border-radius: 999px;
+  }
+  body.pf .profile-carousel .profile-step-panel::-webkit-scrollbar-thumb:hover {
+    background: rgba(98, 41, 138, 0.5);
+  }
   body.pf .profile-carousel-actions {
     position: static;
     width: 100%;
