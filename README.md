@@ -1,6 +1,6 @@
 # Schedula: Build Your Daily Blocks
 
-[![Build Status](https://img.shields.io/badge/Status-v1.15%20Deployment-violet.svg)](#sprint-planning--agile-scrum)
+[![Build Status](https://img.shields.io/badge/Status-v1.16%20Quick%20Actions-violet.svg)](#sprint-planning--agile-scrum)
 [![Stack](https://img.shields.io/badge/Stack-Node.js%20%7C%20FastAPI%20%7C%20PostgreSQL%20%7C%20Vanilla%20JS-blue.svg)](#technology-stack)
 [![ML Engine](https://img.shields.io/badge/SchedulaML-v1.1.0-green.svg)](#technology-stack)
 
@@ -22,8 +22,8 @@ Time management significantly influences academic and professional performance (
 
 ## 🎯 Agile SCRUM & Sprint Planning
 
-### Sprint 10 Goal
-Natural Language Processing Integration
+### Sprint 11+
+Maintenance
 
 ### Team Roles & Responsibilities
 - **Product Owner:** Jimenez, Jian Jowel *(Manages backlog prioritization and user alignment)*
@@ -169,7 +169,7 @@ docker compose up -d --build
 docker compose --profile tools run --rm db-setup
 ```
 
-The API is available at `http://localhost:3001` by default. Compose maps Postgres to `localhost:5433` and keeps SchedulaML private on its internal network. After schema changes, run `docker compose --profile tools run --rm db-migrate`.
+- The API is available at `http://localhost:3001` by default. Compose maps Postgres to `localhost:5433` and keeps SchedulaML private on its internal network. After schema changes, run `docker compose --profile tools run --rm db-migrate`.
 ---
 
 *© 2026 CDJ Builders (De La Salle University - Dasmarinas)*

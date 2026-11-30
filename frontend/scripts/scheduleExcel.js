@@ -440,5 +440,5 @@
     });
   }
 
-  window.SchedulaScheduleExcel = { open };
+  window.SchedulaScheduleExcel = { open, downloadTemplate };
 })();

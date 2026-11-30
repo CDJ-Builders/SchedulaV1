@@ -8,6 +8,8 @@ body.schedula-background.teams-page {
 
 body.schedula-background.teams-page .page {
   padding-top: 18px;
+  position: relative;
+  z-index: 20;
 }
 
 body.schedula-background.teams-page .app-shell-header {
@@ -19,7 +21,7 @@ body.schedula-background.teams-page .app-shell-header {
 
 body.schedula-background.teams-page .site-footer {
   position: relative;
-  z-index: 30;
+  z-index: 1 !important;
 }
 
 body.schedula-background.teams-page .wrap {
@@ -1207,7 +1209,7 @@ body.schedula-background.teams-page .dock {
 }
 body.schedula-background.teams-page .dock.has-open-dropdown {
   position:relative;
-  z-index:40;
+  z-index:90;
   overflow:visible;
 }
 body.schedula-background.teams-page .team-shared-manager { min-width:0; flex:1 1 400px; display:grid; gap:7px; }

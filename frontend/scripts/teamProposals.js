@@ -194,11 +194,18 @@ document.addEventListener('DOMContentLoaded', function () {
         choose.textContent = 'Choose';
         option.append(rank, slot, score, choose);
         option.addEventListener('click', () => {
-          $('proposal-title').value = $('team-smart-title').value.trim();
-          $('proposal-modality').value = $('team-smart-modality').value;
-          $('proposal-weekday').value = item.weekday;
-          $('proposal-start').value = item.start_time;
-          $('proposal-end').value = item.end_time;
+          const syncProposalField = (id, value) => {
+            const el = $(id);
+            if (!el) return;
+            el.value = value;
+            if (el.tagName === 'INPUT') el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          };
+          syncProposalField('proposal-title', $('team-smart-title').value.trim());
+          syncProposalField('proposal-modality', $('team-smart-modality').value);
+          syncProposalField('proposal-weekday', item.weekday);
+          syncProposalField('proposal-start', item.start_time);
+          syncProposalField('proposal-end', item.end_time);
           setProposalStatus('Recommended time selected. Review the weekly block before proposing it.');
           updateTeamProposalFormAvailability();
           smartDialog.close();

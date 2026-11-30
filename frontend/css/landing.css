@@ -9,9 +9,15 @@
   text-rendering: optimizeLegibility;
 }
 
+html {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 .hero-root {
   position: relative;
   width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
@@ -353,11 +359,7 @@
   padding-bottom: 0.1em;
   margin: 0;
   color: var(--fg);
-  letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #ffffff 0%, rgba(167, 139, 250, 0.9) 60%, #8b5cf6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: -0.03em;
 }
 
 .hero-subtitle {
@@ -552,7 +554,7 @@
     line-height: 1.55;
   }
   .landing-actions { display: flex; flex-wrap: wrap; gap: 16px; }
-  .schedule-demo { min-width: 0; animation: heroFadeIn .9s cubic-bezier(.22,.61,.36,1) .22s both; }
+  .schedule-demo { min-width: 0; font-variant-numeric: tabular-nums; animation: heroFadeIn .72s cubic-bezier(.23,1,.32,1) .16s both; }
   .schedule-heading { margin: 0 0 18px 4px; }
   .schedule-heading .hero-kicker { margin-bottom: 6px; }
   .schedule-heading h2 {

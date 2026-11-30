@@ -271,8 +271,14 @@ async function requestRecommendations(context, meeting, limit) {
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (env.SCHEDULAML_API_KEY) headers['X-SchedulaML-Key'] = env.SCHEDULAML_API_KEY;
+    // Render free instances sleep while idle. A user request to /rank is the
+    // wake-up signal; poll the unauthenticated liveness route first so the
+    // ranking request starts only after FastAPI is accepting work.
+    const baseUrl = env.SCHEDULAML_URL.replace(/\/$/, '');
+    const health = await fetch(`${baseUrl}/healthz`, { signal: controller.signal });
+    if (!health.ok) throw errorWithStatus('Scheduling recommendations are temporarily unavailable', 503);
     // Keep identity and persistence in Express; the model receives only normalized scheduling inputs.
-    const response = await fetch(`${env.SCHEDULAML_URL.replace(/\/$/, '')}/rank`, {
+    const response = await fetch(`${baseUrl}/rank`, {
       method: 'POST', headers, signal: controller.signal,
       body: JSON.stringify({ context, meeting, limit })
     });

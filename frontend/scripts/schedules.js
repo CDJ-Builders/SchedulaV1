@@ -12,7 +12,15 @@ const unaddedBlockTip = document.getElementById('unadded-block-tip');
 const blockFormInputIds = ['event-title', 'event-weekdays', 'event-modality', 'event-start', 'event-end', 'event-description'];
 const scheduleSelector = document.getElementById('schedule-selector');
 const scheduleNameInput = document.getElementById('schedule-name-input');
+const builderActionsToggle = document.getElementById('builder-actions-toggle');
+const builderActionsMenu = document.getElementById('builder-actions-menu');
 const scheduleExcelButton = document.getElementById('schedule-excel-btn');
+const quickAddOpenButton = document.getElementById('quick-add-open');
+const quickAddDialog = document.getElementById('quick-add-dialog');
+const quickAddInput = document.getElementById('quick-add-input');
+const quickAddButton = document.getElementById('quick-add-submit');
+const quickAddButtonLabel = quickAddButton.querySelector('.quick-add-submit-label');
+const quickAddStatus = document.getElementById('quick-add-status');
 const addEventButton = document.getElementById('add-event-btn');
 const smartScheduleButton = document.getElementById('smart-schedule-btn');
 const smartScheduleDialog = document.getElementById('smart-schedule-dialog');
@@ -31,6 +39,7 @@ const smartScheduleDuration = document.getElementById('smart-schedule-duration-h
 const smartScheduleType = document.getElementById('smart-schedule-type');
 const smartScheduleGenerateButton = document.getElementById('smart-schedule-generate');
 const smartScheduleStatus = document.getElementById('smart-schedule-status');
+const quickAddRequestNote = document.getElementById('quick-add-request-note');
 const smartScheduleModel = document.getElementById('smart-schedule-model');
 const smartScheduleModelName = document.getElementById('smart-schedule-model-name');
 const smartScheduleResults = document.getElementById('smart-schedule-results-list');
@@ -108,10 +117,18 @@ function updateSmartScheduleEligibility(showPrompt = true) {
   return missing;
 }
 
-function openSmartScheduleDialog() {
+function openSmartScheduleDialog(options = {}) {
   resetSmartScheduleResults();
-  smartScheduleTitle.value = eventTitleInput.value;
+  smartScheduleTitle.value = options.title || eventTitleInput.value;
   smartScheduleModality.value = eventModalityInput.value;
+  if (options.durationMinutes) {
+    smartScheduleDuration.value = String(options.durationMinutes / 60);
+  }
+  if (options.type) smartScheduleType.value = options.type;
+  quickAddRequestNote.textContent = options.constraints?.length
+    ? `This request mentions ${options.constraints.join(' and ')}, but Smart Schedule currently returns weekly suggestions and cannot filter by those constraints. Review the suggested weekday and time before using one.`
+    : '';
+  quickAddRequestNote.hidden = !options.constraints?.length;
   smartScheduleDialog.showModal();
   if (activeScheduleId === 'new') {
     setSmartScheduleStatus('Save this schedule before requesting suggestions.', true);
@@ -138,14 +155,22 @@ smartScheduleTitle.addEventListener('input', () => {
 });
 smartScheduleModality.addEventListener('change', () => {
   eventModalityInput.value = smartScheduleModality.value;
+  eventModalityInput.dispatchEvent(new Event('change', { bubbles: true }));
   updateUnaddedBlockTip();
   updateSmartScheduleEligibility();
 });
 
+function syncControlValue(element, value) {
+  if (!element) return;
+  element.value = value;
+  if (element.tagName === 'INPUT') element.dispatchEvent(new Event('input', { bubbles: true }));
+  element.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 function chooseRecommendation(item, rank) {
-  document.getElementById('event-weekdays').value = item.weekday;
-  document.getElementById('event-start').value = item.start_time;
-  document.getElementById('event-end').value = item.end_time;
+  syncControlValue(document.getElementById('event-weekdays'), item.weekday);
+  syncControlValue(document.getElementById('event-start'), item.start_time);
+  syncControlValue(document.getElementById('event-end'), item.end_time);
   updateUnaddedBlockTip();
   smartScheduleDialog.close();
   setMessage('');
@@ -259,6 +284,107 @@ function findScheduleConflict(blocks) {
     }
   }
   return null;
+}
+
+function setQuickAddStatus(message, isError = false) {
+  quickAddStatus.textContent = message;
+  quickAddStatus.classList.toggle('is-error', isError);
+}
+
+async function runQuickAdd() {
+  if (quickAddButton.disabled) return;
+  quickAddButton.disabled = true;
+  quickAddButtonLabel.textContent = 'Analyzing…';
+  setQuickAddStatus('Analyzing your request…');
+
+  try {
+    const parsed = await window.QuickAddParser.parse(quickAddInput.value);
+    if (parsed.intent === 'error') {
+      setQuickAddStatus(parsed.message, true);
+      quickAddInput.focus();
+      return;
+    }
+
+    if (parsed.intent === 'block') {
+      const conflict = parsed.blocks
+        .map((block, index) => ({
+          block,
+          existing: findBlockConflict(block, [...events, ...parsed.blocks.slice(0, index)])
+        }))
+        .find(item => item.existing);
+      if (conflict) {
+        const day = conflict.block.weekdays.find(weekday => conflict.existing.weekdays.includes(weekday));
+        setQuickAddStatus(`“${conflict.block.title}” overlaps “${conflict.existing.title}” on ${day}. Nothing was added.`, true);
+        return;
+      }
+
+      events.push(...parsed.blocks);
+      renderEvents();
+      quickAddInput.value = '';
+      const multipleBlocks = parsed.blocks.length > 1;
+      const message = `${multipleBlocks ? 'Weekly blocks' : 'Weekly block'} added. Save the schedule to sync ${multipleBlocks ? 'them' : 'it'}.`;
+      quickAddDialog.close();
+      if (typeof window.successPopup === 'function') {
+        window.successPopup(message, `${multipleBlocks ? 'Weekly blocks' : 'Weekly block'} added`);
+      } else {
+        setMessage(message);
+      }
+      return;
+    }
+
+    if (parsed.intent === 'meeting') {
+      if (activeScheduleId === 'new') {
+        setQuickAddStatus('Save this schedule before requesting smart-scheduling suggestions.', true);
+        return;
+      }
+      eventTitleInput.value = parsed.title;
+      setQuickAddStatus(parsed.needsDuration
+        ? 'Choose a whole-hour duration in Smart Schedule to continue.'
+        : 'Review the meeting request and choose a modality to find suggested times.');
+      quickAddDialog.close();
+      openSmartScheduleDialog({
+        title: parsed.title,
+        durationMinutes: parsed.durationMinutes,
+        type: 'meeting',
+        constraints: parsed.constraints
+      });
+      if (parsed.needsDuration) smartScheduleDuration.focus();
+      else if (!['onsite', 'online'].includes(smartScheduleModality.value)) smartScheduleModality.focus();
+      return;
+    }
+
+    const candidates = events.filter(block =>
+      (!parsed.weekday || block.weekdays.includes(parsed.weekday))
+      && (!parsed.subject || block.title.toLowerCase().includes(parsed.subject.toLowerCase()))
+    );
+    if (candidates.length !== 1) {
+      setQuickAddStatus(candidates.length
+        ? `More than one block matches. Add its title to identify which one to remove. Matches: ${candidates.map(block => block.title).join(', ')}.`
+        : 'No matching weekly block was found.', true);
+      return;
+    }
+
+    const [candidate] = candidates;
+    const removeBlock = () => {
+      const index = events.indexOf(candidate);
+      if (index < 0) return;
+      events.splice(index, 1);
+      renderEvents();
+      setMessage(`Removed “${candidate.title}”${parsed.weekday ? ` from ${parsed.weekday}` : ''}. Save the schedule to sync the change.`);
+    };
+    const message = `Remove “${candidate.title}”${parsed.weekday ? ` from ${parsed.weekday}` : ''}? Save the schedule to sync this change.`;
+    quickAddDialog.close();
+    if (typeof window.confirmPopup === 'function') {
+      window.confirmPopup(message, removeBlock, null, 'Remove weekly block', 'warning');
+    } else if (window.confirm(message)) {
+      removeBlock();
+    }
+  } catch (error) {
+    setQuickAddStatus(error.message, true);
+  } finally {
+    quickAddButton.disabled = false;
+    quickAddButtonLabel.textContent = 'Quick Add';
+  }
 }
 
 function clearEventForm() {
@@ -607,6 +733,11 @@ async function persistSchedule(configuration, title) {
   scheduleSelector.value = scheduleId;
 }
 
+function closeBuilderActionsMenu() {
+  builderActionsMenu.hidden = true;
+  builderActionsToggle.setAttribute('aria-expanded', 'false');
+}
+
 async function importScheduleEvents(importedEvents) {
   const title = scheduleNameInput.value.trim();
   if (!title) throw new Error('Enter a schedule title before importing events.');
@@ -631,14 +762,49 @@ blockFormInputIds.forEach(id => {
   input?.addEventListener('input', updateUnaddedBlockTip);
   input?.addEventListener('change', updateUnaddedBlockTip);
 });
+builderActionsToggle.addEventListener('click', () => {
+  const isExpanded = builderActionsToggle.getAttribute('aria-expanded') === 'true';
+  builderActionsMenu.hidden = isExpanded;
+  builderActionsToggle.setAttribute('aria-expanded', String(!isExpanded));
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.builder-actions-dropdown')) closeBuilderActionsMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !builderActionsMenu.hidden) {
+    closeBuilderActionsMenu();
+    builderActionsToggle.focus();
+  }
+});
 scheduleExcelButton.addEventListener('click', () => {
+  closeBuilderActionsMenu();
   window.SchedulaScheduleExcel.open({
     getExistingEvents: () => events,
-    onImport: importScheduleEvents
+    onImport: importScheduleEvents,
+    onClose: () => builderActionsToggle.focus()
   });
 });
+quickAddOpenButton.addEventListener('click', () => {
+  closeBuilderActionsMenu();
+  setQuickAddStatus('');
+  quickAddDialog.showModal();
+  quickAddInput.focus();
+});
+document.getElementById('quick-add-cancel').addEventListener('click', () => quickAddDialog.close());
+quickAddDialog.addEventListener('close', () => builderActionsToggle.focus());
+quickAddDialog.addEventListener('click', event => {
+  if (event.target === quickAddDialog) quickAddDialog.close();
+});
+quickAddButton.addEventListener('click', runQuickAdd);
+quickAddInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    runQuickAdd();
+  }
+});
+quickAddInput.addEventListener('input', () => setQuickAddStatus(''));
 addEventButton.addEventListener('click', addEvent);
-smartScheduleButton.addEventListener('click', openSmartScheduleDialog);
+smartScheduleButton.addEventListener('click', () => openSmartScheduleDialog());
 document.getElementById('smart-schedule-cancel').addEventListener('click', () => smartScheduleDialog.close());
 smartScheduleDialog.addEventListener('click', event => {
   if (event.target === smartScheduleDialog) smartScheduleDialog.close();

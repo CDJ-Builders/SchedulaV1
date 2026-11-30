@@ -54,7 +54,13 @@
   --radius-admin-pill: 999px;
   --flag: #c2255c;
   --row: 56px;
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-dropdown: 30;
+  --z-modal: 40;
+  --z-toast: 50;
   color-scheme: light;
+  scroll-behavior: smooth;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -68,20 +74,34 @@
   display: none !important;
 }
 
+html {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   min-height: 100vh;
   min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
   background: var(--page);
   color: var(--ink);
   font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   font-optical-sizing: auto;
   font-size: 18px;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
 }
 
 .page {
   width: 100%;
   max-width: 1280px;
+  min-width: 0;
   margin: 0 auto;
   padding: 28px 32px 56px;
   min-height: 100vh;
@@ -89,6 +109,10 @@ body {
   display: grid;
   grid-template-rows: auto 1fr;
   gap: 24px;
+}
+
+.page > * {
+  min-width: 0;
 }
 
 :focus-visible {
