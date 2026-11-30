@@ -290,6 +290,19 @@
   font-weight: 800;
 }
 
+.custom-dropdown-item-content {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+}
+
+.custom-dropdown-action-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
 .custom-dropdown-check {
   width: 14px;
   height: 14px;

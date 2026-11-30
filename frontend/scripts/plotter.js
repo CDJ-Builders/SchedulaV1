@@ -273,7 +273,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       selectCheckbox.addEventListener('keydown', event => event.stopPropagation());
       selectCheckbox.addEventListener('change', () => toggleBlockSelection(blockId, selectCheckbox.checked));
       block.appendChild(selectCheckbox);
-      block.addEventListener('click', event => { if (event.target !== selectCheckbox) selectBlock(blockId); });
+      block.addEventListener('click', event => {
+        if (event.target === selectCheckbox) return;
+        if (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 700px), (pointer: coarse)').matches) {
+          toggleBlockSelection(blockId, !selectedBlockIds.has(blockId));
+        } else {
+          selectBlock(blockId);
+        }
+      });
       block.addEventListener('keydown', event => {
         if (event.target === block && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); selectBlock(blockId); }
       });
@@ -422,9 +429,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderEditor(); renderSelectedSchedule(); setActiveTab('block');
   }
   function toggleBlockSelection(id, selected) {
-    if (selected) selectedBlockIds.add(id);
-    else selectedBlockIds.delete(id);
-    renderEditor(); renderSelectedSchedule(); setActiveTab('block');
+    selectedBlockIds = Model.setBlockSelected(selectedBlockIds, id, selected);
+    renderEditor(); renderSelectedSchedule();
+    setActiveTab(selectedBlockIds.size ? 'block' : 'schedule');
   }
 
   function currentSelectedBlocks() { return (selectedSchedule?.configuration || []).filter(block => selectedBlockIds.has(block.id)); }
@@ -490,14 +497,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!selected.length) return;
     editorFields.replaceChildren();
     const style = Model.resolveBlockStyle(selected[0], batchDefaults());
-    const controls = [['title', 'Title', style.title], ['description', 'Details', style.description]];
+    const controls = selected.length === 1
+      ? [['title', 'Title', style.title], ['description', 'Details', style.description]]
+      : [];
     controls.forEach(([key, labelText, value]) => {
       const wrapper = document.createElement('div'); wrapper.className = `block-edit-field${key === 'description' ? ' block-edit-details' : ''}`;
       const label = document.createElement('label'); label.textContent = labelText;
       const input = document.createElement(key === 'description' ? 'textarea' : 'input'); if (key !== 'description') input.type = 'text'; input.value = value;
       input.maxLength = key === 'title' ? 160 : 240; input.setAttribute('aria-label', labelText);
-      input.disabled = selected.length > 1;
-      if (input.disabled) input.title = 'Select one block to edit its title or details.';
       if (selected.some(block => Object.hasOwn(block.overrides || {}, key))) wrapper.classList.add('is-overridden');
       let before = input.value;
       input.addEventListener('focus', () => { before = input.value; editSnapshot = selected.map(block => ({ ...block, overrides: { ...(block.overrides || {}) } })); });
@@ -542,7 +549,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     editorFields.appendChild(resetAll);
     editorStatus.textContent = selected.length > 1
-      ? `${selected.length} blocks selected. Title and details are locked while multiple blocks are selected.`
+      ? `${selected.length} blocks selected. Title and details are hidden until one block is selected.`
       : 'Changes preview as you type. Press Enter or leave a field to save.';
   }
 

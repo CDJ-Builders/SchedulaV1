@@ -298,3 +298,44 @@ test('proposal creation does not duplicate an identical block already on the sha
   });
   assert.deepEqual(savedConfiguration, [existingBlock]);
 });
+
+test('team schedule views exclude commitments owned by another team', async () => {
+  const blocks = [
+    {
+      title: 'Team A commitment', description: 'Private to Team A', weekdays: ['Monday'],
+      start_time: '08:00', end_time: '09:00', modality: 'onsite',
+      team_event: { type: 'commitment', team_id: 'team-a' }
+    },
+    {
+      title: 'Team B commitment', description: 'Private to Team B', weekdays: ['Monday'],
+      start_time: '09:00', end_time: '10:00', modality: 'online',
+      team_event: { type: 'commitment', team_id: 'team-b' }
+    },
+    {
+      title: 'Class', description: 'Shared class', weekdays: ['Tuesday'],
+      start_time: '10:00', end_time: '11:00', modality: 'online'
+    }
+  ];
+  const db = {
+    async query(sql) {
+      if (sql.startsWith('SELECT g.id, g.name')) {
+        return { rows: [{ id: 'team-a', name: 'Team A', group_code: 'SCH-A1B2', owner_user_id: 'member-id', role: 'owner' }] };
+      }
+      if (sql.startsWith('SELECT m.user_id, m.role')) {
+        return { rows: [{ user_id: 'member-id', role: 'owner', display_name: 'Member', timezone: 'UTC', email: 'member@example.test' }] };
+      }
+      if (sql.startsWith('SELECT p.id')) return { rows: [] };
+      if (sql.startsWith('SELECT s.owner_user_id')) {
+        return { rows: [{ owner_user_id: 'member-id', context: blocks, show_details: true }] };
+      }
+      if (sql.startsWith('SELECT id, title')) return { rows: [] };
+      if (sql.startsWith('SELECT s.id, sh.show_details')) return { rows: [] };
+      throw new Error('Unexpected query: ' + sql);
+    },
+    connect() { throw new Error('Read-only team view must not open a write transaction.'); }
+  };
+  const team = await createTeamsService(db).getTeam('team-a', 'member-id');
+
+  assert.deepEqual(team.members[0].busy.Mon.map(([, , title]) => title), ['Team A commitment']);
+  assert.deepEqual(team.members[0].busy.Tue.map(([, , title]) => title), ['Class']);
+});

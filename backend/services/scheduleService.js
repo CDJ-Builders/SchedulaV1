@@ -1,6 +1,9 @@
 const { pool } = require('../config/database');
 const WEEKDAYS = new Set(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
-const BLOCK_OVERRIDE_KEYS = new Set(['color', 'fontColor', 'title', 'description', 'notes']);
+const BLOCK_OVERRIDE_KEYS = new Set([
+  'color', 'fontColor', 'gradient', 'fontGradient', 'fontFamily', 'title', 'description', 'notes'
+]);
+const BLOCK_FONT_FAMILIES = new Set(['system', 'arial', 'georgia', 'verdana', 'trebuchet']);
 
 function normalizeBlockOverrides(overrides) {
   if (overrides === undefined || overrides === null) return {};
@@ -13,6 +16,14 @@ function normalizeBlockOverrides(overrides) {
     if (key === 'color' || key === 'fontColor') {
       if (typeof value !== 'string' || !/^#[\da-f]{6}$/i.test(value)) throw configurationError(`${key} must be a six-digit hex color`);
       normalized[key] = value.toLowerCase();
+    } else if (key === 'gradient' || key === 'fontGradient') {
+      if (typeof value !== 'boolean') throw configurationError(`${key} must be a boolean`);
+      normalized[key] = value;
+    } else if (key === 'fontFamily') {
+      if (typeof value !== 'string' || !BLOCK_FONT_FAMILIES.has(value)) {
+        throw configurationError('fontFamily must be a supported block font');
+      }
+      normalized[key] = value;
     } else {
       const limit = key === 'title' ? 120 : 240;
       if (typeof value !== 'string' || value.length > limit) throw configurationError(`${key} must be a string of ${limit} characters or fewer`);

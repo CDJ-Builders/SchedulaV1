@@ -5,6 +5,7 @@
  */
 const SCHEDULE_TYPES = Object.freeze({ WEEKLY: 'weekly' });
 const scheduleType = SCHEDULE_TYPES.WEEKLY;
+const DUPLICATE_SCHEDULE_OPTION = 'duplicate';
 const eventsList = document.getElementById('scheduledList');
 const eventsDayFilter = document.getElementById('events-day-filter');
 const unsavedBlocksTip = document.getElementById('unsaved-blocks-tip');
@@ -486,16 +487,27 @@ function selectSchedule(id) {
   renderEvents();
 }
 
+function addScheduleSelectorOption(schedule) {
+  let option = [...scheduleSelector.options].find(item => item.value === schedule.id);
+  if (!option) {
+    option = document.createElement('option');
+    option.value = schedule.id;
+    const duplicateAction = [...scheduleSelector.options].find(item => item.value === DUPLICATE_SCHEDULE_OPTION);
+    scheduleSelector.insertBefore(option, duplicateAction || null);
+  }
+  option.textContent = schedule.title;
+}
+
 /** Load the user's schedules and select the active builder schedule. @returns {Promise<void>} @throws {Error} */
 async function loadBuilderSchedules() {
   schedules = await requestJson('/schedules');
   scheduleSelector.innerHTML = '<option value="new">+ New Schedule</option>';
-  schedules.forEach(schedule => {
-    const option = document.createElement('option');
-    option.value = schedule.id;
-    option.textContent = schedule.title;
-    scheduleSelector.appendChild(option);
-  });
+  schedules.forEach(addScheduleSelectorOption);
+  const duplicateOption = document.createElement('option');
+  duplicateOption.value = DUPLICATE_SCHEDULE_OPTION;
+  duplicateOption.textContent = 'Copy Schedule';
+  duplicateOption.disabled = schedules.length === 0;
+  scheduleSelector.appendChild(duplicateOption);
   if (activeScheduleId !== 'new' && schedules.some(schedule => schedule.id === activeScheduleId)) {
     scheduleSelector.value = activeScheduleId;
   } else if (schedules.length) {
@@ -503,6 +515,140 @@ async function loadBuilderSchedules() {
     scheduleSelector.value = activeScheduleId;
   }
   selectSchedule(activeScheduleId);
+}
+
+function createScheduleBlockId() {
+  if (typeof window.crypto?.randomUUID === 'function') return window.crypto.randomUUID();
+  return `block-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function getDuplicateConfiguration(configuration) {
+  if (typeof configuration === 'string') {
+    try { configuration = JSON.parse(configuration); } catch {
+      throw new Error('The selected schedule has invalid weekly blocks and cannot be duplicated.');
+    }
+  }
+  if (!Array.isArray(configuration) || !configuration.every(block => block && typeof block === 'object' && !Array.isArray(block))) {
+    throw new Error('The selected schedule has invalid weekly blocks and cannot be duplicated.');
+  }
+  return configuration.map(block => ({ ...block, id: createScheduleBlockId() }));
+}
+
+function getDuplicateEventInput(event) {
+  if (!event || typeof event !== 'object') {
+    throw new Error('The selected schedule contains an invalid dated event and cannot be duplicated.');
+  }
+  return {
+    title: event.title,
+    start_at: event.start_at,
+    end_at: event.end_at,
+    timezone: event.timezone,
+    description: event.description,
+    modality: event.modality,
+    color: event.color,
+    priority: event.priority,
+    status: event.status,
+    recurrence_rule: event.recurrence_rule,
+    reminder_offset_minutes: event.reminder_offset_minutes,
+    notes: event.notes
+  };
+}
+
+async function duplicateSchedule(source) {
+  if (typeof source.title !== 'string' || !source.title.trim()) {
+    throw new Error('The selected schedule does not have a valid title and cannot be duplicated.');
+  }
+  if (!Array.isArray(source.events)) {
+    throw new Error('The selected schedule’s dated events could not be loaded. Reload the page and try again.');
+  }
+
+  const title = `Copy of ${source.title.trim()}`;
+  const configuration = getDuplicateConfiguration(source.configuration);
+  const createdSchedule = await requestJson('/schedules', {
+    method: 'POST',
+    body: JSON.stringify({
+      title,
+      schedule_type: scheduleType,
+      timezone: source.timezone || 'UTC',
+      color: source.color || null
+    })
+  });
+  const scheduleId = createdSchedule?.id;
+  if (typeof scheduleId !== 'string' || !scheduleId) {
+    throw new Error('The server did not return an ID for the duplicated schedule.');
+  }
+
+  const createdEventIds = [];
+  try {
+    if (configuration.length) {
+      await requestJson(`/schedules/${encodeURIComponent(scheduleId)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ title, schedule_type: scheduleType, configuration })
+      });
+    }
+    for (const event of source.events) {
+      const createdEvent = await requestJson(`/schedules/${encodeURIComponent(scheduleId)}/events`, {
+        method: 'POST',
+        body: JSON.stringify(getDuplicateEventInput(event))
+      });
+      if (typeof createdEvent?.id !== 'string' || !createdEvent.id) {
+        throw new Error('The server did not return an ID for a duplicated dated event.');
+      }
+      createdEventIds.push(createdEvent.id);
+    }
+  } catch (error) {
+    const cleanupErrors = [];
+    for (const eventId of createdEventIds) {
+      try {
+        await requestJson(`/events/${encodeURIComponent(eventId)}`, { method: 'DELETE' });
+      } catch (cleanupError) {
+        cleanupErrors.push(cleanupError.message);
+      }
+    }
+    try {
+      await requestJson(`/schedules/${encodeURIComponent(scheduleId)}`, { method: 'DELETE' });
+    } catch (cleanupError) {
+      cleanupErrors.push(cleanupError.message);
+    }
+    if (cleanupErrors.length) {
+      throw new Error(`${error.message} Cleanup was incomplete: ${cleanupErrors.join(' ')}`);
+    }
+    throw error;
+  }
+
+  const previousScheduleId = activeScheduleId;
+  activeScheduleId = scheduleId;
+  try {
+    await loadBuilderSchedules();
+  } catch (error) {
+    activeScheduleId = previousScheduleId;
+    throw new Error(`The copy was created, but the schedule list could not be refreshed: ${error.message}`);
+  }
+  if (typeof window.successPopup === 'function') {
+    window.successPopup('The schedule was duplicated successfully.', 'Schedule duplicated');
+  } else {
+    setMessage('The schedule was duplicated successfully.');
+  }
+}
+
+function confirmScheduleDuplicate(source) {
+  const copyTitle = `Copy of ${source.title.trim()}`;
+  const escapedCopyTitle = window.APP_UTILS?.escapeHtml
+    ? window.APP_UTILS.escapeHtml(copyTitle)
+    : 'Copy of the selected schedule';
+  const message = `Duplicate this schedule, including its weekly blocks and dated events, as “${escapedCopyTitle}”?`;
+  const duplicate = () => {
+    duplicateSchedule(source).catch(error => {
+      setMessage(error.message, true);
+      showBuilderNotice('Review the builder message for details and try again.', 'Unable to duplicate schedule');
+    });
+  };
+
+  if (typeof window.confirmPopup === 'function') {
+    window.confirmPopup(message, duplicate, null, 'Copy schedule');
+  } else if (window.confirm(`Duplicate this schedule, including its weekly blocks and dated events, as “${copyTitle}”?`)) {
+    duplicate();
+  }
 }
 
 function hasUnsavedWeeklyBlocks() {
@@ -723,13 +869,7 @@ async function persistSchedule(configuration, title) {
   } else {
     schedules.push({ id: scheduleId, title, configuration });
   }
-  let option = [...scheduleSelector.options].find(item => item.value === scheduleId);
-  if (!option) {
-    option = document.createElement('option');
-    option.value = scheduleId;
-    scheduleSelector.appendChild(option);
-  }
-  option.textContent = title;
+  addScheduleSelectorOption({ id: scheduleId, title });
   scheduleSelector.value = scheduleId;
 }
 
@@ -755,7 +895,19 @@ async function importScheduleEvents(importedEvents) {
   }
 }
 
-scheduleSelector.addEventListener('change', event => selectSchedule(event.target.value));
+scheduleSelector.addEventListener('change', event => {
+  if (event.target.value === DUPLICATE_SCHEDULE_OPTION) {
+    scheduleSelector.value = activeScheduleId;
+    const source = schedules.find(schedule => schedule.id === activeScheduleId);
+    if (!source) {
+      showBuilderNotice('Select a saved schedule before duplicating.', 'Schedule required');
+      return;
+    }
+    confirmScheduleDuplicate(source);
+    return;
+  }
+  selectSchedule(event.target.value);
+});
 eventsDayFilter.addEventListener('change', renderEvents);
 blockFormInputIds.forEach(id => {
   const input = document.getElementById(id);

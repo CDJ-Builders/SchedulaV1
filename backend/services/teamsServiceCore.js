@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const filterTeamScopedBlocks = require('./teamEventVisibility');
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const SHORT_DAY = Object.freeze({
@@ -138,6 +139,7 @@ function createTeamsService(db) {
         try { blocks = JSON.parse(blocks); } catch { blocks = []; }
       }
       if (!Array.isArray(blocks)) return;
+      blocks = filterTeamScopedBlocks(blocks, teamId);
       blocks.forEach(block => {
         if (!block || !Array.isArray(block.weekdays)) return;
         const start = timeToHour(block.start_time);

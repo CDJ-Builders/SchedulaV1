@@ -16,6 +16,12 @@
       <path d="M20 6 9 17l-5-5"/>
     </svg>`;
 
+  const DUPLICATE_SVG = `
+    <svg class="custom-dropdown-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="8" y="8" width="12" height="12" rx="2"/>
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+    </svg>`;
+
   function getVariant(select) {
     if (select.classList.contains('team-select') || select.classList.contains('settings-team-select')) {
       return 'variant-key-lavender';
@@ -183,14 +189,18 @@
           item.setAttribute('aria-selected', 'true');
         }
 
-        const isAction = opt.value === 'new' || opt.text.trim().startsWith('+');
+        const isAction = opt.value === 'new' || opt.value === 'duplicate' || opt.text.trim().startsWith('+');
         if (isAction) {
           item.classList.add('is-action');
         }
 
+        const itemContent = document.createElement('span');
+        itemContent.className = 'custom-dropdown-item-content';
+        if (opt.value === 'duplicate') itemContent.insertAdjacentHTML('beforeend', DUPLICATE_SVG);
         const itemText = document.createElement('span');
         itemText.textContent = opt.text;
-        item.appendChild(itemText);
+        itemContent.appendChild(itemText);
+        item.appendChild(itemContent);
         item.insertAdjacentHTML('beforeend', CHECK_SVG);
 
         item.addEventListener('click', (e) => {
