@@ -209,7 +209,7 @@ body.schedula-background.teams-page .no-team-dialog {
   right: auto !important;
   transform: translate(-50%, -50%) !important;
   margin: 0 !important;
-  z-index: 15 !important;
+  z-index: 25 !important;
   width: min(820px, calc(100vw - 32px)) !important;
   max-width: 820px !important;
   height: -moz-fit-content !important;
@@ -1562,6 +1562,17 @@ body.schedula-background.teams-page .member-timetable .member-week-block {
   }
   body.schedula-background.teams-page .team-proposal-actions .propose-button {
     min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  body.schedula-background.teams-page dialog.no-team-dialog,
+  body.schedula-background.teams-page dialog#dlg,
+  body.schedula-background.teams-page dialog.team-join-dialog {
+    box-sizing: border-box !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    overflow-y: auto !important;
   }
 }
 
