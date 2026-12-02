@@ -163,7 +163,7 @@ async function refresh(refreshToken) {
     `SELECT user_id, session_id FROM refresh_tokens
       WHERE token_hash = $1 AND user_id = $2 AND revoked_at IS NULL
         AND expires_at > CURRENT_TIMESTAMP AND deleted_at IS NULL
-        AND last_activity_at > CURRENT_TIMESTAMP - INTERVAL '30 minutes'`,
+        AND created_at > CURRENT_TIMESTAMP - INTERVAL '7 days'`,
     [hashToken(refreshToken), decoded.user_id]
   );
   if (!tokenResult.rows.length) {
@@ -178,10 +178,10 @@ async function refresh(refreshToken) {
     await client.query('BEGIN');
     const rotation = await client.query(
       `UPDATE refresh_tokens SET token_hash = $2, revoked_at = NULL,
-              expires_at = CURRENT_TIMESTAMP + INTERVAL '7 days',
               last_activity_at = CURRENT_TIMESTAMP
         WHERE session_id = $1 AND token_hash = $3 AND revoked_at IS NULL
-          AND last_activity_at > CURRENT_TIMESTAMP - INTERVAL '30 minutes'`,
+          AND expires_at > CURRENT_TIMESTAMP
+          AND created_at > CURRENT_TIMESTAMP - INTERVAL '7 days'`,
       [tokenResult.rows[0].session_id, hashToken(newRefreshToken), hashToken(refreshToken)]
     );
     if (!rotation.rowCount) {

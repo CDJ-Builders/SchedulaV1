@@ -163,7 +163,7 @@ The database schema is evolved via ordered SQL migration scripts located in `bac
 7. **`007_teams_features.up.sql`**: Adds unique team-join codes to existing groups and creates `team_events`, `team_proposals`, and `proposal_responses`. Existing `groups` and `memberships` remain the team and membership records.
 8. **`008_teams_demo_seed.up.sql`**: Adds local demo team members, a second team, personal weekly schedules, and a pending proposal for a clean local reset.
 9. **`009_team_proposal_description.up.sql`**: Adds an optional description to weekly team proposals so the proposal form matches the weekly block form and preserves details when accepted.
-10. **`010_session_idle_timeout.up.sql`**: Adds refresh-token session IDs and last-activity timestamps for idle session expiry.
+10. **`010_session_idle_timeout.up.sql`**: Adds refresh-token session IDs and last-activity timestamps. Current auth enforcement tracks activity without an idle cutoff and caps sessions at seven days from login.
 11. **`011_remove_unused_calendar_tables.up.sql`**: Drops `recurrence_rules`, `recurrence_exceptions`, `event_participants`, `consolidated_views`, and `availability_blocks`, which are not part of the supported API data model. Applying it permanently removes data in those tables.
 
 ### Rollback Strategy

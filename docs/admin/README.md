@@ -98,9 +98,9 @@ Migration 011 removes legacy recurrence, participant, consolidated-view and avai
 
 ## Auth and authorization
 
-- `POST /api/signup` and `POST /api/login` are in `backend/routes/auth.js`; password hashes use PostgreSQL `crypt()` / Blowfish. Login returns a 15-minute JWT access token and a 7-day refresh token.
-- Access JWTs carry `user_id` and `session_id`. Refresh tokens are stored by SHA-256 hash in `refresh_tokens`; middleware in `backend/middleware/auth.js` checks/touches the matching active session on each authenticated API request and enforces a 30-minute inactivity cutoff.
-- `frontend/scripts/auth.js` stores access and refresh tokens in browser `localStorage`; the server separately stores the refresh-token hash and session metadata in PostgreSQL. These are distinct storage locations.
+- `POST /api/signup` and `POST /api/login` are in `backend/routes/auth.js`; password hashes use PostgreSQL `crypt()` / Blowfish. Login returns a 15-minute JWT access token and a refresh token with a fixed seven-day session lifetime from login.
+- Access JWTs carry `user_id` and `session_id`. Refresh tokens are stored by SHA-256 hash in `refresh_tokens`; middleware in `backend/middleware/auth.js` checks and touches the matching active session on each authenticated API request. Sessions do not expire after inactivity, but are rejected after seven days from login.
+- `frontend/scripts/auth.js` stores access and refresh tokens in browser `localStorage`; the server separately stores the refresh-token hash and session metadata in PostgreSQL. `frontend/scripts/api.js` uses the shared fetch wrapper so expired access tokens can refresh during the seven-day session. These are distinct storage locations.
 - `authenticateToken` sets `req.user` from the JWT after session validation. Existing `adminOnly` checks the current DB `platform_role` against `admin`, so authorization is already DB-backed, although access claims still exist in the response payload.
 - `backend/db-server.js` mounts auth, user, schedule, team, then `/api/admin` routes. Static assets, when `SERVE_STATIC=true`, are served from repo root and unknown paths return `index.html`. No `/admin` page-specific server guard exists.
 - Existing admin API (`backend/routes/admin.js`, `backend/services/adminService.js`) supports user listing/create/update/delete and schedule list/soft-delete. All routes use `authenticateToken` + `adminOnly`. `createUser` accepts a caller-provided `platform_role` (including `admin`); delete user is a hard delete. There are no admin audit records or step-up checks.

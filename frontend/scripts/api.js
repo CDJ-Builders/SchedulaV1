@@ -25,7 +25,7 @@ window.APP_API = {
 
     let response;
     try {
-      const fetcher = window.SCHEDULA_RAW_FETCH || window.fetch.bind(window);
+      const fetcher = window.fetch.bind(window);
       response = await fetcher(`${window.APP_CONFIG.API_BASE.replace(/\/$/, '')}${path}`, requestOptions);
     } catch (cause) {
       if (cause.name === 'AbortError' && !config.timeoutMs) throw cause;
