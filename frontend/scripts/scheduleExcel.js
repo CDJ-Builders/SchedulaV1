@@ -227,6 +227,7 @@
   }
 
   function open(options = {}) {
+    const MAX_WORKBOOK_BYTES = 10 * 1024 * 1024;
     const showSkip = options.showSkip === true;
     const onClose = typeof options.onClose === 'function' ? options.onClose : () => { };
     const overlay = document.createElement('div');
@@ -243,7 +244,7 @@
         <button class="custom-modal-btn secondary schedule-excel-template" type="button">Download template</button>
         <label class="schedule-excel-dropzone" for="schedule-excel-file">
           <strong>Drop the .xlsx template here</strong>
-          <span class="schedule-excel-filename">Only .xlsx workbooks are supported.</span>
+          <span class="schedule-excel-filename">Only .xlsx workbooks up to 10 MB are supported.</span>
           <input id="schedule-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
         </label>
         <p class="schedule-excel-status" role="status" aria-live="polite">Upload a workbook to begin.</p>
@@ -339,11 +340,12 @@
     }
 
     function setSelectedFile(file) {
-      selectedFile = file || null;
-      fileName.textContent = selectedFile ? selectedFile.name : 'Only .xlsx workbooks are supported.';
+      selectedFile = file && file.size <= MAX_WORKBOOK_BYTES ? file : null;
+      const tooLarge = Boolean(file && file.size > MAX_WORKBOOK_BYTES);
+      fileName.textContent = selectedFile ? selectedFile.name : 'Only .xlsx workbooks up to 10 MB are supported.';
       uploadButton.disabled = !selectedFile;
       summary.hidden = true;
-      setStatus(selectedFile ? 'Ready to validate the workbook.' : 'Choose a workbook to begin.');
+      setStatus(tooLarge ? 'Choose a workbook no larger than 10 MB.' : selectedFile ? 'Ready to validate the workbook.' : 'Choose a workbook to begin.', tooLarge);
     }
 
     closeButton.addEventListener('click', close);

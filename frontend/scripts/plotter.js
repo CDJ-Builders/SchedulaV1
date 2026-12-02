@@ -476,7 +476,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const picker = document.createElement('input'); picker.id = pickerId; picker.type = 'color'; picker.value = colorValid(value) ? value : '#ffffff'; picker.setAttribute('aria-label', `Choose custom ${labelText.toLowerCase()}`);
     const hexId = `block-${key}-hex`;
     const hexLabel = document.createElement('label'); hexLabel.className = 'hex-field-label'; hexLabel.htmlFor = hexId; hexLabel.textContent = 'Hex';
-    const hex = document.createElement('input'); hex.id = hexId; hex.type = 'text'; hex.className = 'hex-input'; hex.value = picker.value.toUpperCase(); hex.readOnly = true; hex.setAttribute('aria-label', `Current ${labelText.toLowerCase()} hex code`);
+    const hex = document.createElement('input'); hex.id = hexId; hex.type = 'text'; hex.className = 'hex-input'; hex.value = picker.value.toUpperCase(); hex.maxLength = 7; hex.readOnly = true; hex.setAttribute('aria-label', `Current ${labelText.toLowerCase()} hex code`);
     picker.addEventListener('input', () => { hex.value = picker.value.toUpperCase(); setEditorColor(key, picker.value, wrapper); });
     picker.addEventListener('blur', persistConfiguration);
     row.append(customLabel, picker, hexLabel, hex); wrapper.appendChild(row);
@@ -507,7 +507,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const wrapper = document.createElement('div'); wrapper.className = `block-edit-field${key === 'description' ? ' block-edit-details' : ''}`;
       const label = document.createElement('label'); label.textContent = labelText;
       const input = document.createElement(key === 'description' ? 'textarea' : 'input'); if (key !== 'description') input.type = 'text'; input.value = value;
-      input.maxLength = key === 'title' ? 160 : 240; input.setAttribute('aria-label', labelText);
+      input.maxLength = key === 'title' ? 50 : 240; input.setAttribute('aria-label', labelText);
       if (selected.some(block => Object.hasOwn(block.overrides || {}, key))) wrapper.classList.add('is-overridden');
       let before = input.value;
       input.addEventListener('focus', () => { before = input.value; editSnapshot = selected.map(block => ({ ...block, overrides: { ...(block.overrides || {}) } })); });

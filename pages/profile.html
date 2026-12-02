@@ -63,8 +63,8 @@
         <section class="pf-panel profile-step-panel profile-account-panel" aria-labelledby="account-title">
                 <h2 id="account-title">Account</h2>
                 <div class="profile-info-list-col pf-fields">
-                  <label class="profile-info-field-wrapper pf-field">Display name<input id="profile-display-name" type="text"></label>
-                  <label class="profile-info-field-wrapper pf-field">Email<input id="profile-email" type="email"></label>
+                  <label class="profile-info-field-wrapper pf-field">Display name<input id="profile-display-name" type="text" maxlength="50"></label>
+                  <label class="profile-info-field-wrapper pf-field">Email<input id="profile-email" type="email" maxlength="254"></label>
                   <div class="profile-password-link-wrapper"><span><a href="forgot-password.html">Change password?</a></span></div>
                   <button id="save-profile-btn" class="btn-primary btn-save" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /></svg>Save Profile</button>
                 </div>
@@ -85,9 +85,9 @@
                 <p class="profile-step-description">Set your attendance and pacing preferences.</p>
                 <div class="preferences-form">
                   <div class="profile-select-group"><label for="preference-modality">Preferred modality</label><select id="preference-modality" data-pref-column="preferred_modality"><option value="no preference">No Preference</option><option value="online">Online</option><option value="onsite">Onsite</option></select></div>
-                  <div class="profile-select-group"><label for="commute-time">Estimated commute time (minutes)</label><input id="commute-time" data-pref-column="commute_time" type="number" min="0" step="1" value="0"></div>
+                  <div class="profile-select-group"><label for="commute-time">Estimated commute time (minutes)</label><input id="commute-time" data-pref-column="commute_time" type="number" min="0" max="1440" step="1" value="0"></div>
                   <fieldset class="profile-select-group preference-radio-group">
-                    <legend>Maximum back-to-back tolerance</legend>
+                    <legend>Maximum consecutive meeting tolerance</legend>
                     <label><input type="radio" name="max_back_to_back" data-pref-column="max_back_to_back" value="0" checked>0</label>
                     <label><input type="radio" name="max_back_to_back" data-pref-column="max_back_to_back" value="1">1</label>
                     <label><input type="radio" name="max_back_to_back" data-pref-column="max_back_to_back" value="2">2</label>
@@ -153,6 +153,7 @@
   <script src="../frontend/scripts/preferences.js"></script>
   <script src="../frontend/scripts/profile.js"></script>
   <script src="../frontend/scripts/customDropdown.js"></script>
+  <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>
 
 </html>

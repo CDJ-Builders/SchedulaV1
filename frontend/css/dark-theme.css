@@ -211,6 +211,54 @@
   background-image: none !important;
   border-color: var(--line) !important;
 }
+:root[data-theme="dark"] body :is(.plotter-tab,.settings-view-button,.settings-back,.settings-preferences-button) {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 0 rgba(0,0,0,.2), 0 3px 0 #45484d, 0 6px 10px var(--shadow-tint) !important;
+}
+:root[data-theme="dark"] body :is(.btn-select,.plotter-schedule-item) {
+  color: var(--ink) !important;
+  background: var(--surface-raised) !important;
+  border-color: var(--line) !important;
+  text-shadow: none !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 3px 0 #45484d, 0 6px 10px var(--shadow-tint) !important;
+}
+:root[data-theme="dark"] body :is(.btn-select,.plotter-schedule-item):hover:not(:disabled) {
+  background: #303337 !important;
+}
+:root[data-theme="dark"] body .teams-settings-page .settings-people-list li {
+  color: var(--ink) !important;
+  background: var(--surface-raised) !important;
+  border-color: var(--line) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 3px 8px var(--shadow-tint) !important;
+}
+:root[data-theme="dark"] body .teams-settings-page :is(.block-color-trigger,.color-indicator-button) {
+  color: var(--ink) !important;
+  background: var(--surface-raised) !important;
+  border-color: var(--line) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 8px var(--shadow-tint) !important;
+}
+:root[data-theme="dark"] body .teams-settings-page .color-indicator {
+  border-color: #92969d !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.15) !important;
+}
+:root[data-theme="dark"] body .teams-settings-page .plotter-color-swatches {
+  background: var(--surface-inset) !important;
+  border-color: var(--line) !important;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.28) !important;
+}
+:root[data-theme="dark"] body .teams-settings-page .plotter-color-swatch {
+  border-color: #777c83 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.18), 0 2px 4px var(--shadow-tint) !important;
+}
+:root[data-theme="dark"] body :is(.plotter-tab,.settings-view-button,.settings-back,.settings-preferences-button):hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 0 #45484d, 0 8px 12px var(--shadow-tint) !important;
+}
+:root[data-theme="dark"] body .teams-settings-page .team-settings-content {
+  padding: 0 0 4px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
 :root[data-theme="dark"] body .export-menu button,
 :root[data-theme="dark"] body .plotter-workspace .export-menu button {
   color: var(--ink, #eceef0) !important;
@@ -631,8 +679,8 @@
 }
 :root[data-theme="dark"] body :is(.team-block,.blk,.member-week-block) { background-image: none !important; }
 :root[data-theme="dark"] body .settings-creator-crown { background: #383a3f !important; color: var(--accent-strong) !important; }
-:root[data-theme="dark"] body :is(.settings-action-button.success,.settings-role-button.promote,.team-dialog-actions .success) { color: #e1f8e7 !important; background: linear-gradient(180deg,#386c4b,#254c34) !important; border-color: #72b386 !important; }
-:root[data-theme="dark"] body :is(.settings-action-button.danger,.settings-role-button.demote,.settings-role-button.remove,.team-dialog-actions .danger) { color: #ffe3ea !important; background: linear-gradient(180deg,#7f3450,#542237) !important; border-color: #c36c88 !important; }
+:root[data-theme="dark"] body :is(.settings-action-button.success,.settings-role-button.promote,.team-dialog-actions .success) { color: #fff !important; -webkit-text-fill-color: #fff !important; background: linear-gradient(180deg,#386c4b,#254c34) !important; border-color: #72b386 !important; }
+:root[data-theme="dark"] body :is(.settings-action-button.danger,.settings-role-button.demote,.settings-role-button.remove,.team-dialog-actions .danger) { color: #fff !important; -webkit-text-fill-color: #fff !important; background: linear-gradient(180deg,#7f3450,#542237) !important; border-color: #c36c88 !important; }
 :root[data-theme="dark"] body .team-smart-schedule-open { background: linear-gradient(180deg,#8bd2a4,#4d9567) !important; color: #102719 !important; border-color: #8bd2a4 !important; }
 :root[data-theme="dark"] body.schedula-background.teams-page dialog.no-team-dialog {
   color: var(--ink) !important;
@@ -745,6 +793,27 @@
   color: var(--ink) !important;
   background: var(--surface-raised) !important;
   border-color: var(--line) !important;
+}
+:root[data-theme="dark"] body .dock .plotter-compact-label {
+  color: var(--ink) !important;
+  background: var(--surface-raised) !important;
+  border-color: var(--line) !important;
+}
+:root[data-theme="dark"] body .dock .plotter-compact-label:hover {
+  background: #303337 !important;
+  border-color: #656970 !important;
+}
+:root[data-theme="dark"] body .dock .plotter-compact-checkbox {
+  background: var(--surface-inset) !important;
+  border-color: #777c83 !important;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.35) !important;
+}
+:root[data-theme="dark"] body .dock .plotter-compact-checkbox:checked {
+  background: #5a5660 !important;
+  border-color: #bcb5c3 !important;
+}
+:root[data-theme="dark"] body .dock .plotter-compact-checkbox:checked::after {
+  border-color: #f1eef3 !important;
 }
 :root[data-theme="dark"] body .plotter-workspace .options-checkboxes > label:hover {
   background: #303337 !important;
@@ -934,7 +1003,7 @@
   box-shadow: 0 2px 0 #54482f !important;
 }
 :root[data-theme="dark"] body :is(.btn-remove-inline,.btn-delete-schedule) {
-  color: #ffe3ea !important;
+  color: #fff !important;
   background: linear-gradient(180deg,#7f3450,#542237) !important;
   border-color: #c36c88 !important;
   text-shadow: none !important;
@@ -967,6 +1036,42 @@
   background: linear-gradient(180deg,#28734d,#1d5c3c) !important;
   border-color: #72b386 !important;
   box-shadow: inset 0 2px 5px rgba(0,0,0,.3), 0 1px 0 #1b5134 !important;
+}
+
+:root[data-theme="dark"] body :is(#smart-schedule-btn,#save-schedule-btn) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: linear-gradient(180deg,#43804f,#3f7d4e,#397449) !important;
+  border-color: #326c42 !important;
+}
+:root[data-theme="dark"] body :is(#smart-schedule-btn,#save-schedule-btn):is(:hover:not(:disabled),:focus-visible,:active:not(:disabled)) {
+  background: linear-gradient(180deg,#3f7d4e,#397449) !important;
+  border-color: #326c42 !important;
+}
+
+:root body :is(button.btn-save:not(#setup-next-btn),#save-team-name,#save-team-color,.settings-action-button.success,.settings-role-button.promote,#setup-next-btn.setup-final-save),
+:root[data-theme="dark"] body :is(button.btn-save:not(#setup-next-btn),#save-team-name,#save-team-color,.settings-action-button.success,.settings-role-button.promote,#setup-next-btn.setup-final-save) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: linear-gradient(180deg,#43804f 0%,#3f7d4e 48%,#397449 100%) !important;
+  border-color: #326c42 !important;
+}
+:root body :is(button.btn-save:not(#setup-next-btn),#save-team-name,#save-team-color,.settings-action-button.success,.settings-role-button.promote,#setup-next-btn.setup-final-save):is(:hover:not(:disabled),:focus-visible,:active:not(:disabled)),
+:root[data-theme="dark"] body :is(button.btn-save:not(#setup-next-btn),#save-team-name,#save-team-color,.settings-action-button.success,.settings-role-button.promote,#setup-next-btn.setup-final-save):is(:hover:not(:disabled),:focus-visible,:active:not(:disabled)) {
+  background: linear-gradient(180deg,#3f7d4e,#397449) !important;
+  border-color: #326c42 !important;
+}
+:root body :is(button.btn-save:not(#setup-next-btn),.settings-role-button.promote,#setup-next-btn.setup-final-save) svg,
+:root body :is(button.btn-save:not(#setup-next-btn),#save-team-name,.settings-role-button.promote,#setup-next-btn.setup-final-save) svg *,
+:root[data-theme="dark"] body :is(button.btn-save:not(#setup-next-btn),#save-team-name,.settings-role-button.promote,#setup-next-btn.setup-final-save) svg,
+:root[data-theme="dark"] body :is(button.btn-save:not(#setup-next-btn),#save-team-name,.settings-role-button.promote,#setup-next-btn.setup-final-save) svg * {
+  color: #fff !important;
+  stroke: #fff !important;
+  fill: none !important;
+}
+body.setup-page #setup-next-btn.setup-final-save span {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
 }
 
 /* Teams controls need explicit contrast because their light-theme component rules are highly specific. */
