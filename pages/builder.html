@@ -103,7 +103,7 @@
             <h2>Add weekly block</h2>
             <div class="event-form-grid">
               <div class="builder-form-column">
-                <label class="field"><span>Title</span><input id="event-title" type="text" required
+                <label class="field"><span>Title</span><input id="event-title" type="text" maxlength="50" required
                     placeholder="Enter a Title"></label>
                 <label class="field"><span>Weekday</span><select id="event-weekdays" required>
                     <option value="">Select a weekday</option>
@@ -122,8 +122,8 @@
                   </select></label>
               </div>
               <div class="builder-form-column">
-                <label class="field"><span>Start time</span><input id="event-start" type="text" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required></label>
-                <label class="field"><span>End time</span><input id="event-end" type="text" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required></label>
+                <label class="field"><span>Start time</span><input id="event-start" type="text" maxlength="5" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required></label>
+                <label class="field"><span>End time</span><input id="event-end" type="text" maxlength="5" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required></label>
                 <button id="smart-schedule-btn" class="btn-primary btn-save smart-schedule-btn" type="button"
                   aria-haspopup="dialog" aria-controls="smart-schedule-dialog">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -134,7 +134,7 @@
                 </button>
               </div>
               <label class="field description-field"><span>Description</span><textarea id="event-description"
-                  rows="5"></textarea></label>
+                  rows="5" maxlength="1000"></textarea></label>
             </div>
             <div class="form-actions">
               <button id="add-event-btn" class="btn-primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -177,7 +177,7 @@
             </div>
             <div class="save-schedule-container">
               <label class="save-schedule-wrapper" for="schedule-name-input">Schedule title<input type="text"
-                  id="schedule-name-input" class="save-input" value="My schedule"></label>
+                  id="schedule-name-input" class="save-input" maxlength="50" value="My schedule"></label>
               <button id="save-schedule-btn" class="btn-primary btn-save" type="button"><svg viewBox="0 0 24 24"
                   aria-hidden="true">
                   <path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" />
@@ -229,7 +229,7 @@
       <div class="smart-schedule-controls">
         <label class="field smart-schedule-title-field" for="smart-schedule-title-input">
           <span>Title</span>
-          <input id="smart-schedule-title-input" type="text" placeholder="Enter a title" required>
+          <input id="smart-schedule-title-input" type="text" maxlength="50" placeholder="Enter a title" required>
         </label>
         <label class="field" for="smart-schedule-modality">
           <span>Modality</span>
@@ -290,7 +290,7 @@
       <div class="smart-schedule-controls edit-weekly-block-controls">
         <label class="field smart-schedule-title-field" for="edit-block-title">
           <span>Title</span>
-          <input id="edit-block-title" type="text" required maxlength="160">
+          <input id="edit-block-title" type="text" required maxlength="50">
         </label>
         <label class="field" for="edit-block-weekday">
           <span>Weekday</span>
@@ -315,15 +315,15 @@
         </label>
         <label class="field" for="edit-block-start">
           <span>Start time</span>
-          <input id="edit-block-start" type="text" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required>
+          <input id="edit-block-start" type="text" maxlength="5" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required>
         </label>
         <label class="field" for="edit-block-end">
           <span>End time</span>
-          <input id="edit-block-end" type="text" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required>
+          <input id="edit-block-end" type="text" maxlength="5" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required>
         </label>
         <label class="field edit-weekly-block-description" for="edit-block-description">
           <span>Description</span>
-          <textarea id="edit-block-description" rows="4" maxlength="240"></textarea>
+          <textarea id="edit-block-description" rows="4" maxlength="1000"></textarea>
         </label>
       </div>
       <footer class="smart-schedule-dialog-footer">
@@ -348,6 +348,7 @@
   <script src="../frontend/scripts/schedules.js"></script>
   <script src="../frontend/scripts/customDropdown.js?v=20261201"></script>
   <script src="../frontend/scripts/timePicker.js?v=20261128"></script>
+  <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>
 
 </html>
