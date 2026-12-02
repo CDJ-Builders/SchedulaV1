@@ -7,6 +7,7 @@
 
 x-api-env: &api-env
   NODE_ENV: ${NODE_ENV:-development}
+  LOCAL_DEV_MODE: ${LOCAL_DEV_MODE:-false}
   DATABASE_URL: postgres://${POSTGRES_USER:-schedula}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-schedula}
   DB_SSL: "false"
   JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
