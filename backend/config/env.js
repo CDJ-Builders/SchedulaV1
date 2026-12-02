@@ -5,6 +5,7 @@ const dotenv = require('dotenv');
 dotenv.config({ path: [path.join(__dirname, '../.env'), path.join(__dirname, '../../.env.local')] });
 
 const isProd = process.env.NODE_ENV === 'production';
+const LOCAL_DEV_MODE = !isProd && process.env.LOCAL_DEV_MODE === 'true';
 
 if (isProd) {
   const missing = ['JWT_SECRET', 'JWT_REFRESH_SECRET', 'ENCRYPTION_KEY'].filter(key => !process.env[key]);
@@ -16,6 +17,7 @@ if (isProd) {
 
 module.exports = {
   isProd,
+  LOCAL_DEV_MODE,
   JWT_SECRET: process.env.JWT_SECRET,
   JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || (isProd ? undefined : process.env.JWT_SECRET + '_refresh'),
   ENCRYPTION_KEY: process.env.ENCRYPTION_KEY || process.env.JWT_SECRET,

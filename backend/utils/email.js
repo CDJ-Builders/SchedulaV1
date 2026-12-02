@@ -1,6 +1,6 @@
 const path = require('path');
 const fs = require('fs');
-const { SMTP } = require('../config/env');
+const { SMTP, LOCAL_DEV_MODE } = require('../config/env');
 const { logDebug } = require('./helpers');
 
 let nodemailer;
@@ -13,7 +13,7 @@ try {
 const smtpConfigured = !!(SMTP.HOST && SMTP.USER && SMTP.PASS);
 let transporter;
 
-if (smtpConfigured && nodemailer) {
+if (!LOCAL_DEV_MODE && smtpConfigured && nodemailer) {
   try {
     transporter = nodemailer.createTransport({
       host: SMTP.HOST,
@@ -39,6 +39,7 @@ if (smtpConfigured && nodemailer) {
 }
 
 async function deliverEmail({ to, subject, text, html }) {
+  if (LOCAL_DEV_MODE) return false;
   const from = SMTP.FROM || SMTP.USER;
   if (smtpConfigured && transporter) {
     await transporter.sendMail({ from: `"Schedula" <${from}>`, to, subject, text, html });
@@ -124,7 +125,7 @@ async function sendSignupPinEmail(to, pin) {
 
 /** Verify SMTP connectivity within a bounded timeout. @param {number} [timeoutMs] @returns {Promise<boolean|null>} @throws {Error} */
 async function verifySmtp(timeoutMs = 3000) {
-  if (!smtpConfigured || !transporter) return null;
+  if (LOCAL_DEV_MODE || !smtpConfigured || !transporter) return null;
   let timeout;
   try {
     const timeoutPromise = new Promise((_, reject) => {

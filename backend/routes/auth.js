@@ -4,6 +4,18 @@ const authService = require('../services/authService');
 const asyncHandler = require('../utils/asyncHandler');
 const { isNonEmptyString, normalizeEmail, isPlausibleEmail } = require('../middleware/validation');
 const { isValidPassword } = require('../utils/passwordPolicy');
+const { LOCAL_DEV_MODE } = require('../config/env');
+
+router.get('/runtime-config', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ localDevMode: LOCAL_DEV_MODE });
+});
+
+if (LOCAL_DEV_MODE) {
+  router.post('/dev-login', asyncHandler(async (req, res) => {
+    res.json(await authService.devLogin());
+  }));
+}
 
 /**
  * POST /api/signup
