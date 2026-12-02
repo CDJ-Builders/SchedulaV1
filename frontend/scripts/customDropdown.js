@@ -178,6 +178,7 @@
         const item = document.createElement('button');
         item.type = 'button';
         item.className = 'custom-dropdown-item';
+        item.style.animationDelay = `${Math.min(idx, 8) * 18}ms`;
         item.setAttribute('role', 'option');
         item.dataset.value = opt.value;
         item.dataset.index = idx;

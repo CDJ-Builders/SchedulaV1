@@ -7,14 +7,14 @@
     <title>Schedula | Plotter</title>
     <meta name="description" content="View and customize a clear visual timeline of your schedule.">
     <link rel="icon" type="image/png" href="../favicon.png">
-    <link rel="stylesheet" href="../frontend/css/theme.css">
-    <link rel="stylesheet" href="../frontend/css/plotter.css?v=20261128">
-    <link rel="stylesheet" href="../frontend/css/custom-dropdown.css">
+    <link rel="stylesheet" href="../frontend/css/theme.css?v=20261202-motion">
+    <link rel="stylesheet" href="../frontend/css/plotter.css?v=20261202-6">
+    <link rel="stylesheet" href="../frontend/css/custom-dropdown.css?v=20261202-motion">
     <link rel="stylesheet" href="../frontend/css/background.css">
     <link rel="stylesheet" href="../frontend/css/chrome.css" data-schedula-header data-site-footer>
     <link rel="stylesheet" href="../frontend/css/popup.css" data-schedula-popup>
     <link rel="stylesheet" href="../frontend/css/dark-theme.css?v=20261202">
-    <link rel="stylesheet" href="../frontend/css/responsive-chrome.css">
+    <link rel="stylesheet" href="../frontend/css/responsive-chrome.css?v=20261202-motion">
     <script src="../frontend/scripts/theme.js"></script>
 </head>
 
@@ -85,50 +85,7 @@
                     </div>
                 </div>
 
-                <!-- Canvas Section -->
-                <div class="plotter-canvas-wrapper" id="capture-area" role="region" tabindex="0" aria-label="Scrollable weekly schedule preview">
-                    <div class="modality-legend" aria-label="Event modality legend">
-                        <span class="modality-legend-item"><span class="modality-swatch modality-swatch--onsite"
-                                aria-hidden="true"></span>Onsite</span>
-                        <span class="modality-legend-item"><span class="modality-swatch modality-swatch--online"
-                                aria-hidden="true"></span>Online</span>
-                    </div>
-                    <div class="timetable-grid" id="timetable">
-                        <!-- Timetable background grid and headers -->
-                        <div class="time-column">
-                            <div class="time-cell header-cell"></div>
-                            <div id="plotter-time-labels" class="time-labels" aria-hidden="true"></div>
-                        </div>
-
-                        <div class="day-columns-wrapper">
-                            <div class="day-headers">
-                                <div class="day-header">MON</div>
-                                <div class="day-header">TUE</div>
-                                <div class="day-header">WED</div>
-                                <div class="day-header">THU</div>
-                                <div class="day-header">FRI</div>
-                                <div class="day-header">SAT</div>
-                                <div class="day-header">SUN</div>
-                            </div>
-                            <div class="day-columns-grid">
-                                <!-- Grid lines -->
-                                <div class="day-col" data-day="Monday"></div>
-                                <div class="day-col" data-day="Tuesday"></div>
-                                <div class="day-col" data-day="Wednesday"></div>
-                                <div class="day-col" data-day="Thursday"></div>
-                                <div class="day-col" data-day="Friday"></div>
-                                <div class="day-col" data-day="Saturday"></div>
-                                <div class="day-col" data-day="Sunday"></div>
-
-                                <!-- Absolute positioned blocks go here -->
-                                <div id="blocks-container" class="blocks-container"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                </section>
-            </div>
-            <section class="plotter-workspace card" aria-label="Schedule plotter controls">
+                <section class="plotter-workspace card" aria-label="Schedule plotter controls">
                     <div class="plotter-tabs" role="tablist" aria-label="Plotter settings">
                         <button id="tab-schedule" class="plotter-tab" type="button" role="tab" aria-selected="true"
                             aria-controls="panel-schedule" tabindex="0">Select</button>
@@ -252,7 +209,52 @@
                         </section>
                         <p class="block-empty-hint">Select a block on the schedule to edit its individual style.</p>
                     </div>
-            </section>
+                </section>
+
+                <!-- Canvas Section -->
+                <div class="plotter-canvas-wrapper" id="capture-area" role="region" tabindex="0" aria-label="Scrollable weekly schedule preview">
+                    <div class="modality-legend" aria-label="Event modality legend">
+                        <span class="modality-legend-item"><span class="modality-swatch modality-swatch--onsite"
+                                aria-hidden="true"></span>Onsite</span>
+                        <span class="modality-legend-item"><span class="modality-swatch modality-swatch--online"
+                                aria-hidden="true"></span>Online</span>
+                    </div>
+                    <div class="timetable-grid" id="timetable">
+                        <!-- Timetable background grid and headers -->
+                        <div class="time-column">
+                            <div class="time-cell header-cell"></div>
+                            <div id="plotter-time-labels" class="time-labels" aria-hidden="true"></div>
+                        </div>
+
+                        <div class="day-columns-wrapper">
+                            <div class="day-headers">
+                                <div class="day-header">MON</div>
+                                <div class="day-header">TUE</div>
+                                <div class="day-header">WED</div>
+                                <div class="day-header">THU</div>
+                                <div class="day-header">FRI</div>
+                                <div class="day-header">SAT</div>
+                                <div class="day-header">SUN</div>
+                            </div>
+                            <div class="day-columns-grid">
+                                <!-- Grid lines -->
+                                <div class="day-col" data-day="Monday"></div>
+                                <div class="day-col" data-day="Tuesday"></div>
+                                <div class="day-col" data-day="Wednesday"></div>
+                                <div class="day-col" data-day="Thursday"></div>
+                                <div class="day-col" data-day="Friday"></div>
+                                <div class="day-col" data-day="Saturday"></div>
+                                <div class="day-col" data-day="Sunday"></div>
+
+                                <!-- Absolute positioned blocks go here -->
+                                <div id="blocks-container" class="blocks-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </section>
+            </div>
+
         </main>
     </div>
 
@@ -266,7 +268,7 @@
     <script src="../frontend/scripts/auth.js?v=20261129-3"></script>
     <script src="../frontend/scripts/customDropdown.js"></script>
     <script src="../frontend/scripts/plotterModel.js"></script>
-    <script src="../frontend/scripts/plotter.js?v=20261128"></script>
+    <script src="../frontend/scripts/plotter.js?v=20261202-2"></script>
     <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>
 

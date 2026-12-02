@@ -3,11 +3,11 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
-  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1.08);
   --ease-in-out: cubic-bezier(.77, 0, .175, 1);
   --ease-drawer: cubic-bezier(.32, .72, 0, 1);
-  --dur-press: 110ms;
-  --dur-ui: 180ms;
+  --dur-press: 130ms;
+  --dur-ui: 170ms;
   --dur-surface: 240ms;
   --page: #fff;
   --surface: #fff;
@@ -226,7 +226,7 @@ h1, h2, h3, h4 {
 }
 
 .key:active:not(:disabled) {
-  transform: translateY(3px);
+  transform: translateY(3px) scale(.985);
   box-shadow: inset 0 2px 5px rgba(42, 18, 69, .35), 0 1px 0 var(--purple), 0 2px 4px rgba(42, 18, 69, .3);
 }
 
@@ -434,4 +434,16 @@ h1, h2, h3, h4 {
 
 @keyframes scheduleSkeletonShimmer {
   to { background-position-x: -220%; }
+}
+
+button:active:not(:disabled),
+[role="button"]:active,
+a.key:active {
+  animation: buttonTapFeedback 210ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes buttonTapFeedback {
+  0%, 100% { scale: 1; }
+  38% { scale: .94; }
+  72% { scale: 1.035; }
 }

@@ -880,3 +880,15 @@ background: rgba(0, 0, 0, 0.04);
 background: rgba(0, 0, 0, 0.08);
   border-color: rgba(124, 58, 237, 0.25);
 }
+
+button:active:not(:disabled),
+[role="button"]:active,
+a.key:active {
+  animation: buttonTapFeedback 210ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes buttonTapFeedback {
+  0%, 100% { scale: 1; }
+  38% { scale: .94; }
+  72% { scale: 1.035; }
+}
