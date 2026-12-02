@@ -18,6 +18,7 @@ docs/GRAPHIFY_CODEBASE_INDEX.md
 # ── Dependencies & caches ─────────────────────────────────────
 node_modules/
 .venv/
+.venv315/
 .venv313/
 .uv-cache/
 __pycache__/

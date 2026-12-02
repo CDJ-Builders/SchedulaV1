@@ -15,10 +15,10 @@ REQUIRED_ARTIFACTS = {
     "config.json", "feature_schema.json", "features.py", "golden_fixtures.json",
     "l1_models.joblib", "l2_models.joblib", "metrics.json", "predict_layered.py",
 }
-SUPPORTED_PYTHON = (3, 13)
+SUPPORTED_PYTHON = (3, 15)
 SUPPORTED_MODEL_PACKAGES = {
-    "scikit-learn": "1.6.1",
-    "lightgbm": "4.6.0",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
 }
 
 
@@ -30,8 +30,8 @@ def verify_runtime() -> None:
         current = ".".join(map(str, current_python))
         raise RuntimeError(
             f"SchedulaML artifact 1.1.0 requires Python {expected}; this service is running Python {current}. "
-            "Run the service using SchedulaML's dedicated Python 3.13 environment (`.\\start.ps1` or `.\\.venv\\Scripts\\python.exe -m uvicorn app.main:app`). "
-            "If recreating .venv, use `uv venv --python 3.13 .venv` or an explicit Python 3.13 executable."
+            "Run the service using SchedulaML's dedicated Python 3.15 environment (`.\\start.ps1` or `.\\.venv315\\Scripts\\python.exe -m uvicorn app.main:app`). "
+            "If recreating .venv315, use `uv venv --python 3.15 .venv315` or an explicit Python 3.15 executable."
         )
 
     for package, expected in SUPPORTED_MODEL_PACKAGES.items():
@@ -44,7 +44,7 @@ def verify_runtime() -> None:
         if actual != expected:
             raise RuntimeError(
                 f"SchedulaML artifact 1.1.0 requires {package}=={expected}; found {actual}. "
-                "Reinstall schedulaml/requirements.txt in a fresh Python 3.13 virtual environment."
+                "Reinstall schedulaml/requirements.txt in a fresh Python 3.15 virtual environment."
             )
 
 
@@ -95,6 +95,26 @@ def _artifact_import_context(directory: Path) -> Iterator[None]:
             pass
 
 
+@contextmanager
+def _legacy_sklearn_loss_alias() -> Iterator[None]:
+    """Resolve the private module path recorded by the 1.1.0 pickles on sklearn 1.9."""
+    if sys.version_info[:2] != SUPPORTED_PYTHON:
+        yield
+        return
+
+    alias = "_loss"
+    had_alias = alias in sys.modules
+    previous = sys.modules.get(alias)
+    sys.modules[alias] = importlib.import_module("sklearn._loss.loss")
+    try:
+        yield
+    finally:
+        if had_alias:
+            sys.modules[alias] = previous
+        else:
+            sys.modules.pop(alias, None)
+
+
 def load_models() -> tuple[ModuleType, ModuleType, dict, dict]:
     """Verify and load the model modules, feature schema, and runtime config."""
     verify_runtime()
@@ -105,7 +125,8 @@ def load_models() -> tuple[ModuleType, ModuleType, dict, dict]:
         raise RuntimeError("Artifact manifest version does not match config.json")
     with _artifact_import_context(directory):
         features = importlib.import_module("features")
-        predictor = importlib.import_module("predict_layered")
+        with _legacy_sklearn_loss_alias():
+            predictor = importlib.import_module("predict_layered")
     schema = json.loads((directory / "feature_schema.json").read_text(encoding="utf-8"))
     metrics = json.loads((directory / "metrics.json").read_text(encoding="utf-8"))
     config["metrics"] = metrics

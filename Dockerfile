@@ -1,11 +1,11 @@
 # Schedula API (Express). Build context: repository root.
 #   docker build -t schedula-api .
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app/backend
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci --omit=dev
 
-FROM node:22-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 
