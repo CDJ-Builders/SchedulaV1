@@ -249,6 +249,17 @@ function getPostLoginUrl(user) {
  * 4. Limits UI administrative settings access if matching standard super admin accounts.
  */
 async function initAuth() {
+  try {
+    const cachedUser = JSON.parse(localStorage.getItem('user') || 'null');
+    if (cachedUser?.email === 'local-dev@schedula.invalid') {
+      localStorage.removeItem('token');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
+    }
+  } catch (error) {
+    console.warn('Could not clear the retired local developer session:', error);
+  }
+
   const token = getToken();
 
   if (token) {
@@ -407,7 +418,6 @@ if (loginButton) {
     if (loginRequestInFlight) return;
     const email = document.querySelector('input[type="email"]').value.trim();
     const password = document.getElementById('login-password').value.trim();
-    let localDevLogin = false;
 
     if (!email || !password) {
       if (!email && !password) {
@@ -415,16 +425,27 @@ if (loginButton) {
           const configResponse = await fetch(`${window.APP_CONFIG.API_BASE}/runtime-config`, { cache: 'no-store' });
           if (configResponse.ok) {
             const runtimeConfig = await configResponse.json();
-            localDevLogin = runtimeConfig.localDevMode === true;
+            if (runtimeConfig.localDevMode === true) {
+              const randomBytes = crypto.getRandomValues(new Uint8Array(16));
+              const randomSuffix = Array.from(randomBytes, byte => byte.toString(16).padStart(2, '0')).join('');
+              const localDevAccount = {
+                email: `local-dev-${Date.now()}-${randomSuffix.slice(0, 8)}@example.invalid`,
+                password: `LocalDevA1${randomSuffix}`
+              };
+              sessionStorage.setItem('schedula.local-dev-signup', JSON.stringify(localDevAccount));
+              const signupPath = window.location.pathname.includes('/pages/')
+                ? './signup.html?localDevSignup=1'
+                : './pages/signup.html?localDevSignup=1';
+              window.location.href = signupPath;
+              return;
+            }
           }
         } catch (error) {
-          console.warn('Could not check local development mode:', error);
+          console.error('Could not start the local signup flow:', error);
         }
       }
-      if (!localDevLogin) {
-        alert('Please enter both email and password.');
-        return;
-      }
+      alert('Please enter both email and password.');
+      return;
     }
 
     loginRequestInFlight = true;
@@ -434,10 +455,10 @@ if (loginButton) {
     loginButton.textContent = 'Checking...';
     let loginSucceeded = false;
     try {
-      const response = await fetch(`${window.APP_CONFIG.API_BASE}/${localDevLogin ? 'dev-login' : 'login'}`, {
+      const response = await fetch(`${window.APP_CONFIG.API_BASE}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(localDevLogin ? {} : { email, password })
+        body: JSON.stringify({ email, password })
       });
       const data = await readAuthResponse(response);
       if (response.ok) {
@@ -470,6 +491,23 @@ let signupVerificationPending = false;
 let signupRequestInFlight = false;
 const resendSignupPinBtn = document.getElementById('resend-signup-pin-btn');
 let signupPinCooldownTimer = null;
+const localDevSignup = new URLSearchParams(window.location.search).get('localDevSignup') === '1';
+
+if (localDevSignup) {
+  fetch(`${window.APP_CONFIG.API_BASE}/runtime-config`, { cache: 'no-store' })
+    .then(response => response.ok ? response.json() : Promise.reject(new Error('Could not verify local development mode.')))
+    .then(config => {
+      if (!config.localDevMode) return;
+      const account = JSON.parse(sessionStorage.getItem('schedula.local-dev-signup') || 'null');
+      if (!account?.email || !account?.password) return;
+      document.getElementById('signup-email').value = account.email;
+      document.getElementById('signup-password').value = account.password;
+      document.getElementById('signup-confirm-password').value = account.password;
+      document.getElementById('signup-subtitle').textContent =
+        'Local test account: accept the terms, then complete normal signup, email verification, and onboarding.';
+    })
+    .catch(error => console.error('Could not initialize the local signup flow:', error));
+}
 
 function startSignupPinCooldown() {
   if (!resendSignupPinBtn) return;
@@ -501,8 +539,11 @@ if (resendSignupPinBtn) resendSignupPinBtn.addEventListener('click', async () =>
     const data = await readAuthResponse(response);
     if (!response.ok) throw new Error(data.error || 'Could not resend PIN.');
     startSignupPinCooldown();
-    if (typeof window.successPopup === 'function') window.successPopup('A new verification PIN has been sent.', 'PIN sent');
-    else window.alert('A new verification PIN has been sent.', 'PIN sent');
+    const message = data.devPin
+      ? `Local development email preview. Enter this verification PIN: ${data.devPin}`
+      : 'A new verification PIN has been sent.';
+    if (typeof window.successPopup === 'function') window.successPopup(message, 'PIN sent');
+    else window.alert(message, 'PIN sent');
   } catch (error) {
     resendSignupPinBtn.disabled = false;
     if (typeof window.errorPopup === 'function') window.errorPopup(error.message, 'Unable to resend PIN');
@@ -593,6 +634,10 @@ if (signupButton) {
         if (loginData.refreshToken) localStorage.setItem('refreshToken', loginData.refreshToken);
         localStorage.setItem('user', JSON.stringify(loginData.user));
         signupVerified = true;
+        if (localDevSignup) {
+          try { sessionStorage.removeItem('schedula.local-dev-signup'); }
+          catch (error) { console.warn('Could not clear local signup credentials:', error); }
+        }
         const continueToSetup = () => redirectWithToken('./setup.html');
         if (typeof window.successPopup === 'function') {
           window.successPopup('Your email has been verified. Continue to set up your account.', 'Email verified', continueToSetup);
@@ -667,7 +712,9 @@ if (signupButton) {
       setSignupButtonLabel('Verify Email');
       showSignupMessage(signupData.alreadySent
         ? 'A PIN is already pending. Use the latest email; it expires 15 minutes after it was sent.'
-        : 'We sent a 6-digit verification PIN to your email address.');
+        : signupData.devPin
+          ? `Local development email preview. Enter this verification PIN: ${signupData.devPin}`
+          : 'We sent a 6-digit verification PIN to your email address.');
     } catch (error) {
       showSignupMessage('Signup failed: ' + error.message, true);
     } finally {

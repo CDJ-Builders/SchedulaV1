@@ -250,7 +250,7 @@ docker compose --profile tools run --rm db-setup
 ```
 
 - The API is available at `http://localhost:3001` by default. Compose maps Postgres to `localhost:5433` and keeps SchedulaML private on its internal network. After schema changes, run `docker compose --profile tools run --rm db-migrate`.
-- Set `LOCAL_DEV_MODE=true` in the root `.env` before starting the API to enable a local developer session. On the login page, leave both fields blank and click **Log in** to open the full app and admin pages without credentials. SMTP is disabled in this mode; development email flows continue to use local mock previews. The setting is forcibly disabled when `NODE_ENV=production`.
+- Set `LOCAL_DEV_MODE=true` in the root `.env` before starting the API to enable a local signup test flow. On the login page, leave both fields blank and click **Log in** to open signup with a generated normal-user account. Complete the standard signup, enter the locally displayed verification PIN, and continue through onboarding; the account keeps the default `user` role and does not receive admin access. SMTP is disabled and verification PINs are shown in the signup UI. The setting is forcibly disabled when `NODE_ENV=production`.
 ---
 
 *© 2026 CDJ Builders (De La Salle University - Dasmarinas)*
