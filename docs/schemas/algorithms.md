@@ -4,6 +4,12 @@
 > Big-O running time complexity for the three core scheduling algorithms in
 > Schedula, grounded in the latest `main` branch.
 
+**Operational views:** [SchedulaML pipeline](diagrams/schedulaml-pipeline.html) · [Quick Add parser](diagrams/quick-add-process.html).
+
+![SchedulaML recommendation pipeline](diagrams/schedulaml-pipeline.svg)
+
+![Quick Add parser process](diagrams/quick-add-process.svg)
+
 ---
 
 ## Table of Contents

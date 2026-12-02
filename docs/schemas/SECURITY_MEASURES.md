@@ -37,16 +37,10 @@
 * *Scheduling Data:* Schedule titles, group affiliations, event start and end UTC timestamps (start_at, end_at), locations, recurrence rules, event categories, and private notes.
 
 ### Database & Major System Components
-mermaid
-flowchart LR
-    Client["Frontend Web Client<br/>(HTML5 / CSS / Vanilla JS)"]
-    Gateway["Express.js API Server<br/>(Rate Limit, Auth Middleware, Routes)"]
-    DB[("PostgreSQL Database<br/>(pgcrypto, GiST Ranges, UUIDs)")]
-    Mailer["SMTP / Nodemailer<br/>(PIN Dispatch)"]
 
-    Client -- "HTTPS / JSON + JWT Bearer" --> Gateway
-    Gateway -- "Parameterized SQL (pg)" --> DB
-    Gateway -- "Out-of-band Email" --> Mailer
+**Trust topology:** [open the Schedula system architecture](diagrams/schedula-system.html).
+
+![Schedula trust boundaries and services](diagrams/schedula-system.svg)
 
 * *Client Layer:* Static HTML pages ([`pages/login.html`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/pages/login.html), [`pages/builder.html`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/pages/builder.html), [`pages/teams.html`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/pages/teams.html)) sending authenticated HTTP requests via the Fetch API with Authorization: Bearer <token>.
 * *API Middleware Layer:* Centralized Express router handling rate-limiting ([`db-server.js`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/backend/db-server.js#L24-L31)), token validation ([`middleware/auth.js`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/backend/middleware/auth.js#L9-L21)), role checks (adminOnly), and global error handling.

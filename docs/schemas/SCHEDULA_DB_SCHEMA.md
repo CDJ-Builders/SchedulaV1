@@ -6,25 +6,9 @@ This is the single reference for Schedula's PostgreSQL schema. See the [database
 
 ## Entity-Relationship Model
 
-```mermaid
-erDiagram
-    USERS ||--|| PROFILES : "has profile"
-    USERS ||--|| PREFERENCES : "configures"
-    USERS ||--o{ SCHEDULES : "owns"
-    USERS ||--o{ GROUPS : "creates"
-    USERS ||--o{ MEMBERSHIPS : "joins"
-    USERS ||--o{ REFRESH_TOKENS : "issues"
-    USERS ||--o{ PASSWORD_RESET_TOKENS : "requests"
-    GROUPS ||--o{ MEMBERSHIPS : "contains"
-    GROUPS ||--o{ SCHEDULES : "groups"
-    GROUPS ||--o{ INVITATIONS : "receives"
-    GROUPS ||--o{ TEAM_EVENTS : "schedules"
-    GROUPS ||--o{ TEAM_PROPOSALS : "proposes"
-    TEAM_PROPOSALS ||--o{ PROPOSAL_RESPONSES : "collects"
-    SCHEDULES ||--|| SCHEDULE_CONTEXT : "annotates"
-    SCHEDULES ||--o{ EVENTS : "contains"
-    SCHEDULES ||--o{ SCHEDULE_SHARES : "shares"
-```
+**Core physical model:** [open the Schedula database diagram](diagrams/schedula-database.html).
+
+![Schedula core database model](diagrams/schedula-database.svg)
 
 ---
 

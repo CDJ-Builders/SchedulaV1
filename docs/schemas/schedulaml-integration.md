@@ -4,21 +4,9 @@ This is the current operational reference. The [integration plan](../plans/SCHED
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  Builder[Builder button and suggestion list]
-  API[Authenticated Express recommendation route]
-  DB[(PostgreSQL schedules and preferences)]
-  ML[Private local FastAPI process]
-  Artifacts[Versioned verified model artifacts]
-  Builder -->|meeting fields only| API
-  API -->|owner-scoped reads| DB
-  API -->|normalized grid and preferences| ML
-  ML --> Artifacts
-  ML -->|ranked candidates and warnings| API
-  API --> Builder
-  Builder -->|user applies then Add block| API
-```
+**Recommendation pipeline:** [open the SchedulaML process diagram](diagrams/schedulaml-pipeline.html).
+
+![SchedulaML recommendation pipeline](diagrams/schedulaml-pipeline.svg)
 
 The browser never sends schedule context to the recommendation API; Express reads it for the authenticated schedule owner. The Smart Schedule button opens a dialog for meeting duration and type. Express requests up to five ranked candidates; the dialog shows each time, the model name/version, and relative scores when available. Choosing a candidate fills the weekday and time fields in the weekly block form. The user reviews the form and uses the existing **Add block** action to confirm; choosing a suggestion never saves it automatically. The Python service is bound to loopback and called only by Express.
 

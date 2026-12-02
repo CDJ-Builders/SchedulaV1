@@ -1,5 +1,9 @@
 # SchedulaML Feature Contract
 
+**Data transformation pipeline:** [open the SchedulaML process diagram](diagrams/schedulaml-pipeline.html).
+
+![SchedulaML normalized data pipeline](diagrams/schedulaml-pipeline.svg)
+
 This document maps Schedula's current persistence model to the normalized request consumed by `schedulaml/`. SchedulaML version 1.1.0 accepts a Monday–Saturday hourly grid from 07:00 through 22:00, hourly meeting durations, `Onsite`/`Online` meeting modalities, and the three explicitly selected training labels `Project`, `Event`, and `Meeting`.
 
 ## Normalized service request
