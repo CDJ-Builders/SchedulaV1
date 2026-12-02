@@ -11,10 +11,10 @@
     <link rel="stylesheet" href="../frontend/css/background.css">
     <link rel="stylesheet" href="../frontend/css/chrome.css" data-schedula-header data-site-footer>
     <link rel="stylesheet" href="../frontend/css/popup.css" data-schedula-popup>
-    <link rel="stylesheet" href="../frontend/css/teams-settings.css">
+    <link rel="stylesheet" href="../frontend/css/teams-settings.css?v=20261202">
     <link rel="stylesheet" href="../frontend/css/team-preferences.css">
     <link rel="stylesheet" href="../frontend/css/custom-dropdown.css">
-    <link rel="stylesheet" href="../frontend/css/dark-theme.css?v=20261128">
+    <link rel="stylesheet" href="../frontend/css/dark-theme.css?v=20261202">
     <link rel="stylesheet" href="../frontend/css/responsive-chrome.css">
     <script src="../frontend/scripts/theme.js"></script>
 </head>
@@ -79,8 +79,8 @@
                 <div class="settings-columns">
                     <div class="settings-column">
                         <section class="settings-card" aria-labelledby="group-name-heading">
-                            <h2 id="group-name-heading">Group Name</h2>
-                            <input id="group-name" type="text" aria-label="Group name">
+                            <div class="settings-card-heading-row"><h2 id="group-name-heading">Group Name</h2><div class="color-control-wrap"><button class="block-color-trigger" type="button" id="team-color-trigger" aria-label="Customize shared team block color" aria-expanded="false"><span class="color-indicator" id="team-color-indicator"></span><span>Team block color</span></button><div class="block-color-popover" id="team-color-popover" hidden><div class="plotter-color-swatches" id="team-block-colors" role="radiogroup" aria-label="Shared team block color"></div><button class="settings-action-button success" type="button" id="save-team-color">Save color</button><p class="settings-feedback" id="team-color-feedback" aria-live="polite"></p></div></div></div>
+                            <input id="group-name" type="text" maxlength="100" aria-label="Group name">
                             <button class="settings-action-button success" type="button" id="save-team-name"><svg
                                     viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M5 4h12l3 3v13H4V4h1Z" />
@@ -146,6 +146,7 @@
     <script src="../frontend/scripts/teamPreferences.js"></script>
     <script src="../frontend/scripts/teamsSettings.js"></script>
     <script src="../frontend/scripts/customDropdown.js"></script>
+    <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>
 
 </html>

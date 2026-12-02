@@ -384,15 +384,15 @@ test('team schedule views keep other-team commitments busy and gate their detail
 
   const hiddenDetailsTeam = await loadTeam(false);
   assert.deepEqual(hiddenDetailsTeam.members[0].busy.Mon, [
-    [8, 9, 'Team A commitment', 'Private to Team A', 'commitment', 'onsite'],
-    [9, 10, 'Busy', '', 'shared', '']
+    [8, 9, 'Team A commitment', 'Private to Team A', 'commitment', 'onsite', '#e97b73', 'Member'],
+    [9, 10, 'Busy', '', 'shared', '', '#e97b73', 'Member']
   ]);
   assert.deepEqual(hiddenDetailsTeam.members[0].busy.Tue.map(([, , title]) => title), ['Busy']);
 
   const visibleDetailsTeam = await loadTeam(true);
   assert.deepEqual(visibleDetailsTeam.members[0].busy.Mon, [
-    [8, 9, 'Team A commitment', 'Private to Team A', 'commitment', 'onsite'],
-    [9, 10, 'Team B commitment', 'Private to Team B', 'shared', 'online']
+    [8, 9, 'Team A commitment', 'Private to Team A', 'commitment', 'onsite', '#e97b73', 'Member'],
+    [9, 10, 'Team B commitment', 'Private to Team B', 'shared', 'online', '#e97b73', 'Member']
   ]);
   assert.deepEqual(visibleDetailsTeam.members[0].busy.Tue.map(([, , title]) => title), ['Class']);
 });

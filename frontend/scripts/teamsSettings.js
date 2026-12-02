@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var teamSelect = $('settings-team-select');
   var activeTeam = null;
   var teams = [];
+  var palette = ['#e97b73','#f2a65a','#f4ce5e','#8fbf72','#55a987','#55b8b0','#5ca7d1','#668bd4','#8678cf','#a47ac4','#cf78aa','#d9778b','#8d9ba8','#9b8069','#6f8292','#526174'];
+  var chosenMemberColor = palette[0], chosenTeamColor = palette[0];
 
   function api(path, options) {
     return window.APP_API.request(path, options || {}, {
@@ -66,11 +68,31 @@ document.addEventListener('DOMContentLoaded', function () {
     return crown;
   }
   function personLabel(member) {
-    var label = document.createElement('span');
+    var label = document.createElement('div');
     label.className = 'settings-person-label';
     if (member.isCreator) label.appendChild(creatorCrown());
     label.appendChild(memberIcon(member.role === 'admin' ? 'admin' : 'member'));
     label.appendChild(document.createTextNode(displayName(member)));
+    var colorWrap = document.createElement('span'); colorWrap.className = 'color-control-wrap member-color-control';
+    var trigger = document.createElement('button'); trigger.type='button'; trigger.className='color-indicator-button';
+    trigger.setAttribute('aria-label', member.isSelf ? 'Customize your block color' : displayName(member) + ' block color');
+    trigger.title = member.isSelf ? 'Customize your block color' : displayName(member) + ' block color';
+    trigger.disabled = !member.isSelf;
+    var indicator = document.createElement('span'); indicator.className='color-indicator'; indicator.style.backgroundColor=member.blockColor || palette[0]; trigger.appendChild(indicator);
+    colorWrap.appendChild(trigger);
+    if (member.isSelf) {
+      var popover=document.createElement('div'); popover.className='block-color-popover member-color-popover'; popover.hidden=true;
+      popover.addEventListener('click', function (event) { event.stopPropagation(); });
+      var paletteGrid=document.createElement('div'); paletteGrid.className='plotter-color-swatches'; paletteGrid.setAttribute('role','radiogroup'); paletteGrid.setAttribute('aria-label','Your team block color'); colorWrap.appendChild(popover);
+      popover.appendChild(paletteGrid);
+      var save=document.createElement('button'); save.type='button'; save.className='settings-action-button success'; save.textContent='Save color'; popover.appendChild(save);
+      var note=document.createElement('p'); note.className='settings-feedback member-color-feedback'; note.setAttribute('aria-live','polite'); popover.appendChild(note);
+      renderPalette(paletteGrid, chosenMemberColor, function (color) { chosenMemberColor=color; });
+      trigger.setAttribute('aria-expanded','false');
+      trigger.addEventListener('click', function (event) { event.stopPropagation(); popover.hidden=!popover.hidden; trigger.setAttribute('aria-expanded', String(!popover.hidden)); });
+      save.addEventListener('click', function () { saveBlockColor('member_color', chosenMemberColor, null, save, note); });
+    }
+    label.appendChild(colorWrap);
     return label;
   }
   function actionIcon(kind) {
@@ -178,10 +200,45 @@ document.addEventListener('DOMContentLoaded', function () {
     $('regenerate-group-code').hidden = !activeTeam.isAdmin;
     $('role-permission-note').hidden = activeTeam.isAdmin;
     $('delete-team').hidden = !activeTeam.isCreator;
+    chosenMemberColor = activeTeam.members.find(function (member) { return member.isSelf; })?.blockColor || palette[0];
+    chosenTeamColor = activeTeam.teamBlockColor || palette[0];
+    $('team-color-indicator').style.backgroundColor = chosenTeamColor;
+    var canEditTeamColor = Boolean(activeTeam.isAdmin || activeTeam.isCreator);
+    $('team-color-trigger').disabled = !canEditTeamColor;
+    $('team-color-trigger').title = canEditTeamColor ? 'Customize shared team block color' : 'Only team admins and the creator can change this color';
+    $('team-color-popover').hidden = true;
+    $('team-color-trigger').setAttribute('aria-expanded', 'false');
+    $('save-team-color').disabled = !canEditTeamColor;
+    renderPalette($('team-block-colors'), chosenTeamColor, function (color) { chosenTeamColor = color; $('team-color-indicator').style.backgroundColor=color; });
     populatePeople('settings-admins', 'admin');
     populatePeople('settings-members', 'member');
     $('leave-team').hidden = false;
     $('leave-team').disabled = false;
+  }
+  function renderPalette(container, selectedColor, onSelect) {
+    container.textContent = '';
+    palette.forEach(function (color, index) {
+      var button = document.createElement('button');
+      button.type = 'button'; button.className = 'plotter-color-swatch'; button.style.setProperty('--swatch-color', color);
+      button.setAttribute('role', 'radio'); button.setAttribute('aria-checked', color === selectedColor ? 'true' : 'false');
+      button.setAttribute('aria-label', 'Color ' + (index + 1)); button.title = 'Color ' + (index + 1);
+      button.addEventListener('click', function () {
+        onSelect(color);
+        Array.from(container.children).forEach(function (swatch) { swatch.setAttribute('aria-checked', swatch === button ? 'true' : 'false'); });
+      });
+      container.appendChild(button);
+    });
+  }
+  async function saveBlockColor(field, color, feedbackId, button, feedbackElement) {
+    if (!activeTeam) return;
+    button.disabled = true;
+    try {
+      await api('/teams/' + encodeURIComponent(activeTeam.id) + '/block-colors', { method:'PUT', body:JSON.stringify({ [field]:color }) });
+      if (feedbackElement) { feedbackElement.textContent='Color saved.'; feedbackElement.classList.remove('is-error'); }
+      else feedback(feedbackId, 'Color saved.');
+      await loadTeam(activeTeam.id);
+    } catch (error) { if (feedbackElement) { feedbackElement.textContent=error.message; feedbackElement.classList.add('is-error'); } else feedback(feedbackId, error.message, true); }
+    finally { button.disabled = false; }
   }
   async function loadTeam(id) {
     var result = await api('/teams/' + encodeURIComponent(id));
@@ -204,6 +261,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
   $('show-member-preferences').addEventListener('click', function () {
     if (activeTeam) window.showTeamPreferences(activeTeam.id, activeTeam.name);
+  });
+  $('team-color-trigger').addEventListener('click', function () {
+    if (!activeTeam || (!activeTeam.isAdmin && !activeTeam.isCreator)) return;
+    var popover=$('team-color-popover'); popover.hidden=!popover.hidden; this.setAttribute('aria-expanded', String(!popover.hidden));
+  });
+  $('team-color-popover').addEventListener('click', function (event) { event.stopPropagation(); });
+  document.addEventListener('click', function (event) {
+    if (event.target.closest('.color-control-wrap')) return;
+    document.querySelectorAll('.block-color-popover:not([hidden])').forEach(function (popover) { popover.hidden=true; });
+    document.querySelectorAll('.color-indicator-button[aria-expanded="true"],#team-color-trigger[aria-expanded="true"]').forEach(function (button) { button.setAttribute('aria-expanded','false'); });
+  });
+  $('save-team-color').addEventListener('click', function () {
+    if (!activeTeam || (!activeTeam.isAdmin && !activeTeam.isCreator)) return;
+    saveBlockColor('team_color', chosenTeamColor, 'team-color-feedback', this);
   });
   $('save-team-name').addEventListener('click', async function () {
     var button = this;
