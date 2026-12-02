@@ -1245,6 +1245,18 @@ body.schedula-background.teams-page .team-block.commitment {
   box-shadow:0 2px 5px rgba(23,107,97,.16);
 }
 body.schedula-background.teams-page .team-block.commitment b { font-weight:900; }
+body.schedula-background.teams-page .team-block .team-block-accepted-members {
+  margin-top:4px;
+  padding-top:3px;
+  border-top:1px solid currentColor;
+  font-size:10px;
+  line-height:1.2;
+  font-weight:700;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  overflow-wrap:anywhere;
+}
 body.schedula-background.teams-page .board.team-view-mode .team-block.commitment {
   border-color:#a45b12;
   border-left-color:#82420b;
