@@ -2,8 +2,10 @@ const { pool } = require('../config/database');
 const { sendResetPinEmail, sendSignupPinEmail } = require('../utils/email');
 const jwt = require('jsonwebtoken');
 const nodeCrypto = require('crypto');
-const { JWT_SECRET, JWT_REFRESH_SECRET } = require('../config/env');
+const { JWT_SECRET, JWT_REFRESH_SECRET, LOCAL_DEV_MODE } = require('../config/env');
 const { isValidPassword } = require('../utils/passwordPolicy');
+
+const LOCAL_DEV_EMAIL = 'local-dev@schedula.invalid';
 
 function hashToken(token) {
   return nodeCrypto.createHash('sha256').update(token).digest('hex');
@@ -147,6 +149,68 @@ async function login(email, password) {
   };
 }
 
+async function devLogin() {
+  if (!LOCAL_DEV_MODE) {
+    const error = new Error('Not found');
+    error.status = 404;
+    throw error;
+  }
+  if (!JWT_SECRET || !JWT_REFRESH_SECRET) {
+    const error = new Error('Server misconfiguration');
+    error.status = 500;
+    throw error;
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await client.query(
+      `INSERT INTO users (email, password_hash, role)
+       VALUES ($1, crypt(gen_random_uuid()::text, gen_salt('bf')), 'developer')
+       ON CONFLICT (email) DO UPDATE SET role = 'developer', deleted_at = NULL
+       RETURNING id, email, role`,
+      [LOCAL_DEV_EMAIL]
+    );
+    const user = result.rows[0];
+    await client.query(
+      `INSERT INTO profiles (user_id, display_name)
+       VALUES ($1, 'Local Developer')
+       ON CONFLICT (user_id) DO UPDATE SET display_name = EXCLUDED.display_name, deleted_at = NULL`,
+      [user.id]
+    );
+    await client.query(
+      'INSERT INTO preferences (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING',
+      [user.id]
+    );
+
+    const sessionId = nodeCrypto.randomUUID();
+    const { token, refreshToken } = issueTokens(user.id, sessionId);
+    await client.query(
+      `INSERT INTO refresh_tokens (user_id, session_id, token_hash, expires_at)
+       VALUES ($1, $2, $3, CURRENT_TIMESTAMP + INTERVAL '7 days')`,
+      [user.id, sessionId, hashToken(refreshToken)]
+    );
+    await client.query('COMMIT');
+
+    return {
+      token,
+      refreshToken,
+      user: {
+        user_id: user.id,
+        name: 'Local Developer',
+        email: user.email,
+        access: user.role,
+        role: user.role
+      }
+    };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 /** Rotate a refresh token and issue a fresh access token. @param {string} refreshToken @returns {Promise<object>} @throws {Error} */
 async function refresh(refreshToken) {
   let decoded;
@@ -264,4 +328,4 @@ async function resetPassword(resetPin, email, password) {
   await pool.query('UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE id = $1', [result.rows[0].id]);
 }
 
-module.exports = { signup, resendSignupPin, verifySignup, login, refresh, logout, forgotPassword, resendResetPin, resetPassword };
+module.exports = { signup, resendSignupPin, verifySignup, login, devLogin, refresh, logout, forgotPassword, resendResetPin, resetPassword };
