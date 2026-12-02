@@ -91,7 +91,7 @@ The setup/profile UI labels `commute_time` in minutes. The feature adapter conve
 
 The local project env files are already configured with a generated shared key, the feature flag is enabled, and the Python service is running. Do not copy the key into frontend code, commit it, or paste it into a chat.
 
-The supplied artifacts were serialized under Python 3.13.18, scikit-learn 1.6.1, LightGBM 4.6.0, NumPy 2.4.6, pandas 2.2.3, and joblib 1.6.0. Run under those pinned versions to avoid model-version warnings or incompatibility.
+The supplied artifacts were serialized under Python 3.13.18, scikit-learn 1.6.1, LightGBM 4.6.0, NumPy 2.4.6, pandas 2.2.3, and joblib 1.6.0. The service now runs Python 3.15 with pinned compatible dependencies; its loader maps the legacy private scikit-learn loss module and the Python 3.15 regression fixtures verify predictions for the supplied golden cases. Scikit-learn still emits its cross-version warning because the artifact was serialized with 1.6.1; this compatibility path does not claim retraining parity.
 
 ## PowerShell smoke requests
 
@@ -135,7 +135,7 @@ Do not use the example placeholder preference values as production defaults with
 
 From `schedulaml/` run `python -m pytest`; from `backend/` run `npm test`. Python regression fixtures compare the service's layered response against the original supplied predictor, and are not training-parity or accuracy tests. After any model update, also run the service version and health checks and verify that the manifest mismatch test fails closed.
 
-The current development host used for this integration has Python 3.14.5 and lacks scikit-learn, LightGBM, and joblib. Tests requiring model deserialization must run on Python 3.13.18 with the pinned dependencies before rollout.
+The migration development environment uses Python 3.15 and the pinned packages in `schedulaml/requirements.txt`. Run the model deserialization and golden fixture tests there before rollout.
 
 ## Artifact swap and rollback
 

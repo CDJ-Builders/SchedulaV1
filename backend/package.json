@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Database for Schedula",
   "main": "server.js",
+  "engines": {
+    "node": ">=26 <27"
+  },
   "scripts": {
     "start": "node db-server.js",
     "test": "node --test",

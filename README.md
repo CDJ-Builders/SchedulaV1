@@ -104,7 +104,7 @@ The parser and examples live in `frontend/scripts/quickAddParser.js` and
 - **Frontend:** HTML5, Modular CSS3, Vanilla JavaScript (Builder, Plotter, Profile, Preferences, Authentication)
 - **Backend API:** Node.js, Express.js (RESTful API, JWT authentication, rate limiting, parameterized queries)
 - **Database:** PostgreSQL 15+ (UUID primary keys, UTC `timestamptz`, GiST range indexing for overlap checks, cascading deletes)
-- **Machine Learning Inference:** Python 3.13, FastAPI, Uvicorn, scikit-learn 1.6.1, LightGBM 4.6.0, pandas, NumPy, joblib (SchedulaML MindLab Smart Scheduling engine)
+- **Machine Learning Inference:** Python 3.15, FastAPI, Uvicorn, scikit-learn 1.9.1, LightGBM 4.7.0, pandas, NumPy, joblib (SchedulaML MindLab Smart Scheduling engine)
 
 ---
 ## ☰ Production Deployment Stack
@@ -159,7 +159,7 @@ schedula/
 │   ├── MODEL_CARD.md             # Model documentation & evaluation metrics
 │   ├── README.md                 # SchedulaML service guide
 │   ├── requirements.txt
-│   ├── start.ps1                 # Python 3.13 launcher script
+│   ├── start.ps1                 # Python 3.15 launcher script
 │   └── start.bat                 # Windows launcher script
 ├── frontend/                     # Client stylesheets and interactive logic
 │   ├── css/                      # Modular stylesheets (auth, builder, chrome, plotter, profile, teams, theme, etc.)

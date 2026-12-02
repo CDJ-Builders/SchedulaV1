@@ -1,7 +1,7 @@
 # SchedulaML inference service (FastAPI). Build context: ./schedulaml
 #   docker build -t schedula-ml ./schedulaml
-# Python must be 3.13: model_loader.py refuses any other minor version.
-FROM python:3.13-slim
+# Python 3.15; model_loader.py pins the validated Python and ML dependency set.
+FROM python:3.15-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \

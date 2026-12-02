@@ -6,12 +6,12 @@ Local Python inference service for ranked, feasible weekly meeting slots. It loa
 
 `SCHEDULAML_API_KEY` is required in any deployed environment.
 
-Use **Python 3.13** and the pinned packages in `requirements.txt`, matching the model library versions supplied with the artifacts. The serialized models were produced with scikit-learn 1.6.1 and LightGBM 4.6.0; do not load them under an unverified version. On Windows PowerShell:
+Use **Python 3.15** and the pinned packages in `requirements.txt`. Artifact 1.1.0 was serialized with scikit-learn 1.6.1 and LightGBM 4.6.0; its golden regression fixtures are run against the Python 3.15 dependency set before startup. The loader provides a scoped compatibility alias for the renamed scikit-learn loss module and retains the artifact's original files and checksums. On Windows PowerShell:
 
 ```powershell
 cd schedulaml
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+py -3.15 -m venv .venv315
+.\.venv315\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 $env:SCHEDULAML_SCORER = 'lgb'
@@ -20,7 +20,7 @@ $env:SCHEDULAML_SCORER = 'lgb'
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
-Do not create this environment with the unqualified `python -m venv` command if `python` resolves to Python 3.14. The model pickle references scikit-learn's private `_loss` classes; Python 3.14 or a different scikit-learn build can fail during startup with `ModuleNotFoundError: No module named '_loss'`. Recreate the environment explicitly with `py -3.13 -m venv .venv`, then reinstall the pinned requirements. The service checks the Python, scikit-learn, and LightGBM versions before loading model files and reports a setup error if they do not match.
+The model pickle references scikit-learn's private loss module. SchedulaML maps that legacy pickle module name to the corresponding Python 3.15 scikit-learn module while loading the checksum-verified artifact. Scikit-learn warns when loading models saved with a different scikit-learn version; the regression fixtures verify prediction behavior for the supplied golden cases, but they are not a substitute for retraining and a held-out evaluation. The service checks the Python, scikit-learn, and LightGBM versions before loading model files and reports a setup error if they do not match.
 
 This service binds only to loopback. Run Express separately and set its private service URL to `http://127.0.0.1:8001`.
 

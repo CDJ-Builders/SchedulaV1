@@ -8,7 +8,7 @@ This guide describes the supported local workflows and the current hosted layout
 | --- | --- | --- |
 | Frontend and admin console | Static files served from the repository root | Vercel static deployment |
 | API | Docker Compose or Node.js | Render Docker web service (`schedula-api`) |
-| SchedulaML | Docker Compose or Python 3.13 | Render Docker web service (`schedula-ml`) |
+| SchedulaML | Docker Compose or Python 3.15 | Render Docker web service (`schedula-ml`) |
 | PostgreSQL | Compose PostgreSQL 16, or a developer-managed local database | Neon PostgreSQL |
 
 The Render Blueprint is `render.yaml`, the local stack is `docker-compose.yml`, Vercel routing and response headers are in `vercel.json`, and the API and ML container definitions are `Dockerfile` and `schedulaml/Dockerfile`. The API liveness route is `/api/healthz`; SchedulaML liveness is `/healthz`. These checks establish that each process is responding; they do not prove that database migrations or all dependencies are ready.
@@ -49,7 +49,7 @@ Generate suitable random hex secrets with `node -e "console.log(require('crypto'
 
 ## Local development without Docker
 
-Prerequisites: Node.js 22+, PostgreSQL 15+, Python 3.13, and a static file server. Create `backend/.env` with local `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and development secrets. The backend loads `backend/.env` and then the repository-root `.env.local`; populated values in the backend file take precedence. Use the same `SCHEDULAML_API_KEY` for API and ML if enabling authenticated local calls. Do not point local setup/reset commands at a shared or production database.
+Prerequisites: Node.js 26, PostgreSQL 15+, Python 3.15 for SchedulaML, and a static file server. The API supports Node.js 26; SchedulaML pins Python 3.15 and its tested inference dependencies. Create `backend/.env` with local `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and development secrets. The backend loads `backend/.env` and then the repository-root `.env.local`; populated values in the backend file take precedence. Use the same `SCHEDULAML_API_KEY` for API and ML if enabling authenticated local calls. Do not point local setup/reset commands at a shared or production database.
 
 Set up an empty local database and start the API:
 
@@ -65,7 +65,7 @@ In separate PowerShell windows, start SchedulaML and a frontend static server:
 
 ```powershell
 cd schedulaml
-py -3.13 -m venv .venv
+py -3.15 -m venv .venv315
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
