@@ -16,7 +16,7 @@ function runNode(script, overrides) {
   }).trim();
 }
 
-test('local development mode is forced off in production', () => {
+test('local development mode requires explicit development and is forced off in production', () => {
   const enabledLocally = runNode("console.log(require('./config/env').LOCAL_DEV_MODE)");
   const disabledInProduction = runNode(
     "console.log(require('./config/env').LOCAL_DEV_MODE)",
@@ -27,9 +27,24 @@ test('local development mode is forced off in production', () => {
       ENCRYPTION_KEY: 'test-encryption-key'
     }
   );
+  const disabledWithoutDevelopmentEnvironment = runNode(
+    "console.log(require('./config/env').LOCAL_DEV_MODE)",
+    { NODE_ENV: '' }
+  );
+  const disabledOnRenderDespiteMisconfiguredNodeEnv = runNode(
+    "console.log(require('./config/env').LOCAL_DEV_MODE)",
+    { RENDER: 'true' }
+  );
+  const disabledOnVercelProduction = runNode(
+    "console.log(require('./config/env').LOCAL_DEV_MODE)",
+    { VERCEL_ENV: 'production' }
+  );
 
   assert.equal(enabledLocally, 'true');
   assert.equal(disabledInProduction, 'false');
+  assert.equal(disabledWithoutDevelopmentEnvironment, 'false');
+  assert.equal(disabledOnRenderDespiteMisconfiguredNodeEnv, 'false');
+  assert.equal(disabledOnVercelProduction, 'false');
 });
 
 test('local development mode does not initialize or verify SMTP', () => {
@@ -78,4 +93,19 @@ test('signup returns the mock verification PIN only in local development mode', 
 
   assert.match(localResult.devPin, /^\d{6}$/);
   assert.equal(Object.hasOwn(productionResult, 'devPin'), false);
+});
+
+test('local mock emails do not require a writable backend directory', () => {
+  const output = runNode(`
+    const fs = require('fs');
+    fs.mkdirSync = () => { throw new Error('unexpected mkdir'); };
+    fs.writeFileSync = () => { throw new Error('unexpected write'); };
+    const email = require('./utils/email');
+    Promise.all([
+      email.sendSignupPinEmail('test@example.invalid', '123456'),
+      email.sendResetPinEmail('test@example.invalid', '654321')
+    ]).then(() => console.log('mock email complete'));
+  `);
+
+  assert.match(output, /mock email complete$/);
 });

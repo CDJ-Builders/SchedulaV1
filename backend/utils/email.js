@@ -82,6 +82,11 @@ async function sendResetPinEmail(to, pin) {
 
   const delivered = await deliverEmail({ to, subject: 'Reset your password - Verification PIN', text: textContent, html: htmlContent });
   if (!delivered) {
+    if (LOCAL_DEV_MODE) {
+      logDebug(`[DEV MOCK EMAIL DISPATCH] Reset PIN for ${to}: ${pin}`);
+      return;
+    }
+
     // Development fallback: Log email details and save to mock file
     logDebug('\n==================================================');
     logDebug('[DEV MOCK EMAIL DISPATCH]');
@@ -116,6 +121,7 @@ async function sendSignupPinEmail(to, pin) {
   const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;padding:24px"><h2>Verify your Schedula email</h2><p>Enter this 6-digit PIN to finish creating your account. It expires in 15 minutes.</p><p style="font:700 32px monospace;letter-spacing:8px">${pin}</p><p>If you did not try to sign up, ignore this email.</p></div>`;
   const delivered = await deliverEmail({ to, subject, text, html });
   if (delivered) return;
+  if (LOCAL_DEV_MODE) return;
   logDebug(`[DEV MOCK EMAIL DISPATCH] Signup verification PIN for ${to}: ${pin}`);
   const dir = path.join(__dirname, '..', 'logs', 'email-verifications');
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
