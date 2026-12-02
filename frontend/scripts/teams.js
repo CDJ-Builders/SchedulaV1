@@ -87,6 +87,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     return member;
    });
    item.events = item.events || {};
+   item.commitments = Array.isArray(item.commitments) ? item.commitments : [];
    item.proposals = item.proposals || [];
    return item;
   });
@@ -112,8 +113,37 @@ document.addEventListener('DOMContentLoaded', async function () {
   // shared schedule duplicates the block for its proposer and each accepter.
   return (team.events[shortDay] || []).map(function (b) { return { s:b[0], e:b[1], title:b[2], description:b[3] || '', kind:b[4] || 'team', modality:b[5] || '' }; });
  }
+ function commitmentsForDay(shortDay) {
+  return (team.commitments || []).filter(function (commitment) { return commitment.day === shortDay; }).map(function (commitment) {
+   return { s:commitment.s, e:commitment.e, title:commitment.title || 'Team commitment', description:commitment.description || '', kind:'commitment', modality:commitment.modality || '', acceptedMembers:commitment.acceptedMembers || [] };
+  });
+ }
  function blockFromBusy(block) {
-  return { s:block[0], e:block[1], title:block[2] || 'Busy', description:block[3] || '', kind:block[4] || '', modality:block[5] || '' };
+  return { s:block[0], e:block[1], title:block[2] || 'Busy', description:block[3] || '', kind:block[4] || '', modality:block[5] || '', color:block[6] || '', memberName:block[7] || '' };
+ }
+ function isTeamBlockMirror(blockData, shortDay) {
+  return blockData.kind === 'commitment' && (team.events[shortDay] || []).some(function (event) {
+   return Number(event[0]) === Number(blockData.s) && Number(event[1]) === Number(blockData.e) && String(event[2]) === String(blockData.title);
+  });
+ }
+ function isProposalCommitmentMirror(blockData, shortDay) {
+  return blockData.kind === 'commitment' && commitmentsForDay(shortDay).some(function (commitment) {
+   return Number(commitment.s) === Number(blockData.s) && Number(commitment.e) === Number(blockData.e) && String(commitment.title) === String(blockData.title);
+  });
+ }
+ function colorText(color) {
+  var hex = String(color || '').replace('#','');
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return '#251331';
+  var channels = [0,2,4].map(function (index) { var value=parseInt(hex.slice(index,index+2),16)/255; return value<=0.04045?value/12.92:Math.pow((value+0.055)/1.055,2.4); });
+  return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722 > 0.28 ? '#251331' : '#ffffff';
+ }
+ function applyTeamBlockColor(block, color) {
+  // A CSS background shorthand can leave its gradient image layered above
+  // background-color. Set the complete background so the saved group color
+  // paints the full shared block in both themes.
+  block.style.setProperty('background', color, 'important');
+  block.style.setProperty('border-color', color, 'important');
+  block.style.setProperty('color', colorText(color), 'important');
  }
  function appendBlockDetails(element, blockData) {
   if (blockData.description) element.appendChild(el('small', 'team-block-description', blockData.description));
@@ -180,7 +210,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     var dayBlocks = {};
     var earliestMinute = 24 * 60, latestMinute = 0, hasBlocks = false;
     DAYS.forEach(function (shortDay) {
-     var blocks = sortBlocksByTime((selected.busy[shortDay] || []).map(blockFromBusy)
+     var blocks = sortBlocksByTime((selected.busy[shortDay] || []).map(blockFromBusy).filter(function (block) { return !isTeamBlockMirror(block, shortDay); })
       .concat(blocksForDay(shortDay)));
      dayBlocks[shortDay] = blocks;
      blocks.forEach(function (blockData) {
@@ -211,6 +241,10 @@ document.addEventListener('DOMContentLoaded', async function () {
       var blockEnd = Math.min(timelineEnd, Math.ceil(blockData.e * 60));
       if (blockEnd <= blockStart) return;
       var block = el('div', 'team-block member-week-block ' + blockData.kind);
+      if (blockData.kind !== 'team' && blockData.color) block.style.setProperty('background-color', blockData.color, 'important');
+      if (blockData.kind === 'team') {
+       applyTeamBlockColor(block, team.teamBlockColor);
+      }
       if (blockData.kind === 'commitment') block.title = ['Commitment', blockData.title, blockData.description, blockData.modality, rng(blockData.s, blockData.e)].filter(Boolean).join(' · ');
       block.style.top = (blockStart - timelineStart) + 'px';
       block.style.height = Math.max(12, blockEnd - blockStart) + 'px';
@@ -227,42 +261,56 @@ document.addEventListener('DOMContentLoaded', async function () {
   } else {
    bd.setAttribute('aria-label', 'Team schedules for ' + team.members.map(displayName).join(', '));
    var table = el('div', 'team-table');
-   table.style.setProperty('--team-member-count', String(team.members.length));
+   table.style.setProperty('--team-member-count', '1');
    var header = el('div', 'team-table-header');
-   header.appendChild(el('div', 'member-heading', 'Team member'));
+   header.appendChild(el('div', 'member-heading', 'Team schedule'));
    ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].forEach(function (label) {
     header.appendChild(el('div', '', label));
    });
    table.appendChild(header);
-   team.members.forEach(function (member) {
+   (function () {
     var row = el('div', 'team-table-row');
     var busiestDayCount = Math.max.apply(null, DAYS.map(function (day) {
-     return (member.busy[day] || []).length + blocksForDay(day).length;
+     return team.members.reduce(function (count, member) { return count + (member.busy[day] || []).length; }, 0) + blocksForDay(day).length + commitmentsForDay(day).length;
     }));
     row.style.minHeight = Math.max(112, busiestDayCount * 40 + 20) + 'px';
     var memberCell = el('div', 'team-member-cell');
     var memberName = el('span', 'team-member-name');
-    memberName.appendChild(el('span', 'team-member-label', displayName(member)));
+    memberName.appendChild(el('span', 'team-member-label', team.members.length + (team.members.length === 1 ? ' member' : ' members')));
     memberCell.appendChild(memberName);
     row.appendChild(memberCell);
     DAYS.forEach(function (shortDay) {
      var fullDay = {Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'}[shortDay];
      var cell = el('div', 'team-day-cell');
-     var blocks = sortBlocksByTime((member.busy[shortDay] || []).map(blockFromBusy)
-      .concat(blocksForDay(shortDay)));
+     var memberBlocks = team.members.reduce(function (all, member) {
+      return all.concat((member.busy[shortDay] || []).map(blockFromBusy).filter(function (block) { return !isTeamBlockMirror(block, shortDay) && !isProposalCommitmentMirror(block, shortDay); }).map(function (block) {
+       block.title = (block.memberName ? block.memberName + ': ' : '') + block.title;
+       return block;
+      }));
+     }, []);
+     var blocks = sortBlocksByTime(memberBlocks.concat(blocksForDay(shortDay).concat(commitmentsForDay(shortDay)).map(function (block) {
+      block.color = team.teamBlockColor;
+      return block;
+     })));
      if (!blocks.length) cell.appendChild(el('span', 'team-empty', 'No blocks added'));
      blocks.forEach(function (blockData) {
       var block = el('div', 'team-block ' + blockData.kind);
+      if (blockData.kind === 'team' || blockData.kind === 'commitment') {
+       applyTeamBlockColor(block, team.teamBlockColor);
+      } else if (blockData.color) block.style.setProperty('background-color', blockData.color, 'important');
       if (blockData.kind === 'commitment') block.title = ['Commitment', blockData.title, blockData.description, blockData.modality, rng(blockData.s, blockData.e)].filter(Boolean).join(' · ');
       block.appendChild(el('b', '', blockData.title));
       appendBlockDetails(block, blockData);
+      if (blockData.kind === 'commitment' && Array.isArray(blockData.acceptedMembers) && blockData.acceptedMembers.length) {
+       block.appendChild(el('small', 'team-block-accepted-members', 'Accepted by: ' + blockData.acceptedMembers.join(', ')));
+      }
       cell.appendChild(block);
      });
      cell.setAttribute('aria-label', fullDay);
      row.appendChild(cell);
     });
     table.appendChild(row);
-   });
+   })();
    bd.appendChild(table);
   }
 
@@ -501,6 +549,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   mode = nextMode;
   $('dt').textContent = mode === 'create' ? 'Create a team' : 'Join with a code';
   $('dl').textContent = mode === 'create' ? 'Team name' : 'Invite code';
+  $('dv').maxLength = mode === 'create' ? 100 : 8;
   $('dv').value = '';
   $('dm').textContent = '';
   noTeamDialog.classList.remove('is-choice');

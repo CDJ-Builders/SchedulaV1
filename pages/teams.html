@@ -198,7 +198,7 @@
                 <section class="team-proposal-form-panel card" aria-label="Weekly block details">
                     <div class="team-proposal-form-grid">
                         <label class="field team-proposal-title-field" for="proposal-title">
-                            <span>Title</span><input id="proposal-title" type="text" maxlength="100" required
+                            <span>Title</span><input id="proposal-title" type="text" maxlength="50" required
                                 placeholder="Enter a title">
                         </label>
                         <label class="field" for="proposal-weekday">
@@ -223,10 +223,10 @@
                             </select>
                         </label>
                         <label class="field" for="proposal-start">
-                            <span>Start time</span><input id="proposal-start" type="text" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required>
+                            <span>Start time</span><input id="proposal-start" type="text" maxlength="5" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required>
                         </label>
                         <label class="field" for="proposal-end">
-                            <span>End time</span><input id="proposal-end" type="text" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required>
+                            <span>End time</span><input id="proposal-end" type="text" maxlength="5" data-time-picker inputmode="numeric" placeholder="Choose a time" pattern="(?:[01]\d|2[0-3]):[0-5]\d" required>
                         </label>
                         <button id="team-smart-schedule-open" class="key sm success team-smart-schedule-open"
                             type="button" aria-haspopup="dialog" aria-controls="team-smart-schedule-dialog">
@@ -283,7 +283,7 @@
             </header>
             <div class="team-smart-schedule-controls">
                 <label class="field team-smart-schedule-title-field" for="team-smart-title">
-                    <span>Title</span><input id="team-smart-title" type="text" maxlength="100" required>
+                    <span>Title</span><input id="team-smart-title" type="text" maxlength="50" required>
                 </label>
                 <label class="field" for="team-smart-modality">
                     <span>Modality</span>
@@ -348,7 +348,7 @@
     </dialog>
 
     <dialog class="team-dialog team-entry-dialog" id="dlg" aria-labelledby="dt">
-        <h2 id="dt"></h2><label class="lbl" for="dv" id="dl"></label><input id="dv" autocomplete="off">
+        <h2 id="dt"></h2><label class="lbl" for="dv" id="dl"></label><input id="dv" autocomplete="off" maxlength="100">
         <p class="dm" id="dm" aria-live="polite"></p>
         <div class="cta" style="margin:0"><button class="key sm" type="button" id="dok">Continue</button><button
                 class="key sm lav" type="button" id="dno">Cancel</button></div>
@@ -366,6 +366,7 @@
     <script src="../frontend/scripts/teamProposals.js?v=20261128"></script>
     <script src="../frontend/scripts/customDropdown.js?v=20261128"></script>
     <script src="../frontend/scripts/timePicker.js?v=20261128"></script>
+    <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>
 
 </html>

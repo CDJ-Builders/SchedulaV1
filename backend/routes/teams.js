@@ -120,6 +120,10 @@ router.put('/teams/:teamId', asyncHandler(async (req, res) => {
   res.json({ team: await teamsService.renameTeam(req.params.teamId, req.user.user_id, req.body || {}) });
 }));
 
+router.put('/teams/:teamId/block-colors', asyncHandler(async (req, res) => {
+  res.json(await teamsService.setBlockColors(req.params.teamId, req.user.user_id, req.body || {}));
+}));
+
 /**
  * POST /api/teams/:teamId/group-code
  * Auth: Authenticated user.

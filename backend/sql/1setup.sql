@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   display_name TEXT,
   timezone TEXT NOT NULL DEFAULT 'UTC',
   locale TEXT NOT NULL DEFAULT 'en-US',
+  avatar_url TEXT,
   working_hours JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -514,6 +515,53 @@ CREATE INDEX IF NOT EXISTS idx_pending_signups_expiry ON pending_signups (expire
 ALTER TABLE schedule_shares
   ADD COLUMN show_details BOOLEAN NOT NULL DEFAULT FALSE;
 
+-- Schema changes from 016_restore_admin_job_runs.up.sql
+-- Repair installations where migration 013 is recorded but its job-claim
+-- table is missing. IF NOT EXISTS keeps this safe on correctly migrated DBs.
+CREATE TABLE IF NOT EXISTS admin_job_runs (
+  job_name TEXT PRIMARY KEY,
+  last_run_at TIMESTAMPTZ NOT NULL
+);
+
+-- Schema changes from 017_remove_legacy_profile_field.up.sql
+ALTER TABLE profiles DROP COLUMN IF EXISTS avatar_url;
+
+-- Schema changes from 018_scheduling_requests.up.sql
+CREATE TABLE scheduling_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  schedule_id UUID REFERENCES schedules(id) ON DELETE SET NULL,
+  request_type TEXT NOT NULL CHECK (request_type IN ('meeting_request', 'smart_schedule_request')),
+  title TEXT NOT NULL,
+  source_text TEXT NOT NULL,
+  duration_minutes INTEGER NOT NULL CHECK (duration_minutes BETWEEN 1 AND 1440),
+  window_start DATE,
+  window_end DATE,
+  preferred_date DATE,
+  preferred_start_time TIME,
+  time_of_day TEXT CHECK (time_of_day IS NULL OR time_of_day IN ('morning', 'afternoon', 'evening')),
+  weekdays TEXT[] NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMPTZ,
+  CHECK ((window_start IS NULL) = (window_end IS NULL)),
+  CHECK (window_start IS NULL OR window_end >= window_start),
+  CHECK (preferred_date IS NULL OR window_start IS NULL)
+);
+
+CREATE INDEX scheduling_requests_owner_created_idx
+  ON scheduling_requests (owner_user_id, created_at DESC)
+  WHERE deleted_at IS NULL;
+
+-- Schema changes from 019_team_block_colors.up.sql
+ALTER TABLE groups
+  ADD COLUMN IF NOT EXISTS team_block_color TEXT NOT NULL DEFAULT '#e97b73'
+    CHECK (team_block_color IN ('#e97b73','#f2a65a','#f4ce5e','#8fbf72','#55a987','#55b8b0','#5ca7d1','#668bd4','#8678cf','#a47ac4','#cf78aa','#d9778b','#8d9ba8','#9b8069','#6f8292','#526174'));
+
+ALTER TABLE memberships
+  ADD COLUMN IF NOT EXISTS block_color TEXT NOT NULL DEFAULT '#e97b73'
+    CHECK (block_color IN ('#e97b73','#f2a65a','#f4ce5e','#8fbf72','#55a987','#55b8b0','#5ca7d1','#668bd4','#8678cf','#a47ac4','#cf78aa','#d9778b','#8d9ba8','#9b8069','#6f8292','#526174'));
+
 -- The preference backup in migration 003 is upgrade-only; it is not part of the final schema.
 DROP TABLE IF EXISTS preferences_backup;
 
@@ -553,5 +601,13 @@ INSERT INTO schema_migrations (version, name, checksum) VALUES ('013', '013_admi
 INSERT INTO schema_migrations (version, name, checksum) VALUES ('014', '014_email_verified_signup.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
 
 INSERT INTO schema_migrations (version, name, checksum) VALUES ('015', '015_shared_schedule_detail_visibility.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
+
+INSERT INTO schema_migrations (version, name, checksum) VALUES ('016', '016_restore_admin_job_runs.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
+
+INSERT INTO schema_migrations (version, name, checksum) VALUES ('017', '017_remove_legacy_profile_field.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
+
+INSERT INTO schema_migrations (version, name, checksum) VALUES ('018', '018_scheduling_requests.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
+
+INSERT INTO schema_migrations (version, name, checksum) VALUES ('019', '019_team_block_colors.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
 
 COMMIT;

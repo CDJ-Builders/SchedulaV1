@@ -17,6 +17,7 @@ const PREFERENCE_TIMES = [
   ['pref_time_1820', '18:00–20:00'], ['pref_time_2022', '20:00–22:00'],
   ['pref_time_2224', '22:00–24:00']
 ];
+const TEAM_COLORS = ['#e97b73','#f2a65a','#f4ce5e','#8fbf72','#55a987','#55b8b0','#5ca7d1','#668bd4','#8678cf','#a47ac4','#cf78aa','#d9778b','#8d9ba8','#9b8069','#6f8292','#526174'];
 
 function httpError(status, message) {
   const error = new Error(message);
@@ -71,7 +72,7 @@ function createTeamsService(db) {
 
   async function getMembership(teamId, userId, executor) {
     const result = await (executor || db).query(
-      'SELECT g.id, g.name, g.group_code, g.owner_user_id, m.role ' +
+      'SELECT g.id, g.name, g.group_code, g.owner_user_id, g.team_block_color, m.role, m.block_color ' +
       'FROM groups g JOIN memberships m ON m.group_id = g.id ' +
       'WHERE g.id = $1 AND m.user_id = $2 AND m.deleted_at IS NULL AND g.deleted_at IS NULL',
       [teamId, userId]
@@ -92,7 +93,7 @@ function createTeamsService(db) {
   async function getTeam(teamId, userId, options = {}) {
     const team = await getMembership(teamId, userId);
     const memberRows = await db.query(
-      'SELECT m.user_id, m.role, p.display_name, p.timezone, u.email ' +
+      'SELECT m.user_id, m.role, m.block_color, p.display_name, p.timezone, u.email ' +
       'FROM memberships m JOIN users u ON u.id = m.user_id ' +
       'LEFT JOIN profiles p ON p.user_id = u.id AND p.deleted_at IS NULL ' +
       'WHERE m.group_id = $1 AND m.deleted_at IS NULL AND u.deleted_at IS NULL ' +
@@ -106,6 +107,7 @@ function createTeamsService(db) {
       role: normalizeRole(row.role),
       isCreator: row.user_id === team.owner_user_id,
       isSelf: row.user_id === userId,
+      blockColor: row.block_color || TEAM_COLORS[0],
       busy: Object.fromEntries(Object.values(SHORT_DAY).map(day => [day, []]))
     }));
     const memberIndex = new Map(members.map((member, index) => [member.id, index]));
@@ -120,6 +122,14 @@ function createTeamsService(db) {
       'WHERE p.group_id = $1 ' +
       'GROUP BY p.id, mine.response ORDER BY p.created_at DESC LIMIT 30',
       [teamId, userId]
+    );
+    const commitmentRows = await db.query(
+      'SELECT p.id, p.title, p.description, p.weekday, p.start_time::text, p.end_time::text, p.modality, ' +
+      "ARRAY_AGG(DISTINCT r.user_id) FILTER (WHERE r.response = 'accept') AS accepted_user_ids " +
+      'FROM team_proposals p JOIN proposal_responses r ON r.proposal_id = p.id ' +
+      "WHERE p.group_id = $1 AND r.response = 'accept' " +
+      'GROUP BY p.id ORDER BY p.weekday, p.start_time',
+      [teamId]
     );
 
     const schedules = await db.query(
@@ -164,13 +174,15 @@ function createTeamsService(db) {
           } : null);
           const isCurrentTeamEvent = isTeamEventForTeam(block, teamId) || Boolean(scheduledProposal);
           const showBlockDetails = showOwnerDetails || isCurrentTeamEvent;
-          members[index].busy[key].push([
+        members[index].busy[key].push([
             start,
             end,
             isCurrentTeamEvent ? block.title || teamEvent?.title || 'Team commitment' : showBlockDetails ? block.title || 'Busy' : 'Busy',
             showBlockDetails ? block.description || teamEvent?.description || '' : '',
             isCurrentTeamEvent ? 'commitment' : 'shared',
-            showBlockDetails ? block.modality || teamEvent?.modality || '' : ''
+            showBlockDetails ? block.modality || teamEvent?.modality || '' : '',
+            members[index].blockColor,
+            members[index].name
           ]);
         });
       });
@@ -188,6 +200,22 @@ function createTeamsService(db) {
       const end = timeToHour(event.end_time);
       if (key && start !== null && end !== null) events[key].push([start, end, event.title, event.description || '', 'team', event.modality || '']);
     });
+    const commitments = commitmentRows.rows.flatMap(proposal => {
+      const acceptedIds = Array.isArray(proposal.accepted_user_ids) ? proposal.accepted_user_ids.map(String) : [];
+      const key = shortDay(proposal.weekday);
+      const start = timeToHour(proposal.start_time);
+      const end = timeToHour(proposal.end_time);
+      if (!acceptedIds.length || !key || start === null || end === null || end <= start) return [];
+      return [{
+        day: key,
+        s: start,
+        e: end,
+        title: proposal.title || 'Team commitment',
+        description: proposal.description || '',
+        modality: proposal.modality || '',
+        acceptedMembers: members.filter(member => acceptedIds.includes(String(member.id))).map(member => member.name)
+      }];
+    });
 
     const sharedSchedule = await db.query(
       'SELECT s.id, sh.show_details FROM schedule_shares sh ' +
@@ -200,6 +228,7 @@ function createTeamsService(db) {
     return {
       id: team.id,
       name: team.name,
+      teamBlockColor: team.team_block_color || TEAM_COLORS[0],
       code: team.group_code,
       role: normalizeRole(team.role),
       isAdmin: team.role === 'owner' || team.role === 'admin',
@@ -208,6 +237,7 @@ function createTeamsService(db) {
       sharedScheduleDetails: sharedSchedule.rows.length ? sharedSchedule.rows[0].show_details === true : false,
       members,
       events,
+      commitments,
       proposals: proposalRows.rows.map(row => ({
         id: row.id,
         title: row.title,
@@ -599,6 +629,20 @@ function createTeamsService(db) {
     });
   }
 
+  async function setBlockColors(teamId, userId, input = {}) {
+    const membership = await getMembership(teamId, userId);
+    const memberColor = input.member_color;
+    const teamColor = input.team_color;
+    if (memberColor !== undefined && !TEAM_COLORS.includes(memberColor)) throw httpError(400, 'Choose a color from the team palette.');
+    if (teamColor !== undefined && !TEAM_COLORS.includes(teamColor)) throw httpError(400, 'Choose a color from the team palette.');
+    if (teamColor !== undefined && membership.role !== 'owner' && membership.role !== 'admin' && membership.owner_user_id !== userId) {
+      throw httpError(403, 'Only team admins and the team creator can change the shared team block color.');
+    }
+    if (memberColor !== undefined) await db.query('UPDATE memberships SET block_color = $3 WHERE group_id = $1 AND user_id = $2 AND deleted_at IS NULL', [teamId, userId, memberColor]);
+    if (teamColor !== undefined) await db.query('UPDATE groups SET team_block_color = $2 WHERE id = $1 AND deleted_at IS NULL', [teamId, teamColor]);
+    return { memberColor: memberColor || null, teamColor: teamColor || null };
+  }
+
   function validateProposal(input) {
     const title = validText(input.title || 'Team meeting', 'Title', 100);
     const description = typeof input.description === 'string' ? input.description.trim() : '';
@@ -775,7 +819,7 @@ function createTeamsService(db) {
 
   return {
     listTeams, getTeam, createTeam, joinTeam, setSharedSchedule, setSharedScheduleDetails, renameTeam, regenerateCode,
-    changeMemberRole, removeMember, leaveTeam, deleteTeam, listMemberPreferences,
+    changeMemberRole, removeMember, leaveTeam, deleteTeam, listMemberPreferences, setBlockColors,
     createProposal, respondToProposal
   };
 }
