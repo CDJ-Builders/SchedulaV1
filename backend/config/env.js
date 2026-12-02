@@ -4,8 +4,13 @@ const { parseTrustProxy } = require('./trustProxy');
 const dotenv = require('dotenv');
 dotenv.config({ path: [path.join(__dirname, '../.env'), path.join(__dirname, '../../.env.local')] });
 
-const isProd = process.env.NODE_ENV === 'production';
-const LOCAL_DEV_MODE = !isProd && process.env.LOCAL_DEV_MODE === 'true';
+const nodeEnv = String(process.env.NODE_ENV || '').toLowerCase();
+const isProd = nodeEnv === 'production'
+  || process.env.RENDER === 'true'
+  || process.env.VERCEL_ENV === 'production';
+const LOCAL_DEV_MODE = nodeEnv === 'development'
+  && !isProd
+  && process.env.LOCAL_DEV_MODE === 'true';
 
 if (isProd) {
   const missing = ['JWT_SECRET', 'JWT_REFRESH_SECRET', 'ENCRYPTION_KEY'].filter(key => !process.env[key]);
