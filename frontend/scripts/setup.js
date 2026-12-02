@@ -2,8 +2,9 @@ const token = () => localStorage.getItem('token');
 const getElement = window.APP_UTILS.getElement;
 
 let currentStep = 0;
-const totalSteps = 5;
+const profileSteps = 6;
 const onboardingBlocks = [];
+let onboardingScheduleId = null;
 if (window.QuickAddExamples) {
   window.QuickAddExamples.mount(
     getElement('setup-quick-add-input'),
@@ -16,21 +17,30 @@ const api = (url, options = {}) => window.APP_API.request(url, options, {
   errorMessage: ({ data }) => data.error || 'Setup failed'
 });
 
+function showProgress(step) {
+  document.querySelectorAll('[data-step-dot]').forEach(dot => {
+    dot.classList.toggle('active', Number(dot.dataset.stepDot) <= step);
+  });
+}
+
 function showStep(step) {
-  currentStep = Math.max(0, Math.min(totalSteps - 1, step));
+  currentStep = Math.max(0, Math.min(profileSteps - 1, step));
   document.querySelectorAll('[data-setup-slide]').forEach(slide => {
     slide.classList.toggle('active', Number(slide.dataset.setupSlide) === currentStep);
   });
-  document.querySelectorAll('[data-step-dot]').forEach(dot => {
-    dot.classList.toggle('active', Number(dot.dataset.stepDot) <= currentStep);
-  });
+  showProgress(currentStep);
 
-  getElement('setup-back-btn').disabled = currentStep === 0;
-  getElement('setup-back-btn').setAttribute('aria-hidden', currentStep === 0 ? 'true' : 'false');
-  getElement('setup-back-btn').style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+  const backButton = getElement('setup-back-btn');
+  backButton.disabled = currentStep === 0;
+  backButton.hidden = currentStep === 0;
 
   const nextButton = getElement('setup-next-btn');
-  const isFinalStep = currentStep === totalSteps - 1;
+  nextButton.hidden = false;
+  getElement('setup-quick-add-open').hidden = currentStep !== 0;
+  getElement('setup-excel-upload').hidden = currentStep !== 0;
+  getElement('setup-onboarding-actions').hidden = currentStep !== 0;
+  getElement('setup-pagination').classList.toggle('is-onboarding', currentStep === 0);
+  const isFinalStep = currentStep === profileSteps - 1;
   nextButton.querySelector('span').textContent = isFinalStep ? 'Save & finish' : 'Next';
   nextButton.classList.toggle('setup-final-save', isFinalStep);
   nextButton.classList.toggle('setup-next-btn', !isFinalStep);
@@ -40,17 +50,17 @@ function showStep(step) {
       ? '<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>'
       : '<path d="M5 12h14M12 5l7 7-7 7"/>';
   }
-  nextButton.setAttribute('aria-label', currentStep === totalSteps - 1 ? 'Save and finish setup' : 'Next setup step');
+  nextButton.setAttribute('aria-label', currentStep === profileSteps - 1 ? 'Save and finish setup' : 'Next setup step');
 }
 
 function validateCurrentStep() {
-  if (currentStep === 0) {
+  if (currentStep === 1) {
     if (!getElement('display-name').value.trim()) {
       throw new Error('Please enter a display name.');
     }
   }
 
-  if (currentStep === 1) {
+  if (currentStep === 2) {
     const commute = getElement('setup-commute-time').value.trim();
     const preferredBreak = getElement('setup-preferred-break-minutes').value.trim();
     if (!/^\d+$/.test(commute) || !/^\d+$/.test(preferredBreak) || Number(preferredBreak) > 1440) {
@@ -58,7 +68,7 @@ function validateCurrentStep() {
     }
   }
 
-  if (currentStep === 4 && window.APP_PREFERENCES) {
+  if (currentStep === 5 && window.APP_PREFERENCES) {
     const root = getElement('main-content');
     const values = window.APP_PREFERENCES.serialize(root, false);
     const overlapError = window.APP_PREFERENCES.validate(values);
@@ -91,6 +101,8 @@ async function loadSetup() {
     await window.APP_PREFERENCES.load(preferenceRoot);
   }
   showStep(0);
+  showProgress(0);
+  openOnboardingSchedule();
 }
 
 async function finishSetup() {
@@ -108,15 +120,29 @@ async function finishSetup() {
 
 async function importOnboardingSchedule(importedEvents) {
   const title = 'Imported schedule';
+  const schedule = {
+    title,
+    schedule_type: 'weekly',
+    configuration: importedEvents
+  };
+  if (onboardingScheduleId) {
+    await api(`/schedules/${onboardingScheduleId}`, {
+      method: 'PUT',
+      body: JSON.stringify(schedule)
+    });
+    return;
+  }
+
   const created = await api('/schedules', {
     method: 'POST',
     body: JSON.stringify({ title, schedule_type: 'weekly' })
   });
+  if (!created || !created.id) throw new Error('The imported schedule could not be created.');
 
   try {
     await api(`/schedules/${created.id}`, {
       method: 'PUT',
-      body: JSON.stringify({ title, schedule_type: 'weekly', configuration: importedEvents })
+      body: JSON.stringify(schedule)
     });
   } catch (error) {
     try {
@@ -126,6 +152,7 @@ async function importOnboardingSchedule(importedEvents) {
     }
     throw error;
   }
+  onboardingScheduleId = created.id;
 }
 
 function continueToHome() {
@@ -161,7 +188,6 @@ function renderOnboardingBlocks() {
 
   list.replaceChildren();
   list.classList.toggle('is-empty', visibleBlocks.length === 0);
-  getElement('setup-schedule-finish').disabled = onboardingBlocks.length === 0;
   if (!visibleBlocks.length) {
     const emptyState = document.createElement('p');
     emptyState.textContent = onboardingBlocks.length
@@ -205,20 +231,18 @@ function openOnboardingSchedule(message = '') {
   status.textContent = message;
   status.classList.remove('is-error');
   renderOnboardingBlocks();
-  getElement('setup-schedule-dialog').showModal();
+  showStep(0);
 }
 
 function openOnboardingQuickAdd() {
   const status = getElement('setup-quick-add-status');
   status.textContent = '';
   status.classList.remove('is-error');
-  getElement('setup-schedule-dialog').close();
   getElement('setup-quick-add-dialog').showModal();
   getElement('setup-quick-add-input').focus();
 }
 
 function openOnboardingUpload() {
-  getElement('setup-schedule-dialog').close();
   let importMessage = '';
   window.SchedulaScheduleExcel.open({
     getExistingEvents: () => onboardingBlocks,
@@ -250,29 +274,6 @@ getElement('setup-template-download').addEventListener('click', async event => {
 
 getElement('setup-quick-add-open').addEventListener('click', openOnboardingQuickAdd);
 getElement('setup-excel-upload').addEventListener('click', openOnboardingUpload);
-getElement('setup-schedule-skip').addEventListener('click', () => {
-  getElement('setup-schedule-dialog').close();
-  continueToHome();
-});
-getElement('setup-schedule-finish').addEventListener('click', async event => {
-  const button = event.currentTarget;
-  const status = getElement('setup-schedule-status');
-  button.disabled = true;
-  status.classList.remove('is-error');
-  try {
-    if (onboardingBlocks.length) {
-      await importOnboardingSchedule(onboardingBlocks, 'My schedule');
-    }
-    getElement('setup-schedule-dialog').close();
-    continueToHome();
-  } catch (error) {
-    status.textContent = error.message;
-    status.classList.add('is-error');
-  } finally {
-    button.disabled = onboardingBlocks.length === 0;
-  }
-});
-getElement('setup-schedule-dialog').addEventListener('cancel', event => event.preventDefault());
 
 getElement('setup-quick-add-submit').addEventListener('click', async () => {
   const input = getElement('setup-quick-add-input');
@@ -349,7 +350,27 @@ getElement('setup-next-btn').addEventListener('click', async () => {
     return;
   }
 
-  if (currentStep < totalSteps - 1) {
+  if (currentStep === 0) {
+    const nextButton = getElement('setup-next-btn');
+    const status = getElement('setup-schedule-status');
+    nextButton.disabled = true;
+    status.textContent = '';
+    status.classList.remove('is-error');
+    try {
+      if (onboardingBlocks.length || onboardingScheduleId) {
+        await importOnboardingSchedule(onboardingBlocks);
+      }
+      showStep(1);
+    } catch (error) {
+      status.textContent = error.message;
+      status.classList.add('is-error');
+    } finally {
+      nextButton.disabled = false;
+    }
+    return;
+  }
+
+  if (currentStep < profileSteps - 1) {
     showStep(currentStep + 1);
     return;
   }
@@ -359,11 +380,7 @@ getElement('setup-next-btn').addEventListener('click', async () => {
   nextButton.querySelector('span').textContent = 'Saving...';
   try {
     await finishSetup();
-    if (window.SchedulaScheduleExcel) {
-      openOnboardingSchedule();
-    } else {
-      continueToHome();
-    }
+    continueToHome();
   } catch (error) {
     if (typeof window.noticePopup === 'function') {
       window.noticePopup(error.message, 'Unable to complete setup');

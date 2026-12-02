@@ -92,11 +92,11 @@ body.pf :is(.btn-primary, .btn-danger) {
 
 body.pf .btn-danger {
   --kt: #f4a3bf;
-  --km: #e0507f;
-  --kb: #c2255c;
+  --km: #ef91a9;
+  --kb: #e97796;
   --ks: #7d1239;
-  color: #fff;
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, .3);
+  color: #4b1027;
+  text-shadow: none;
 }
 
 body.pf :is(.btn-primary, .btn-danger):hover:not(:disabled) {
@@ -380,33 +380,33 @@ body.pf #save-preferences-btn {
   margin: 0;
   padding: 12px 20px 13px;
   border-radius: 12px;
-  border: 2px solid #16724a;
-  background: linear-gradient(180deg, #75d9ac 0%, #3fc58a 48%, #20a96f 100%);
+  border: 2px solid #326c42;
+  background: linear-gradient(180deg, #43804f 0%, #3f7d4e 48%, #397449 100%);
   color: #fff;
   font: 700 15px/1 "Bricolage Grotesque", system-ui, sans-serif;
-  text-shadow: 0 -1px 0 rgba(20,112,72,.45);
+  text-shadow: none;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.72),
-    inset 0 -3px 0 rgba(20,112,72,.18),
-    0 5px 0 #16724a,
-    0 10px 18px rgba(20,112,72,.28);
+    inset 0 -3px 0 rgba(20,72,35,.18),
+    0 5px 0 #326c42,
+    0 10px 18px rgba(20,72,35,.28);
 }
 
 body.pf #save-profile-btn:hover:not(:disabled),
 body.pf #save-preferences-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #75d9ac 0%, #3fc58a 48%, #20a96f 100%);
+  background: linear-gradient(180deg, #3f7d4e 0%, #397449 100%);
   transform: translateY(-3px) scale(1.015);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.72),
-    inset 0 -3px 0 rgba(20,112,72,.18),
-    0 8px 0 #16724a,
-    0 14px 24px rgba(20,112,72,.28);
+    inset 0 -3px 0 rgba(20,72,35,.18),
+    0 8px 0 #326c42,
+    0 14px 24px rgba(20,72,35,.28);
 }
 
 body.pf #save-profile-btn:active:not(:disabled),
 body.pf #save-preferences-btn:active:not(:disabled) {
   transform: translateY(4px) scale(.985);
-  box-shadow: inset 0 2px 5px rgba(20,112,72,.35), 0 1px 0 #16724a;
+  box-shadow: inset 0 2px 5px rgba(20,72,35,.35), 0 1px 0 #326c42;
 }
 
 body.pf #save-profile-btn svg,
@@ -417,7 +417,7 @@ body.pf #save-preferences-btn svg * {
   height: 18px;
   flex: none;
   fill: none;
-  stroke: #fff;
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -626,16 +626,16 @@ body.setup-page .setup-save-btn {
   margin: 0;
   padding: 12px 20px 13px;
   border-radius: 12px;
-  border: 2px solid #16724a;
-  background: linear-gradient(180deg, #75d9ac 0%, #3fc58a 48%, #20a96f 100%);
+  border: 2px solid #326c42;
+  background: linear-gradient(180deg, #43804f 0%, #3f7d4e 48%, #397449 100%);
   color: #fff;
   font: 700 15px/1 "Bricolage Grotesque", system-ui, sans-serif;
   text-shadow: 0 -1px 0 rgba(20,112,72,.45);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.72),
-    inset 0 -3px 0 rgba(20,112,72,.18),
-    0 5px 0 #16724a,
-    0 10px 18px rgba(20,112,72,.28);
+    inset 0 -3px 0 rgba(20,72,35,.18),
+    0 5px 0 #326c42,
+    0 10px 18px rgba(20,72,35,.28);
 }
 
 body.setup-page .setup-save-btn svg,
@@ -667,16 +667,20 @@ body.setup-page .setup-carousel {
   min-height: 0;
   height: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: 100%;
   padding: 0 28px;
 }
 
 body.setup-page .setup-shell {
+  box-sizing: border-box;
   width: min(780px, calc(100vw - 56px));
   height: 650px;
+  min-width: 0;
   min-height: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: 28px 44px 26px;
   border: 2px solid #fff;
@@ -713,6 +717,7 @@ body.setup-page .setup-progress-dot.active {
 body.setup-page .setup-viewport {
   position: relative;
   height: 100%;
+  min-width: 0;
   min-height: 0;
   overflow: visible;
 }
@@ -776,6 +781,7 @@ body.setup-page .setup-slide .profile-select-group {
 
 body.setup-page .setup-carousel-actions {
   display: flex;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -790,7 +796,7 @@ body.setup-page .setup-nav-btn {
   border: 2px solid #62298a;
   border-radius: 12px;
   background: linear-gradient(180deg, #d9c2ec 0%, #bb99d2 48%, #a27cb7 100%);
-  color: #fff;
+  color: #2a1245;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -3px 0 rgba(98,41,138,.20), 0 5px 0 #62298a, 0 10px 18px rgba(42,18,69,.28);
   font: 800 15px/1 "Bricolage Grotesque", system-ui, sans-serif;
   cursor: pointer;
@@ -805,11 +811,25 @@ body.setup-page .setup-carousel-actions .setup-save-btn {
   min-width: 150px;
 }
 
+body.setup-page .setup-carousel-actions .setup-quick-add-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+}
+
+body.setup-page .setup-quick-add-nav svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
 body.setup-page #setup-next-btn.setup-next-btn {
   border: 2px solid #62298a;
   background: linear-gradient(180deg, #d9c2ec 0%, #bb99d2 48%, #a27cb7 100%);
-  color: #fff;
-  text-shadow: 0 -1px 0 rgba(42,18,69,.35);
+  color: #2a1245;
+  text-shadow: none;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.72),
     inset 0 -3px 0 rgba(98,41,138,.20),
@@ -818,8 +838,8 @@ body.setup-page #setup-next-btn.setup-next-btn {
 }
 
 body.setup-page #setup-next-btn.setup-next-btn span {
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
+  color: #2a1245 !important;
+  -webkit-text-fill-color: #2a1245 !important;
 }
 
 body.setup-page #setup-next-btn.setup-next-btn:hover:not(:disabled) {
@@ -837,15 +857,15 @@ body.setup-page #setup-next-btn.setup-next-btn:active:not(:disabled) {
 }
 
 body.setup-page #setup-next-btn.setup-final-save {
-  border: 2px solid #16724a;
-  background: linear-gradient(180deg, #75d9ac 0%, #3fc58a 48%, #20a96f 100%);
+  border: 2px solid #326c42;
+  background: linear-gradient(180deg, #43804f 0%, #3f7d4e 48%, #397449 100%);
   color: #fff;
   text-shadow: 0 -1px 0 rgba(20,112,72,.45);
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.72),
-    inset 0 -3px 0 rgba(20,112,72,.18),
-    0 5px 0 #16724a,
-    0 10px 18px rgba(20,112,72,.28);
+    inset 0 -3px 0 rgba(20,72,35,.18),
+    0 5px 0 #326c42,
+    0 10px 18px rgba(20,72,35,.28);
 }
 
 body.setup-page #setup-next-btn.setup-final-save,
@@ -861,7 +881,7 @@ body.setup-page #setup-next-btn svg * {
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: #fff;
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -906,14 +926,18 @@ body.setup-page #setup-next-btn svg * {
 
   body.setup-page .setup-carousel {
     grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
     height: auto;
     min-height: 0;
+    min-width: 0;
     padding: 0 6px;
   }
 
   body.setup-page .setup-shell {
     width: 100%;
+    max-width: 100%;
     height: auto;
+    min-width: 0;
     min-height: 0;
     grid-template-rows: auto auto auto;
     padding: 22px 22px 20px;
@@ -922,6 +946,11 @@ body.setup-page #setup-next-btn svg * {
   body.setup-page .setup-viewport {
     height: auto;
     min-height: 0;
+    overflow: visible;
+  }
+
+  body.setup-page .setup-schedule-slide {
+    height: auto;
     overflow: visible;
   }
 
@@ -1165,7 +1194,7 @@ body.pf .profile-save-preferences[hidden] { display: none !important; }
   body.pf #profile-preferences .preference-check-grid { grid-template-columns: 1fr; }
 }
 
-body.setup-page dialog.setup-schedule-dialog {
+body.setup-page dialog.setup-quick-add-dialog {
   position: fixed;
   inset: 0;
   width: min(760px, calc(100vw - 28px));
@@ -1182,13 +1211,22 @@ body.setup-page dialog.setup-schedule-dialog {
   font: inherit;
 }
 
-body.setup-page dialog.setup-schedule-dialog::backdrop {
+body.setup-page dialog.setup-quick-add-dialog::backdrop {
   background: rgba(23, 11, 35, .66);
   backdrop-filter: blur(5px);
 }
 
 body.setup-page .setup-schedule-content {
   padding: clamp(20px, 4vw, 34px);
+}
+
+body.setup-page .setup-schedule-slide {
+  height: 100%;
+  overflow-y: auto;
+}
+
+body.setup-page .setup-schedule-slide .setup-schedule-content {
+  padding: 0;
 }
 
 body.setup-page .setup-schedule-header {
@@ -1242,10 +1280,24 @@ body.setup-page .setup-onboarding-list {
   background-color: #c9b4d7;
 }
 
+body.setup-page .setup-schedule-slide .setup-onboarding-list {
+  height: min(21dvh, 148px);
+  min-height: min(21dvh, 148px);
+  max-height: min(21dvh, 148px);
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 body.setup-page .setup-onboarding-list.is-empty {
   min-height: min(38dvh, 320px);
   align-content: center;
   justify-items: center;
+}
+
+body.setup-page .setup-schedule-slide .setup-onboarding-list.is-empty {
+  min-height: min(21dvh, 148px);
 }
 
 body.setup-page .setup-onboarding-list > p {
@@ -1255,6 +1307,8 @@ body.setup-page .setup-onboarding-list > p {
 
 body.setup-page .setup-onboarding-card {
   display: flex;
+  min-width: 0;
+  min-height: 68px;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -1262,6 +1316,10 @@ body.setup-page .setup-onboarding-card {
   border: 1px solid rgba(98, 41, 138, .14);
   border-radius: 12px;
   background: #fff;
+  box-shadow: none;
+  animation: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 body.setup-page .setup-onboarding-card h4 {
@@ -1313,19 +1371,88 @@ body.setup-page .setup-schedule-actions button {
     min-width: 0;
   }
 
-  body.setup-page #setup-schedule-finish {
-    border: 2px solid #16724a;
-    background: linear-gradient(180deg, #75d9ac 0%, #3fc58a 48%, #20a96f 100%);
-    color: #fff;
-    text-shadow: 0 -1px 0 rgba(20, 112, 72, .45);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .72),
-      inset 0 -3px 0 rgba(20, 112, 72, .18),
-      0 5px 0 #16724a,
-      0 10px 18px rgba(20, 112, 72, .28);
-  }
-
   body.setup-page .setup-onboarding-card {
     align-items: flex-start;
+  }
+}
+
+body.setup-page .setup-onboarding-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+body.setup-page .setup-pagination {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+body.setup-page .setup-pagination.is-onboarding {
+  justify-content: flex-end;
+}
+
+body.setup-page #setup-excel-upload {
+  min-width: 0;
+  padding: 12px 16px;
+}
+
+body.setup-page #setup-excel-upload svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.setup-page #setup-back-btn[hidden],
+body.setup-page #setup-excel-upload[hidden],
+body.setup-page #setup-onboarding-actions[hidden] {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  body.setup-page .setup-carousel-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  body.setup-page .setup-pagination {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  body.setup-page .setup-pagination.is-onboarding {
+    justify-content: flex-end;
+  }
+
+  body.setup-page #setup-excel-upload {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 4px;
+    padding-inline: 4px;
+    font-size: .82rem;
+    white-space: nowrap;
+  }
+
+  body.setup-page #setup-next-btn.setup-next-btn {
+    width: 92px;
+    min-width: 92px;
+    padding-inline: 8px;
+  }
+
+  body.setup-page #setup-next-btn.setup-final-save {
+    min-width: 0;
+    padding-inline: 12px;
   }
 }
