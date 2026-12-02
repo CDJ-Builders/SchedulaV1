@@ -42,6 +42,16 @@
 
 ![Schedula trust boundaries and services](diagrams/schedula-system.svg)
 
+**Mermaid chart:**
+
+```mermaid
+flowchart LR
+  browser["Browser<br/>HTML · JS"] -->|HTTPS| vercel["Vercel<br/>Pages · API rewrite"]
+  vercel -->|/api/*| api["Express API<br/>Render service"]
+  api -->|SQL / PG| neon["Neon PostgreSQL"]
+  api -.->|private /rank| ml["SchedulaML<br/>FastAPI · /rank"]
+```
+
 * *Client Layer:* Static HTML pages ([`pages/login.html`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/pages/login.html), [`pages/builder.html`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/pages/builder.html), [`pages/teams.html`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/pages/teams.html)) sending authenticated HTTP requests via the Fetch API with Authorization: Bearer <token>.
 * *API Middleware Layer:* Centralized Express router handling rate-limiting ([`db-server.js`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/backend/db-server.js#L24-L31)), token validation ([`middleware/auth.js`](file:///c:/Users/theun/OneDrive/Desktop/projects/SchedulaSE/backend/middleware/auth.js#L9-L21)), role checks (adminOnly), and global error handling.
 * *PostgreSQL Engine:* Persistent storage enforcing relational integrity, soft deletes (deleted_at), temporal range conflict detection via GiST indexes, and cryptographically hashed passwords.

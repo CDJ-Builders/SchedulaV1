@@ -8,6 +8,18 @@ This is the current operational reference. The [integration plan](../plans/SCHED
 
 ![SchedulaML recommendation pipeline](diagrams/schedulaml-pipeline.svg)
 
+**Mermaid chart:**
+
+```mermaid
+flowchart LR
+  meeting["01 · Meeting<br/>duration · type"] --> context["02 · Context<br/>schedule · preferences"]
+  context --> occupancy["03 · Occupancy<br/>6 × 15 · ON/OL/OF"]
+  occupancy --> ml["04 · SchedulaML<br/>features · rank"]
+  ml --> validate["05 · Validate<br/>bounds · conflicts"]
+  validate --> slots["06 · Slots"]
+  guards["Fail closed: dated-event 503, invalid modality, or model failure<br/>No silent fallback; recheck every returned slot"] -.->|guard| ml
+```
+
 The browser never sends schedule context to the recommendation API; Express reads it for the authenticated schedule owner. The Smart Schedule button opens a dialog for meeting duration and type. Express requests up to five ranked candidates; the dialog shows each time, the model name/version, and relative scores when available. Choosing a candidate fills the weekday and time fields in the weekly block form. The user reviews the form and uses the existing **Add block** action to confirm; choosing a suggestion never saves it automatically. The Python service is bound to loopback and called only by Express.
 
 ## Contracts

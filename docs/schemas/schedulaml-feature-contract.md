@@ -4,6 +4,18 @@
 
 ![SchedulaML normalized data pipeline](diagrams/schedulaml-pipeline.svg)
 
+**Mermaid chart:**
+
+```mermaid
+flowchart LR
+  meeting["01 · Meeting<br/>duration · type"] --> context["02 · Context<br/>schedule · preferences"]
+  context --> occupancy["03 · Occupancy<br/>6 × 15 · ON/OL/OF"]
+  occupancy --> ml["04 · SchedulaML<br/>features · rank"]
+  ml --> validate["05 · Validate<br/>bounds · conflicts"]
+  validate --> slots["06 · Slots"]
+  guards["Fail closed: dated-event 503, invalid modality, or model failure<br/>No silent fallback; recheck every returned slot"] -.->|guard| ml
+```
+
 This document maps Schedula's current persistence model to the normalized request consumed by `schedulaml/`. SchedulaML version 1.1.0 accepts a Monday–Saturday hourly grid from 07:00 through 22:00, hourly meeting durations, `Onsite`/`Online` meeting modalities, and the three explicitly selected training labels `Project`, `Event`, and `Meeting`.
 
 ## Normalized service request

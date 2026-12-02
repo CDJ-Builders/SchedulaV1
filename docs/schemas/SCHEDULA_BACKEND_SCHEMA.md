@@ -12,6 +12,16 @@ The backend separates transport, security, and persistence into clear architectu
 
 ![Schedula runtime architecture](diagrams/schedula-system.svg)
 
+**Mermaid chart:**
+
+```mermaid
+flowchart LR
+  browser["Browser<br/>HTML · JS"] -->|HTTPS| vercel["Vercel<br/>Pages · API rewrite"]
+  vercel -->|/api/*| api["Express API<br/>Render service"]
+  api -->|SQL / PG| neon["Neon PostgreSQL"]
+  api -.->|private /rank| ml["SchedulaML<br/>FastAPI · /rank"]
+```
+
 ### Module Breakdown
 
 - `backend/db-server.js`: Express application bootstrap, middleware attachment (CORS, compression, rate limiter, JSON parser), route mounting (`/api`), and graceful database shutdown.

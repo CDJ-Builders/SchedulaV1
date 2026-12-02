@@ -10,6 +10,49 @@ This is the single reference for Schedula's PostgreSQL schema. See the [database
 
 ![Schedula core database model](diagrams/schedula-database.svg)
 
+**Mermaid chart:**
+
+```mermaid
+erDiagram
+  USERS ||--o| PROFILES : "has profile"
+  USERS ||--o| PREFERENCES : "has preferences"
+  USERS ||--o{ SCHEDULES : "owns"
+  SCHEDULES ||--o{ EVENTS : "contains"
+
+  USERS {
+    uuid id PK
+    citext email UK
+    text platform_role
+  }
+  PROFILES {
+    uuid id PK
+    uuid user_id FK, UK
+    text timezone
+    jsonb working_hours
+  }
+  PREFERENCES {
+    uuid id PK
+    uuid user_id FK, UK
+    boolean preferred_days
+    integer max_back_to_back
+    text preferred_modality
+  }
+  SCHEDULES {
+    uuid id PK
+    uuid owner_user_id FK
+    text title
+    text timezone
+  }
+  EVENTS {
+    uuid id PK
+    uuid schedule_id FK
+    uuid owner_user_id FK
+    timestamptz start_at
+    timestamptz end_at
+    tstzrange event_window
+  }
+```
+
 ---
 
 ## Core Tables
