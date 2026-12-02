@@ -212,15 +212,6 @@
   }
 
   function addAccessibleMobileChrome() {
-    const main = document.querySelector('main');
-    if (main && !main.id) main.id = 'main-content';
-    if (main && !document.querySelector('.skip-link')) {
-      const skip = document.createElement('a');
-      skip.className = 'skip-link';
-      skip.href = `#${main.id}`;
-      skip.textContent = 'Skip to main content';
-      document.body.prepend(skip);
-    }
 
     const desktopNav = document.querySelector('.app-shell-header .nav');
     if (!desktopNav) return;
