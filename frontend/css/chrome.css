@@ -88,7 +88,7 @@
   box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(98,41,138,.18), 0 4px 0 #62298a, 0 8px 12px rgba(42,18,69,.22);
   text-decoration: none;
   cursor: pointer;
-  transition: transform 140ms ease, box-shadow 140ms ease, background 180ms ease, color 180ms ease;
+  transition: transform 140ms cubic-bezier(.2,.8,.2,1.08), box-shadow 140ms ease, background 180ms ease, color 180ms ease;
 }
 
 .app-shell-header .header-button.lav,
@@ -410,7 +410,7 @@ body.has-site-footer > .page {
   justify-content: center;
   z-index: 40;
   opacity: 0;
-  transition: opacity 180ms cubic-bezier(.23,1,.32,1);
+  transition: opacity 180ms cubic-bezier(.2,.8,.2,1);
 }
 
 .footer-info-modal.custom-modal-overlay.active {
@@ -423,8 +423,8 @@ body.has-site-footer > .page {
   box-shadow: 0 8px 0 #62298a, 0 24px 48px rgba(0, 0, 0, 0.45);
   border-radius: 16px;
   color: var(--footer-fg);
-  transform: translateY(12px) scale(0.97);
-  transition: transform 200ms cubic-bezier(.23,1,.32,1), opacity 200ms cubic-bezier(.23,1,.32,1);
+  transform: translateY(8px) scale(0.96);
+  transition: transform 230ms cubic-bezier(.2,.8,.2,1.08), opacity 190ms cubic-bezier(.2,.8,.2,1);
   opacity: 0;
 }
 
@@ -593,4 +593,15 @@ color: #0f172a;
 
 .sfv-inline.sfv-loaded {
 color: rgba(109, 40, 217, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

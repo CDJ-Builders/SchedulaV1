@@ -178,3 +178,8 @@ body {
   background: #3b2944;
   box-shadow: inset 0 -3px 0 #c4a3d4;
 }
+
+:is(.builder-actions-menu, .export-menu):not([hidden]) {
+  transform-origin: top center;
+  animation: dropdownMenuPop 230ms cubic-bezier(.2, .8, .2, 1) both;
+}

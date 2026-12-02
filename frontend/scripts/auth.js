@@ -407,10 +407,24 @@ if (loginButton) {
     if (loginRequestInFlight) return;
     const email = document.querySelector('input[type="email"]').value.trim();
     const password = document.getElementById('login-password').value.trim();
+    let localDevLogin = false;
 
     if (!email || !password) {
-      alert('Please enter both email and password.');
-      return;
+      if (!email && !password) {
+        try {
+          const configResponse = await fetch(`${window.APP_CONFIG.API_BASE}/runtime-config`, { cache: 'no-store' });
+          if (configResponse.ok) {
+            const runtimeConfig = await configResponse.json();
+            localDevLogin = runtimeConfig.localDevMode === true;
+          }
+        } catch (error) {
+          console.warn('Could not check local development mode:', error);
+        }
+      }
+      if (!localDevLogin) {
+        alert('Please enter both email and password.');
+        return;
+      }
     }
 
     loginRequestInFlight = true;
@@ -420,10 +434,10 @@ if (loginButton) {
     loginButton.textContent = 'Checking...';
     let loginSucceeded = false;
     try {
-      const response = await fetch(`${window.APP_CONFIG.API_BASE}/login`, {
+      const response = await fetch(`${window.APP_CONFIG.API_BASE}/${localDevLogin ? 'dev-login' : 'login'}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify(localDevLogin ? {} : { email, password })
       });
       const data = await readAuthResponse(response);
       if (response.ok) {

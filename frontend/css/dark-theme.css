@@ -162,6 +162,19 @@
   color: #ffe5b0 !important;
   border-color: #756342 !important;
 }
+:root[data-theme="dark"] body .preferences-dialog-heading h2,
+:root[data-theme="dark"] body .member-preference-section h3,
+:root[data-theme="dark"] body .member-preference-grid dd {
+  color: var(--ink) !important;
+}
+:root[data-theme="dark"] body .preferences-dialog-heading p,
+:root[data-theme="dark"] body .member-preference-grid dt {
+  color: var(--muted-ink) !important;
+}
+:root[data-theme="dark"] body .member-preference-section,
+:root[data-theme="dark"] body .member-preference-grid > div {
+  border-color: var(--line) !important;
+}
 :root[data-theme="dark"] body .smart-schedule-warnings {
   color: #f2dfb8 !important;
   -webkit-text-fill-color: #f2dfb8 !important;

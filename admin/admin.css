@@ -1,4 +1,4 @@
-@import url("../frontend/css/theme.css");
+@import url("../frontend/css/theme.css?v=20261202-motion");
 
 .admin-page { background: var(--surface-white); color: var(--plum); font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif; font-optical-sizing: auto; font-size: 16px; line-height: 1.5; }
 .admin-page :focus-visible { outline: 3px solid var(--purple-dark); outline-offset: 3px; }

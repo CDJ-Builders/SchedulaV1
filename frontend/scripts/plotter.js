@@ -64,6 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let latestEventEnd = null;
   let selectedBlockIds = new Set();
   let editSnapshot = null;
+  let blockResetPending = false;
   let saveTimer = null;
   let fitResizeTimer = null;
   let activeTab = 'schedule';
@@ -478,7 +479,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const hexLabel = document.createElement('label'); hexLabel.className = 'hex-field-label'; hexLabel.htmlFor = hexId; hexLabel.textContent = 'Hex';
     const hex = document.createElement('input'); hex.id = hexId; hex.type = 'text'; hex.className = 'hex-input'; hex.value = picker.value.toUpperCase(); hex.maxLength = 7; hex.readOnly = true; hex.setAttribute('aria-label', `Current ${labelText.toLowerCase()} hex code`);
     picker.addEventListener('input', () => { hex.value = picker.value.toUpperCase(); setEditorColor(key, picker.value, wrapper); });
-    picker.addEventListener('blur', persistConfiguration);
+    picker.addEventListener('blur', () => persistConfiguration());
     row.append(customLabel, picker, hexLabel, hex); wrapper.appendChild(row);
     return wrapper;
   }
@@ -519,7 +520,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (event.key === 'Enter' && key === 'description' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); input.blur(); }
         if (event.key === 'Escape') { event.preventDefault(); restoreEditSnapshot(); input.value = before; input.blur(); }
       });
-      input.addEventListener('blur', persistConfiguration);
+      input.addEventListener('blur', () => persistConfiguration());
       wrapper.append(label, input);
       editorFields.appendChild(wrapper);
     });
@@ -533,22 +534,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     editorFields.appendChild(createEditorColorPicker('color', 'Block color', style.color, style.gradient));
     editorFields.appendChild(createEditorColorPicker('fontColor', 'Font color', style.fontColor, style.fontGradient));
     const resetAll = document.createElement('button'); resetAll.type = 'button'; resetAll.className = 'key danger reset-block-button'; resetAll.textContent = 'Reset Selected Blocks';
-    resetAll.disabled = !hasBlockCustomizations(selected);
+    resetAll.disabled = blockResetPending || !hasBlockCustomizations(selected);
     resetAll.addEventListener('click', async event => {
       event.preventDefault(); event.stopPropagation();
-      if (event.target !== event.currentTarget || resetAll.disabled || resetAll.dataset.resetPending === 'true') return;
-      resetAll.dataset.resetPending = 'true';
+      if (event.target !== event.currentTarget || resetAll.disabled || blockResetPending) return;
+      blockResetPending = true;
       resetAll.disabled = true;
       const schedule = selectedSchedule;
       const ids = selected.map(block => block.id);
-      const confirmed = await askToReset(`Reset all customizations on the ${ids.length === 1 ? 'selected block' : 'selected blocks'}?`);
-      if (!confirmed || selectedSchedule !== schedule) {
-        resetAll.dataset.resetPending = 'false';
-        resetAll.disabled = !hasBlockCustomizations(selected);
-        return;
+      try {
+        const confirmed = await askToReset(`Reset all customizations on the ${ids.length === 1 ? 'selected block' : 'selected blocks'}?`);
+        if (!confirmed || selectedSchedule !== schedule) return;
+        ids.forEach(id => { schedule.configuration = Model.clearBlockOverride(schedule.configuration, id); });
+        renderEditor(); renderSelectedSchedule(); persistConfiguration('The selected block customizations were reset.');
+      } finally {
+        blockResetPending = false;
+        syncResetButtonState();
       }
-      ids.forEach(id => { schedule.configuration = Model.clearBlockOverride(schedule.configuration, id); });
-      renderEditor(); renderSelectedSchedule(); persistConfiguration('The selected block customizations were reset.');
     });
     editorFields.appendChild(resetAll);
     editorStatus.textContent = selected.length > 1
@@ -565,7 +567,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function hasBlockCustomizations(blocks) { return blocks.some(block => Object.keys(block.overrides || {}).length > 0); }
   function syncResetButtonState() {
     const resetButton = editorFields.querySelector('.reset-block-button');
-    if (resetButton && resetButton.dataset.resetPending !== 'true') resetButton.disabled = !hasBlockCustomizations(currentSelectedBlocks());
+    if (resetButton) resetButton.disabled = blockResetPending || !hasBlockCustomizations(currentSelectedBlocks());
   }
   function restoreEditSnapshot() {
     if (!editSnapshot || !selectedSchedule) return;

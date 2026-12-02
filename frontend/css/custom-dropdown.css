@@ -80,7 +80,7 @@
   color: var(--plum, #2a1245);
   text-decoration: none;
   user-select: none;
-  transition: transform .08s ease, box-shadow .08s ease, border-color .12s ease;
+  transition: transform 140ms cubic-bezier(.2,.8,.2,1.08), box-shadow 140ms cubic-bezier(.2,.8,.2,1.08), border-color 140ms ease;
   white-space: nowrap;
 }
 
@@ -218,7 +218,8 @@
   flex-direction: column;
   gap: 4px;
   box-shadow: inset 0 1px 0 #fff, 0 6px 0 var(--purple, #62298a), 0 16px 30px rgba(42, 18, 69, .28);
-  animation: dropdownOpen .16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top center;
+  animation: dropdownMenuPop 230ms cubic-bezier(.2,.8,.2,1) both;
   scrollbar-width: thin;
   scrollbar-color: #b596c8 #f7f3fa;
 }
@@ -235,10 +236,25 @@
   display: none !important;
 }
 
-@keyframes dropdownOpen {
+@keyframes dropdownMenuPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(.93);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropdownItemEnter {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    transform: translateY(-4px) scale(.98);
   }
   to {
     opacity: 1;
@@ -260,8 +276,9 @@
   font: 600 15px/1.3 "Bricolage Grotesque", system-ui, sans-serif;
   text-align: left;
   cursor: pointer;
-  transition: background-color .12s ease, transform .12s ease, color .12s ease;
+  transition: background-color 140ms ease, transform 140ms cubic-bezier(.2,.8,.2,1.08), color 140ms ease;
   user-select: none;
+  animation: dropdownItemEnter 170ms cubic-bezier(.2,.8,.2,1) backwards;
 }
 
 .custom-dropdown-item:hover,
@@ -309,10 +326,13 @@
   flex: none;
   stroke: var(--purple, #62298a);
   opacity: 0;
+  transform: scale(.65);
+  transition: opacity 140ms ease, transform 160ms cubic-bezier(.2,.8,.2,1.12);
 }
 
 .custom-dropdown-item.is-selected .custom-dropdown-check {
   opacity: 1;
+  transform: scale(1);
 }
 
 /* Mobile Adjustments */
