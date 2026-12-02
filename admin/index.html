@@ -172,7 +172,7 @@
                   <option value="developer">Developer</option>
                   <option value="super_admin">Super admin</option>
                 </select></label>
-              <label>Current password<input id="stepup-password" class="well" type="password"
+              <label>Current password<input id="stepup-password" class="well" type="password" maxlength="72"
                   autocomplete="current-password" required></label>
               <button class="key warning" type="submit">Change role</button>
             </form>
@@ -223,6 +223,7 @@
         pauses in hidden tabs.</span></footer>
   </div>
   <div id="admin-toast" class="admin-toast" role="status" aria-live="polite"></div>
+  <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>
 
 </html>

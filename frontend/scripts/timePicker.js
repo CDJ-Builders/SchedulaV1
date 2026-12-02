@@ -5,6 +5,7 @@
   function initTimePicker(input) {
     if (input.dataset.timePickerReady) return;
     input.dataset.timePickerReady = 'true';
+    input.maxLength = 5;
     const wrap = document.createElement('div');
     wrap.className = 'time-picker';
     wrap.innerHTML = `
