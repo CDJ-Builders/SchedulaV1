@@ -8,7 +8,30 @@
 
 ![SchedulaML recommendation pipeline](diagrams/schedulaml-pipeline.svg)
 
+**Mermaid chart:**
+
+```mermaid
+flowchart LR
+  meeting["01 · Meeting<br/>duration · type"] --> context["02 · Context<br/>schedule · preferences"]
+  context --> occupancy["03 · Occupancy<br/>6 × 15 · ON/OL/OF"]
+  occupancy --> ml["04 · SchedulaML<br/>features · rank"]
+  ml --> validate["05 · Validate<br/>bounds · conflicts"]
+  validate --> slots["06 · Slots"]
+  guards["Fail closed: dated-event 503, invalid modality, or model failure<br/>No silent fallback; recheck every returned slot"] -.->|guard| ml
+```
+
 ![Quick Add parser process](diagrams/quick-add-process.svg)
+
+**Mermaid chart:**
+
+```mermaid
+flowchart LR
+  input["01 · User text<br/>English · Taglish"] --> intent["02 · Intent<br/>add · cancel · find"]
+  intent --> slots["03 · Slot parsing<br/>day · time · place"]
+  slots --> title["04 · Structured title<br/>consume · trim"]
+  title --> result["05 · Dialog result<br/>add · cancel · suggest"]
+  safety["240-character cap · deterministic fallback<br/>No direct database write; confirm before saving"] -.->|safety| result
+```
 
 ---
 

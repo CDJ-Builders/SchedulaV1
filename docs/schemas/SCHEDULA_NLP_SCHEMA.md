@@ -4,6 +4,17 @@
 
 ![Quick Add parser process](diagrams/quick-add-process.svg)
 
+**Mermaid chart:**
+
+```mermaid
+flowchart LR
+  input["01 · User text<br/>English · Taglish"] --> intent["02 · Intent<br/>add · cancel · find"]
+  intent --> slots["03 · Slot parsing<br/>day · time · place"]
+  slots --> title["04 · Structured title<br/>consume · trim"]
+  title --> result["05 · Dialog result<br/>add · cancel · suggest"]
+  safety["240-character cap · deterministic fallback<br/>No direct database write; confirm before saving"] -.->|safety| result
+```
+
 Quick Add runs in the browser through window.QuickAddParser, implemented in
 [frontend/scripts/quickAddParser.js](../../frontend/scripts/quickAddParser.js).
 Builder and account setup load the parser directly; its NLP runtime is imported
