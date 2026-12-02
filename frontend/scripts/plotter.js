@@ -775,9 +775,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       const popup = window.open('', '_blank'); if (!popup) throw new Error('Allow the print window to open, then try PDF export again.');
       const title = safeFilename(selectedSchedule.title);
       const page = 'A4 landscape';
-      const printHeight = '190mm';
-      const fitPage = `@media print{.export-grid-body{height:calc(${printHeight} - 68px)!important}.export-times div{height:calc((${printHeight} - 68px)/var(--rows))}.export-day-column{background-size:100% calc((${printHeight} - 68px)/var(--rows))}}`;
-      popup.document.open(); popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>schedula-${title}-${localDateStamp()}</title><style>${exportCss()}${exportCanvasCss()} @page{size:${page};margin:10mm}${fitPage}.export-host{position:static!important;left:auto!important}</style></head><body>${view.outerHTML}<script>window.addEventListener('load',()=>{document.fonts.ready.then(()=>window.print())});window.addEventListener('afterprint',()=>window.close());<\/script></body></html>`); popup.document.close();
+      const pageWidthPx = (297 - 20) * 96 / 25.4;
+      const pageHeightPx = (210 - 20) * 96 / 25.4;
+      const viewWidth = view.scrollWidth;
+      const viewHeight = view.scrollHeight;
+      const gridBody = view.querySelector('.export-grid-body');
+      const exportGridHeight = gridBody?.style.height;
+      if (!viewWidth || !viewHeight || !exportGridHeight) throw new Error('The schedule could not be measured for PDF export.');
+      const scale = Math.min(1, pageWidthPx / viewWidth, pageHeightPx / viewHeight);
+      view.style.transform = `scale(${scale})`;
+      const printStyles = `@media print{html,body{box-sizing:border-box;width:277mm!important;height:190mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}.print-page{position:relative;width:277mm;height:190mm;overflow:hidden;break-after:avoid;page-break-after:avoid}.print-page .schedule-export-view{position:absolute;top:0;left:0;width:1280px!important;padding:40px!important;transform-origin:top left;print-color-adjust:exact;-webkit-print-color-adjust:exact}.print-page .export-header{margin-bottom:22px!important;padding:22px 26px!important}.print-page .export-header h1{font-size:32px!important}.print-page .export-grid-body{height:${exportGridHeight}!important}.print-page .export-times div{height:66px!important}.print-page .export-day-column{background-size:100% 66px,100% 100%!important}.print-page .export-block{font-size:11px!important}.print-page .export-block .export-time{font-size:9px!important}}`;
+      popup.document.open();
+      popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>schedula-${title}-${localDateStamp()}</title><style>${exportCss()}${exportCanvasCss()}@page{size:${page};margin:10mm}${printStyles}.export-host{position:static!important;left:auto!important}</style></head><body><main class="print-page">${view.outerHTML}</main><script>window.addEventListener('load',()=>{document.fonts.ready.then(()=>window.print())});window.addEventListener('afterprint',()=>window.close());<\/script></body></html>`);
+      popup.document.close();
     });
   }
 

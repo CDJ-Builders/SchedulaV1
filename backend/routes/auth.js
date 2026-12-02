@@ -11,12 +11,6 @@ router.get('/runtime-config', (req, res) => {
   res.json({ localDevMode: LOCAL_DEV_MODE });
 });
 
-if (LOCAL_DEV_MODE) {
-  router.post('/dev-login', asyncHandler(async (req, res) => {
-    res.json(await authService.devLogin());
-  }));
-}
-
 /**
  * POST /api/signup
  * Auth: Public; submitted tokens are required for refresh and logout.
@@ -32,8 +26,10 @@ router.post('/signup', asyncHandler(async (req, res) => {
 
   try {
     const result = await authService.signup(normalizedEmail, password);
+    res.set('Cache-Control', 'no-store');
     res.status(200).json({
       alreadySent: Boolean(result.alreadySent),
+      ...(result.devPin ? { devPin: result.devPin } : {}),
       message: result.alreadySent
         ? 'A verification PIN is already pending for this email address.'
         : 'A 6-digit verification PIN has been sent to your email address.'
@@ -47,8 +43,9 @@ router.post('/resend-signup-pin', asyncHandler(async (req, res) => {
   const normalizedEmail = normalizeEmail(req.body.email);
   if (!isPlausibleEmail(normalizedEmail)) return res.status(400).json({ error: 'A valid email is required.' });
   try {
-    await authService.resendSignupPin(normalizedEmail);
-    res.json({ message: 'A new signup verification PIN has been sent.' });
+    const devPin = await authService.resendSignupPin(normalizedEmail);
+    res.set('Cache-Control', 'no-store');
+    res.json({ message: 'A new signup verification PIN has been sent.', ...(devPin ? { devPin } : {}) });
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'Server error' });
   }

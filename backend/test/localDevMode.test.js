@@ -46,3 +46,36 @@ test('local development mode does not initialize or verify SMTP', () => {
   assert.match(output, /null$/);
   assert.doesNotMatch(output, /SMTP Transporter initialized/);
 });
+
+test('signup returns the mock verification PIN only in local development mode', () => {
+  const script = `
+    const databasePath = require.resolve('./config/database');
+    const emailPath = require.resolve('./utils/email');
+    require.cache[databasePath] = {
+      id: databasePath,
+      filename: databasePath,
+      loaded: true,
+      exports: { pool: { query: async sql => sql.startsWith('SELECT 1 FROM users')
+        ? { rows: [] }
+        : { rowCount: 1 } } }
+    };
+    require.cache[emailPath] = {
+      id: emailPath,
+      filename: emailPath,
+      loaded: true,
+      exports: { sendSignupPinEmail: async () => {}, sendResetPinEmail: async () => {} }
+    };
+    require('./services/authService').signup('test@example.invalid', 'StrongPass1')
+      .then(result => console.log(JSON.stringify(result)));
+  `;
+  const localResult = JSON.parse(runNode(script));
+  const productionResult = JSON.parse(runNode(script, {
+    NODE_ENV: 'production',
+    JWT_SECRET: 'test-secret',
+    JWT_REFRESH_SECRET: 'test-refresh-secret',
+    ENCRYPTION_KEY: 'test-encryption-key'
+  }));
+
+  assert.match(localResult.devPin, /^\d{6}$/);
+  assert.equal(Object.hasOwn(productionResult, 'devPin'), false);
+});
