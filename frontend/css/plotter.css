@@ -124,12 +124,14 @@
 .plotter-layout {
   width: 100%;
   min-width: 0;
+  --plotter-gutter-overhang: max(0px, calc(50vw - 640px));
 }
 
 .plotter-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
+  align-content: start;
   gap: 24px;
 }
 
@@ -140,10 +142,10 @@
 .page-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
-  grid-template-areas: "dock dock" "canvas tools";
+  grid-template-areas: "dock ." "canvas tools";
   align-content: start;
   align-items: start;
-  gap: 20px 24px;
+  gap: 20px 16px;
 }
 
 .card {
@@ -158,13 +160,19 @@
 }
 
 .plotter-workspace.card {
-  position: relative;
+  --plotter-tools-height: min(70vh, 640px);
+  position: sticky;
+  top: calc(50vh - min(35vh, 320px));
   grid-area: tools;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
   width: 100%;
   margin-top: 0;
-  max-height: none;
+  margin-left: var(--plotter-gutter-overhang);
+  height: var(--plotter-tools-height);
   padding: 0;
-  overflow: visible;
+  overflow: hidden;
   border: 1px solid #ddd7e3;
   border-radius: 16px;
   background: #fff;
@@ -174,6 +182,7 @@
   position: relative;
   z-index: 2;
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
@@ -215,10 +224,15 @@
 .plotter-tab-panel {
   position: relative;
   z-index: 3;
+  flex: 1 1 auto;
+  min-height: 0;
   height: auto;
   box-sizing: border-box;
   padding: 22px;
-  overflow: visible;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(98, 41, 138, .35) transparent;
 }
 .plotter-tab-panel[hidden] { display:none; }
 .plotter-tab-panel::-webkit-scrollbar {
@@ -241,10 +255,13 @@
 #panel-schedule {
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  padding-bottom: 0;
 }
 #panel-schedule .well {
-  flex: 0 0 auto;
-  min-height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
 }
@@ -256,13 +273,13 @@
 
 /* ─── Schedule List on Lane ──────────────────────────────────── */
 .plotter-schedule-list {
-  flex: 0 0 auto;
-  min-height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
   max-height: none;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  overflow: visible;
+  overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(98, 41, 138, 0.35) transparent;
 }
@@ -453,6 +470,8 @@
 /* ─── Bottom Action Dock ─────────────────────────────────────── */
 .dock {
   grid-area: dock;
+  box-sizing: border-box;
+  width: calc(100% + var(--plotter-gutter-overhang));
   margin-top: 0;
   padding: 16px 18px 20px;
   border-radius: 18px;
@@ -493,6 +512,8 @@
 .plotter-canvas-wrapper.visible {
   grid-area: canvas;
   display: block;
+  box-sizing: border-box;
+  width: calc(100% + var(--plotter-gutter-overhang));
   margin-top: 0;
 }
 
