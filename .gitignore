@@ -3,6 +3,8 @@
 .agents/
 .codex
 .impeccable/
+.diagram-design
+.playwright-mcp
 .github/hooks
 .graphify-py/
 graphify-out/

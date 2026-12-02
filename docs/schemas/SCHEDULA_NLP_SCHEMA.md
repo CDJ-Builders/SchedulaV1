@@ -1,5 +1,9 @@
 ## Quick Add parsing
 
+**Parser pipeline:** [open the Quick Add process diagram](diagrams/quick-add-process.html).
+
+![Quick Add parser process](diagrams/quick-add-process.svg)
+
 Quick Add runs in the browser through window.QuickAddParser, implemented in
 [frontend/scripts/quickAddParser.js](../../frontend/scripts/quickAddParser.js).
 Builder and account setup load the parser directly; its NLP runtime is imported

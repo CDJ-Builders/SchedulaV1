@@ -116,13 +116,19 @@ The parser and examples live in `frontend/scripts/quickAddParser.js` and
 | Scheduling inference | Render Docker service (`schedula-ml`) | Runs the FastAPI SchedulaML service; the API calls it using `SCHEDULAML_URL` and the shared `SCHEDULAML_API_KEY`. |
 | Database | Neon PostgreSQL | Stores application data. Use the pooled URL for API traffic and the direct URL for setup and migrations. |
 
-```text
-Browser → Vercel frontend → Render API → Neon PostgreSQL
-                                  └──→ Render SchedulaML
-```
+**Production topology:** [open the Schedula system architecture](docs/schemas/diagrams/schedula-system.html).
+
+![Schedula system architecture](docs/schemas/diagrams/schedula-system.svg)
 ---
 
 ## 📂 Project Structure
+
+**High-level map:** [open the standalone diagram](docs/schemas/diagrams/schedula-project-structure.html).
+
+![Schedula project structure](docs/schemas/diagrams/schedula-project-structure.svg)
+
+<details>
+<summary>Full file listing</summary>
 
 ```text
 schedula/
@@ -197,6 +203,8 @@ schedula/
 ├── render.yaml                   # Render service definitions
 └── vercel.json                   # Vercel static hosting & API rewrite config
 ```
+
+</details>
 
 ---
 

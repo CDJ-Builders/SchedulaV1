@@ -8,15 +8,9 @@ The backend is built with Node.js/Express and connects to PostgreSQL using param
 
 The backend separates transport, security, and persistence into clear architectural layers:
 
-```mermaid
-flowchart TD
-    Client[Browser / Frontend Client] -->|HTTP / JSON| Express[Express API db-server.js]
-    Express --> Middleware[Middleware: auth, validation, rate limiting, error handler]
-    Middleware --> Routes[API Routers: auth, user, schedules, teams, admin]
-    Routes --> Services[Services: authService, userService, scheduleService, teamsService, adminService, recommendationService]
-    Services --> DB[(PostgreSQL Database)]
-    Services -->|Private Loopback HTTP / X-SchedulaML-Key| ML[SchedulaML Python Service /rank]
-```
+**Runtime topology:** [open the Schedula system architecture](diagrams/schedula-system.html).
+
+![Schedula runtime architecture](diagrams/schedula-system.svg)
 
 ### Module Breakdown
 
