@@ -12,6 +12,11 @@
   ],
   "redirects": [
     {
+      "source": "/admin",
+      "destination": "/admin/",
+      "permanent": false
+    },
+    {
       "source": "/",
       "destination": "/schedula/index.html",
       "permanent": false
