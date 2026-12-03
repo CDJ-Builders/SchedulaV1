@@ -598,6 +598,9 @@ CREATE INDEX idx_api_access_created_at ON api_access_log (created_at DESC);
 CREATE INDEX idx_api_access_actor ON api_access_log (actor_id, created_at DESC);
 CREATE INDEX idx_api_access_route ON api_access_log (route, created_at DESC);
 
+-- Schema changes from 023_remove_unused_scheduling_requests.up.sql
+DROP TABLE IF EXISTS scheduling_requests;
+
 -- The preference backup in migration 003 is upgrade-only; it is not part of the final schema.
 DROP TABLE IF EXISTS preferences_backup;
 
@@ -651,5 +654,7 @@ INSERT INTO schema_migrations (version, name, checksum) VALUES ('020', '020_crea
 INSERT INTO schema_migrations (version, name, checksum) VALUES ('021', '021_age_attestation.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
 
 INSERT INTO schema_migrations (version, name, checksum) VALUES ('022', '022_api_access_log.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
+
+INSERT INTO schema_migrations (version, name, checksum) VALUES ('023', '023_remove_unused_scheduling_requests.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
 
 COMMIT;
