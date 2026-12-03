@@ -1,6 +1,6 @@
 # Schedula: Build Your Daily Blocks
 
-[![Build Status](https://img.shields.io/badge/Status-v1.16%20Quick%20Actions-violet.svg)](#sprint-planning--agile-scrum)
+[![Build Status](https://img.shields.io/badge/Status-v1.17%20Public%20Release-violet.svg)](#sprint-planning--agile-scrum)
 [![Stack](https://img.shields.io/badge/Stack-Node.js%20%7C%20FastAPI%20%7C%20PostgreSQL%20%7C%20Vanilla%20JS-blue.svg)](#technology-stack)
 [![ML Engine](https://img.shields.io/badge/SchedulaML-v1.1.0-green.svg)](#technology-stack)
 
@@ -47,6 +47,10 @@ Maintenance
 | Feature | Description | Status |
 | :--- | :--- | :---: |
 | **6: Enhanced UI/UX** | Responsive layouts, accessible forms, tactile skeuomorphic & glassmorphic design system, and smooth CSS transitions. | **Done** |
+
+## User Reviews
+
+Signed-in users can submit feedback through the **Leave a Review** control in the site footer. The authenticated `POST /api/reviews` endpoint accepts a trimmed `content` string of 1–600 Unicode characters and returns `201` with the review ID and creation time. Requests are limited to three submissions per user per hour. Reviews are stored as pending in the `reviews` table; there is currently no public review display or moderation page.
 
 ## 📝 Quick Add Natural-Language Scheduling
 
@@ -254,3 +258,7 @@ docker compose --profile tools run --rm db-setup
 ---
 
 *© 2026 CDJ Builders (De La Salle University - Dasmarinas)*
+
+## Landing page demo
+
+The `#demo` section on `index.html` (`demo/demo.css`, `demo/demo.js`) provides an interactive, client-side-only sample week where visitors can add, edit, and delete blocks, view live conflict detection, and toggle a read-only group view. It persists state only in `localStorage` (`schedula_demo_v1`) with an in-memory fallback and makes zero network or backend calls.
