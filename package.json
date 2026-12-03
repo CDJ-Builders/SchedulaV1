@@ -5,6 +5,15 @@
     "@playwright/mcp": "^0.0.86"
   },
   "scripts": {
-    "build": "node scripts/build.js"
+    "check": "node scripts/build.js",
+    "build": "node scripts/build.js && node scripts/build-public.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.2.6",
+    "esbuild": "0.25.12",
+    "exceljs": "4.4.0",
+    "html2canvas": "1.4.1",
+    "wink-eng-lite-web-model": "1.8.1",
+    "wink-nlp": "2.4.0"
   }
 }

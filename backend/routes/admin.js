@@ -191,6 +191,24 @@ router.get('/audit', pageParams, validateDates, asyncHandler(async (req, res) =>
  * Auth: Authenticated admin; super-admin and step-up guards apply to protected mutations.
  * Body: None.
  */
+
+router.get('/access-log', pageParams, validateDates, asyncHandler(async (req, res) => {
+  const actor = req.query.actor;
+  if (actor && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(actor)) return res.status(400).json({ error: 'Invalid actor ID' });
+  if (String(req.query.route || '').length > 256 || String(req.query.status || '').length > 3) return res.status(400).json({ error: 'Invalid access-log filter' });
+  const values = [], where = [];
+  const add = (expr, value) => { values.push(value); where.push(expr.replace('?', `$${values.length}`)); };
+  if (actor) add('actor_id = ?', actor);
+  if (req.query.route) add('route = ?', String(req.query.route));
+  if (req.query.status) { const status = Number(req.query.status); if (!Number.isInteger(status) || status < 100 || status > 599) return res.status(400).json({ error: 'Invalid status code' }); add('status_code = ?', status); }
+  if (req.dateRange.from) add('created_at >= ?', req.dateRange.from);
+  if (req.dateRange.to) add('created_at <= ?', req.dateRange.to);
+  await auditService.record(pool, req, { action: 'access_log.view', resource: 'api_access_log' });
+  values.push(req.limit + 1, req.offset);
+  const result = await pool.query(`SELECT request_id, actor_id, actor_role, method, route, status_code, duration_ms, ip, user_agent, created_at FROM api_access_log ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY created_at DESC LIMIT $${values.length - 1} OFFSET $${values.length}`, values);
+  res.json({ rows: result.rows.slice(0, req.limit), page: req.page, limit: req.limit, has_more: result.rows.length > req.limit });
+}));
+
 router.get('/logs/errors', pageParams, validateDates, asyncHandler(async (req, res) => {
   if (String(req.query.route || '').length > 256) return res.status(400).json({ error: 'route filter is too long' });
   const fetched = await errorLogService.list({ route: req.query.route, ...req.dateRange, limit: req.limit + 1, offset: req.offset });
@@ -271,12 +289,13 @@ router.post('/maintenance/prune-logs', stepUpLimiter, superAdmin, requireStepUp,
   try {
     await client.query('BEGIN');
     await client.query("SET LOCAL app.allow_audit_prune = 'on'");
-    const [metricsResult, errorsResult, auditResult] = await Promise.all([
+    const [metricsResult, errorsResult, auditResult, accessResult] = await Promise.all([
       client.query("DELETE FROM request_metrics_rollup WHERE bucket_start < CURRENT_TIMESTAMP - ($1 * INTERVAL '1 day')", [retention.metricsDays]),
       client.query("DELETE FROM error_log WHERE created_at < CURRENT_TIMESTAMP - ($1 * INTERVAL '1 day')", [retention.errorsDays]),
-      client.query("DELETE FROM admin_audit_log WHERE created_at < CURRENT_TIMESTAMP - ($1 * INTERVAL '1 day')", [retention.auditDays])
+      client.query("DELETE FROM admin_audit_log WHERE created_at < CURRENT_TIMESTAMP - ($1 * INTERVAL '1 day')", [retention.auditDays]),
+      client.query("DELETE FROM api_access_log WHERE created_at < CURRENT_TIMESTAMP - ($1 * INTERVAL '1 day')", [retention.auditDays])
     ]);
-    counts = { metrics: metricsResult.rowCount, errors: errorsResult.rowCount, audit: auditResult.rowCount };
+    counts = { metrics: metricsResult.rowCount, errors: errorsResult.rowCount, audit: auditResult.rowCount, access: accessResult.rowCount };
     await auditService.record(client, req, {
       action: 'maintenance.prune_logs', resource: 'admin_diagnostics', after: counts
     });

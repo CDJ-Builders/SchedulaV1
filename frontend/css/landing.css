@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap');
+@font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 300 800; font-display: swap; }
+
+@font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2-variations"); font-weight: 300 800; font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
 
 /* ─── Reset & Root ─────────────────────────────────────────────── */
 *,
@@ -541,7 +544,7 @@ html {
     font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
     font-size: clamp(3.4rem, 7vw, 6.8rem);
     line-height: .88;
-    letter-spacing: -.055em;
+    letter-spacing: -.1em;
     color: var(--fg);
     text-wrap: balance;
   }
@@ -745,10 +748,7 @@ background: linear-gradient(to bottom, #9d76fa, #6d28d9);
 }
 
 .hero-title {
-background: linear-gradient(135deg, #284381 0%, #7c3aed 60%, #8b5cf6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--fg);
 }
 
 .hero-btn-primary {

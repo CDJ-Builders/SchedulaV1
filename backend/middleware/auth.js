@@ -29,7 +29,9 @@ WITH valid AS (
           OR last_activity_at < CURRENT_TIMESTAMP - INTERVAL '60 seconds')
   RETURNING 1
 )
-SELECT EXISTS (SELECT 1 FROM valid) AS valid;
+SELECT EXISTS (SELECT 1 FROM valid) AS valid,
+       (SELECT age_attested_at IS NOT NULL FROM users WHERE id = $2 AND deleted_at IS NULL) AS age_attested,
+       (SELECT role FROM users WHERE id = $2 AND deleted_at IS NULL) AS account_role;
 `;
 
 /**
@@ -43,7 +45,8 @@ SELECT EXISTS (SELECT 1 FROM valid) AS valid;
 function createAuthenticateToken({
   query = (sql, params) => pool.query(sql, params),
   verify = jwt.verify,
-  secret = JWT_SECRET
+  secret = JWT_SECRET,
+  allowUnattested = false
 } = {}) {
   return (req, res, next) => {
     if (!secret) {
@@ -62,7 +65,10 @@ function createAuthenticateToken({
           if (!result.rows?.[0]?.valid) {
             return res.status(401).json({ error: 'Session expired' });
           }
-          req.user = user;
+          if (result.rows?.[0]?.age_attested === false && !allowUnattested) {
+            return res.status(403).json({ error: 'Confirm that you are at least 18 and accept the updated Terms to continue.', requiresAgeAttestation: true });
+          }
+          req.user = result.rows[0]?.account_role ? { ...user, role: result.rows[0].account_role } : user;
           next();
         })
         .catch(() => res.status(500).json({ error: 'Unable to verify session' }));
@@ -71,5 +77,6 @@ function createAuthenticateToken({
 }
 
 const authenticateToken = createAuthenticateToken();
+const authenticateUnattestedToken = createAuthenticateToken({ allowUnattested: true });
 
-module.exports = { authenticateToken, createAuthenticateToken };
+module.exports = { authenticateToken, authenticateUnattestedToken, createAuthenticateToken };

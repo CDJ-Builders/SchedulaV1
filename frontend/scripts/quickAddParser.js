@@ -67,8 +67,8 @@
   ];
   const CLOCK_TOKEN = '(?:12\\s*nn|noon|midnight|\\d{1,2}(?::\\d{2})?\\s*(?:am|pm|nn)?)';
   const DURATION_PATTERN = /\b(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m|oras)\b/i;
-  const WINK_NLP_URL = 'https://esm.sh/wink-nlp@2.4.0';
-  const WINK_ENGLISH_MODEL_URL = 'https://esm.sh/wink-eng-lite-web-model@1.8.1';
+  const WINK_NLP_URL = typeof document !== 'undefined' && document.currentScript?.src ? new URL('../vendor/wink-nlp.mjs', document.currentScript.src).href : null;
+  const WINK_ENGLISH_MODEL_URL = typeof document !== 'undefined' && document.currentScript?.src ? new URL('../vendor/wink-eng-lite-web-model.mjs', document.currentScript.src).href : null;
   let nlpPromise;
 
   function normalizeInput(value) {
@@ -152,6 +152,7 @@
   }
 
   function loadNLP() {
+    if (!WINK_NLP_URL || !WINK_ENGLISH_MODEL_URL) return Promise.resolve(null);
     if (!nlpPromise) {
       nlpPromise = Promise.all([
         import(WINK_NLP_URL),

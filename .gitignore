@@ -3,6 +3,10 @@
 .agents/
 .codex
 .impeccable/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/live/annotations/
+.impeccable/live/sessions/
 .diagram-design
 .playwright-mcp
 .github/hooks
@@ -11,6 +15,7 @@ graphify-out/
 .graphify*
 skills-lock.json
 tools/*
+tools/PRODUCT.md
 tools/CODEX.md
 tools/PRD.md
 tools/PROGRESS.md
@@ -63,3 +68,6 @@ Thumbs.db
 # ── Kubernetes Files ──────────────────────────────────────────
 k8s/
 .neon
+
+# Vercel public build output
+dist/

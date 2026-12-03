@@ -251,7 +251,7 @@ h1 span {
     margin: 0;
     font-size: clamp(3.4rem, 14vw, 5rem);
     line-height: .84;
-    letter-spacing: -.055em;
+    letter-spacing: -.1em;
     text-wrap: balance;
     text-align: center;
   }

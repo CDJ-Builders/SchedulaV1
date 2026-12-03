@@ -162,6 +162,13 @@
   color: #ffe5b0 !important;
   border-color: #756342 !important;
 }
+:root[data-theme="dark"] body.pf .profile-unsaved-bubble {
+  background: #392f20 !important;
+  background-image: none !important;
+  color: #ffe5b0 !important;
+  border-color: #756342 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 3px 0 rgba(0,0,0,.22), 0 5px 12px var(--shadow-tint) !important;
+}
 :root[data-theme="dark"] body .preferences-dialog-heading h2,
 :root[data-theme="dark"] body .member-preference-section h3,
 :root[data-theme="dark"] body .member-preference-grid dd {

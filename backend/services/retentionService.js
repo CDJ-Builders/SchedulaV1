@@ -26,7 +26,8 @@ async function pruneExpired() {
     const metrics = await client.query("DELETE FROM request_metrics_rollup WHERE bucket_start < CURRENT_TIMESTAMP - ($1 * INTERVAL '1 day')", [retention.metricsDays]);
     const errors = await client.query("DELETE FROM error_log WHERE created_at < CURRENT_TIMESTAMP - ($1 * INTERVAL '1 day')", [retention.errorsDays]);
     const audit = await client.query("DELETE FROM admin_audit_log WHERE created_at < CURRENT_TIMESTAMP - ($1 * INTERVAL '1 day')", [retention.auditDays]);
-    const deleted = { metrics: metrics.rowCount, errors: errors.rowCount, audit: audit.rowCount };
+    const access = await client.query("DELETE FROM api_access_log WHERE created_at < CURRENT_TIMESTAMP - ($1 * INTERVAL '1 day')", [retention.auditDays]);
+    const deleted = { metrics: metrics.rowCount, errors: errors.rowCount, audit: audit.rowCount, access: access.rowCount };
     await auditService.record(client, null, {
       action: 'retention.prune', resource: 'admin_diagnostics', after: deleted
     });

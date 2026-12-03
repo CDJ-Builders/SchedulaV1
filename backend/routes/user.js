@@ -1,9 +1,15 @@
 const express = require('express');
 const userService = require('../services/userService');
 const asyncHandler = require('../utils/asyncHandler');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, authenticateUnattestedToken } = require('../middleware/auth');
+const auditService = require('../services/auditService');
 
 const router = express.Router();
+router.delete('/user/profile', authenticateUnattestedToken, asyncHandler(async (req, res) => {
+  await auditService.record(null, req, { action: 'account.delete', resource: 'user', resourceId: req.user.user_id }).catch(() => {});
+  await userService.deleteProfile(req.user.user_id);
+  res.json({ message: 'Account deleted successfully' });
+}));
 router.use(authenticateToken);
 
 /**
@@ -24,16 +30,6 @@ router.put('/user/profile', asyncHandler(async (req, res) => {
   await userService.updateProfile(req.user.user_id, req.body);
   const user = await userService.getSession(req.user.user_id);
   res.json({ message: 'Profile updated successfully', user });
-}));
-
-/**
- * DELETE /api/user/profile
- * Auth: Authenticated user.
- * Body: None.
- */
-router.delete('/user/profile', asyncHandler(async (req, res) => {
-  await userService.deleteProfile(req.user.user_id);
-  res.json({ message: 'Account deleted successfully' });
 }));
 
 /**

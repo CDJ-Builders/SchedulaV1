@@ -1142,6 +1142,13 @@ body.pf .pf-panel > p.profile-unsaved-bubble {
 }
 
 body.pf .profile-unsaved-bubble[hidden] { display: none; }
+body.pf .profile-load-message {
+  margin: 0 12px 12px;
+  color: #8a4b08;
+  font-size: .9rem;
+  line-height: 1.4;
+}
+body.pf .profile-load-message[hidden] { display: none; }
 
 body.pf .profile-step-kicker {
   margin: 0 0 -12px;
@@ -1220,6 +1227,12 @@ body.pf .profile-save-preferences[hidden] { display: none !important; }
   body.pf .profile-slides { display: block; }
   body.pf .profile-slide.active { display: block; }
   body.pf .profile-step-panel { height: auto; }
+  body.pf .profile-carousel-actions {
+    position: static;
+    width: 100%;
+    margin: 18px 0 4px;
+    padding: 0 12px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1232,20 +1245,18 @@ body.pf .profile-save-preferences[hidden] { display: none !important; }
   body.pf .profile-carousel .profile-step-panel {
     height: 480px;
     max-height: 480px;
-    overflow-y: auto;
     overflow-x: hidden;
+    overflow-y: auto;
     overscroll-behavior: contain;
     padding-bottom: 22px;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     scrollbar-color: rgba(98, 41, 138, 0.35) transparent;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
-  body.pf .profile-carousel .profile-step-panel::-webkit-scrollbar {
-    width: 6px;
-  }
-  body.pf .profile-carousel .profile-step-panel::-webkit-scrollbar-track {
-    background: transparent;
-  }
+  body.pf .profile-carousel .profile-step-panel::-webkit-scrollbar { width: 6px; }
+  body.pf .profile-carousel .profile-step-panel::-webkit-scrollbar-track { background: transparent; }
   body.pf .profile-carousel .profile-step-panel::-webkit-scrollbar-thumb {
     background: rgba(98, 41, 138, 0.28);
     border-radius: 999px;
@@ -1254,12 +1265,8 @@ body.pf .profile-save-preferences[hidden] { display: none !important; }
     background: rgba(98, 41, 138, 0.5);
   }
   body.pf .profile-carousel-actions {
-    position: static;
-    width: 100%;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     gap: 10px;
-    margin: 18px 0 4px;
-    padding: 0 12px;
   }
   body.pf .profile-nav-arrow { width: 44px; height: 44px; }
   body.pf .profile-save-preferences {

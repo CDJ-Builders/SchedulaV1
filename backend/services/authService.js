@@ -27,10 +27,11 @@ async function signup(email, password) {
   }
   const pin = nodeCrypto.randomInt(100000, 1000000).toString();
   const pendingSignup = await pool.query(
-    `INSERT INTO pending_signups (email, password_hash, pin_hash, expires_at)
-     VALUES (LOWER($1), crypt($2, gen_salt('bf')), $3, CURRENT_TIMESTAMP + INTERVAL '15 minutes')
+    `INSERT INTO pending_signups (email, password_hash, pin_hash, expires_at, age_attested_at, terms_version)
+     VALUES (LOWER($1), crypt($2, gen_salt('bf')), $3, CURRENT_TIMESTAMP + INTERVAL '15 minutes', CURRENT_TIMESTAMP, '2026-12')
      ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash,
-       pin_hash = EXCLUDED.pin_hash, expires_at = EXCLUDED.expires_at, created_at = CURRENT_TIMESTAMP
+       pin_hash = EXCLUDED.pin_hash, expires_at = EXCLUDED.expires_at, age_attested_at = EXCLUDED.age_attested_at,
+       terms_version = EXCLUDED.terms_version, created_at = CURRENT_TIMESTAMP
      WHERE pending_signups.expires_at <= CURRENT_TIMESTAMP
         OR pending_signups.created_at <= CURRENT_TIMESTAMP - INTERVAL '30 seconds'
      RETURNING email`,
@@ -84,12 +85,12 @@ async function verifySignup(email, pin) {
   try {
     await client.query('BEGIN');
     const pending = await client.query(
-      `SELECT email, password_hash FROM pending_signups
+      `SELECT email, password_hash, age_attested_at, terms_version FROM pending_signups
         WHERE email = LOWER($1) AND pin_hash = $2 AND expires_at > CURRENT_TIMESTAMP
         FOR UPDATE`, [email, hashToken(pin)]
     );
     if (!pending.rows.length) { const error = new Error('Invalid or expired signup PIN.'); error.status = 400; throw error; }
-    const result = await client.query('INSERT INTO users (email, password_hash) VALUES (LOWER($1), $2) RETURNING id, email', [email, pending.rows[0].password_hash]);
+    const result = await client.query('INSERT INTO users (email, password_hash, age_attested_at, terms_version) VALUES (LOWER($1), $2, $3, $4) RETURNING id, email', [email, pending.rows[0].password_hash, pending.rows[0].age_attested_at, pending.rows[0].terms_version]);
     await client.query(
       'INSERT INTO profiles (user_id, display_name) VALUES ($1, $2)',
       [result.rows[0].id, email]
@@ -119,7 +120,7 @@ async function login(email, password) {
     throw error;
   }
   const result = await pool.query(
-    `SELECT u.id, u.email, u.password_hash, u.role, p.display_name
+    `SELECT u.id, u.email, u.password_hash, u.role, u.age_attested_at, p.display_name
        FROM users u
        LEFT JOIN profiles p ON p.user_id = u.id AND p.deleted_at IS NULL
       WHERE LOWER(u.email::text) = LOWER($1)
@@ -144,6 +145,7 @@ async function login(email, password) {
   return {
     token,
     refreshToken,
+    needsAgeAttestation: !user.age_attested_at,
     user: { user_id: user.id, name: user.display_name, email: user.email, access: user.role, role: user.role }
   };
 }

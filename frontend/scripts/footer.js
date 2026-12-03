@@ -174,43 +174,50 @@
     terms: {
       title: 'Terms and Conditions',
       body: `
-        <p><strong>Last Updated:</strong> November 2026</p>
+        <p><strong>Last Updated:</strong> December 2026</p>
         <h4>1. ACCEPTANCE OF TERMS</h4>
         <p>By accessing or using Schedula, you agree to be bound by these Terms and Conditions. If you do not agree, please discontinue use of the service.</p>
-        <h4>2. SERVICE SCOPE &amp; SMART SCHEDULING</h4>
+        <h4>2. ELIGIBILITY</h4>
+        <p>Schedula is intended for users 18 years of age or older. By creating an account you confirm you are at least 18. We do not knowingly permit minors to register and may delete accounts we determine belong to minors.</p>
+        <h4>3. SERVICE SCOPE &amp; SMART SCHEDULING</h4>
         <p>Schedula is a personal and collaborative scheduling platform featuring conflict detection, visual timetable plotting, team coordination, Excel/PNG/PDF import and export, and ML-assisted slot recommendations (SchedulaML). Recommendations are advisory—always review generated or shared schedules before relying on them.</p>
-        <h4>3. ACCOUNTS &amp; SECURITY</h4>
+        <h4>4. ACCOUNTS &amp; SECURITY</h4>
         <p>Account registration requires email verification. You are responsible for safeguarding your password, session access, and any activity under your account. Sessions automatically expire after periods of inactivity for your protection.</p>
-        <h4>4. TEAM COLLABORATION &amp; SHARED CONTENT</h4>
+        <h4>5. TEAM COLLABORATION &amp; SHARED CONTENT</h4>
         <p>When you create or join a team using an invite code, team members and administrators can view shared availability windows, team proposals, and schedule details permitted by your team settings. You are responsible for the accuracy of schedules and files you import or share.</p>
-        <h4>5. ACCEPTABLE USE &amp; MODERATION</h4>
+        <h4>6. ACCEPTABLE USE &amp; MODERATION</h4>
         <p>You agree not to misuse the platform, attempt unauthorized access, bypass rate limits or role controls, interfere with service operation, or upload unlawful content. System administrators may monitor operational health, audit logs, and enforce access or retention policies to keep the platform secure.</p>
-        <h4>6. DISCLAIMER &amp; LIMITATION OF LIABILITY</h4>
+        <h4>7. DISCLAIMER &amp; LIMITATION OF LIABILITY</h4>
         <p>Schedula is provided &ldquo;as is&rdquo; without warranties of any kind. CDJ Builders is not liable for missed commitments, scheduling conflicts, or data loss resulting from use of the service.</p>
-        <h4>7. CHANGES TO TERMS</h4>
+        <h4>8. CHANGES TO TERMS</h4>
         <p>We may update these Terms from time to time. Continued use of Schedula after updates are posted constitutes acceptance of the revised Terms.</p>
-        <h4>8. CONTACT</h4>
+        <h4>9. CONTACT</h4>
         <p>Questions about these Terms? Contact <a href="mailto:cdj.builders.dev@gmail.com">cdj.builders.dev@gmail.com</a>.</p>
       `,
     },
     privacy: {
       title: 'Privacy Policy',
       body: `
-        <p><strong>Last Updated:</strong> November 2026</p>
-        <h4>1. INFORMATION WE COLLECT</h4>
-        <p>We collect account details you provide (name, email address, and encrypted password), onboarding and scheduling preferences (preferred time windows, breaks, and tolerance settings), availability blocks, personal and team schedules, team memberships and meeting proposals, and basic operational logs (error diagnostics and audit events) needed to keep the service reliable.</p>
-        <h4>2. HOW WE USE YOUR INFORMATION</h4>
+        <p><strong>Last Updated:</strong> December 2026</p>
+        <h4>1. CHILDREN</h4>
+        <p>Schedula is not directed to anyone under 18. We do not knowingly collect personal data from minors. If you believe a minor has created an account, contact us and we will delete it.</p>
+        <h4>2. INFORMATION WE COLLECT</h4>
+        <p>We collect account details you provide (name, email address, and hashed password), onboarding and scheduling preferences (preferred time windows, breaks, and tolerance settings), availability blocks, personal and team schedules, team memberships and meeting proposals, and basic operational logs (error diagnostics and audit events) needed to keep the service reliable.</p>
+        <h4>3. HOW WE USE YOUR INFORMATION</h4>
         <p>Your data is used to authenticate your account, verify your email, store and export your schedules, detect time conflicts, generate personalized Smart Scheduling recommendations via SchedulaML, and coordinate team availability.</p>
-        <h4>3. DATA STORAGE, SECURITY &amp; RETENTION</h4>
+        <h4>4. TECHNICAL DATA, SECURITY &amp; RETENTION</h4>
+        <p>For security and troubleshooting we log your IP address, browser user-agent, account ID when available, normalized API endpoint, response status, and time. We do not store request bodies, query strings, or tokens in API access logs. Authorized administrators can view these records; they are automatically deleted after 180 days. Administrative audit events include administrator actions and security events such as sign-in, password reset, and account deletion.</p>
         <p>Passwords are protected using strong cryptographic hashing (Blowfish <code>crypt()</code>), API access is guarded by JWT authentication with idle session timeouts, and database queries are parameterized. Operational logs follow automated retention and pruning schedules. While we apply industry-standard safeguards, no system can guarantee absolute security.</p>
-        <h4>4. TEAM SHARING &amp; THIRD-PARTY DISCLOSURE</h4>
+        <h4>5. SERVICE PROVIDERS &amp; TEAM SHARING</h4>
+        <p>We use Vercel for frontend hosting, Render (Singapore region) for API and SchedulaML hosting, Neon for PostgreSQL, and an SMTP provider for verification and reset PINs. These providers may process data outside the Philippines. Vercel and Render may maintain operational request logs under their own retention settings. If you participate in the SchedulaML survey, Google Forms collects your survey responses as a separate third-party service.</p>
+        <p>Authentication tokens and display preferences are stored in your browser local storage. We do not use advertising or tracking cookies. We do not use session replay, advertising trackers, or third-party analytics. Browser fonts and scripts are served from our own domain.</p>
         <p>We do not sell or rent your personal information. Availability windows and shared schedule details are visible only to members of teams you explicitly join. We may disclose data only if required by law or to protect user and platform safety.</p>
-        <h4>5. YOUR CHOICES &amp; ACCOUNT DELETION</h4>
+        <h4>6. YOUR CHOICES &amp; ACCOUNT DELETION</h4>
         <p>You can update your profile, preferences, and availability blocks at any time, export your schedules, or permanently delete your account from your Profile settings—which removes your associated personal data.</p>
-        <h4>6. POLICY UPDATES</h4>
+        <h4>7. POLICY UPDATES</h4>
         <p>We may revise this Privacy Policy periodically. Any updates will appear directly in this modal.</p>
-        <h4>7. CONTACT</h4>
-        <p>For privacy inquiries, contact <a href="mailto:cdj.builders.dev@gmail.com">cdj.builders.dev@gmail.com</a>.</p>
+        <h4>8. YOUR RIGHTS &amp; CONTACT</h4>
+        <p>You may request access, correction, or deletion of your personal data, or lodge a complaint with the National Privacy Commission. For privacy inquiries, contact <a href="mailto:cdj.builders.dev@gmail.com">cdj.builders.dev@gmail.com</a>.</p>
       `,
     },
     about: {

@@ -10,7 +10,7 @@ const api = (path, options = {}) => window.APP_API.request(`/admin${path}`, opti
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const escapeHtml = value => window.APP_UTILS.escapeHtml(value == null ? '' : value);
-const state = { role: null, view: 'dashboard', initialized: false, refreshTimer: null, dashboardPromise: null, insightPage: 0, pages: { audit: 1, errors: 1, users: 1 }, selectedUserId: null };
+const state = { role: null, view: 'dashboard', initialized: false, refreshTimer: null, dashboardPromise: null, insightPage: 0, pages: { audit: 1, errors: 1, users: 1, access: 1 }, selectedUserId: null };
 window.__schedulaAdminStarted = true;
 
 function markBusy(container) {
@@ -381,6 +381,22 @@ async function loadAudit(container, filters = {}, preloaded = null) {
   } : null);
 }
 
+function accessRow(row, index) {
+  return `<tr style="--i:${index}"><td>${escapeHtml(new Date(row.created_at).toLocaleString())}</td><td><code>${escapeHtml(row.method)} ${escapeHtml(row.route)}</code><br><code>${escapeHtml(row.status_code)}</code> · ${number(row.duration_ms, 1)} ms</td><td>${escapeHtml(row.actor_role || 'anonymous')}<br><code>${escapeHtml(row.actor_id || '—')}</code></td><td><code>${escapeHtml(row.ip || '—')}</code><br>${escapeHtml(row.user_agent || '—')}</td></tr>`;
+}
+
+async function loadAccessLogPage() {
+  const container = $('#access-log-table');
+  const page = state.pages.access, limit = 25;
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  for (const [key, id] of [['actor','access-actor'],['route','access-route'],['status','access-status']]) { const value = $(`#${id}`).value.trim(); if (value) params.set(key, value); }
+  const from = dateStart($('#access-from').value), to = dateEnd($('#access-to').value);
+  if (from) params.set('from', from); if (to) params.set('to', to);
+  showSkeleton(container, 'table', 5, 'Loading API access records');
+  const result = await api(`/access-log?${params}`).catch(error => { container.innerHTML = `<div class="admin-load-error">Could not load API access records: ${escapeHtml(error.message)}</div>`; markLoaded(container); throw error; });
+  renderTable(container, ['Time','Request','Actor','IP and browser'], result.rows, 'No API access records found.', accessRow, { page, hasMore: result.has_more, onPage: next => { state.pages.access = next; loadAccessLogPage().catch(error => showToast(error.message)); } });
+}
+
 async function loadErrors(container, filters = {}, preloaded = null) {
   const isFullPage = container === $('#error-table');
   const page = isFullPage ? state.pages.errors : 1;
@@ -581,6 +597,7 @@ async function activateView(viewName) {
   if (viewName === 'users') await loadUsers().catch(error => showToast(error.message));
   if (viewName === 'health') await loadHealth().catch(error => showToast(error.message));
   if (viewName === 'audit') await loadAuditPage();
+  if (viewName === 'access-log') await loadAccessLogPage();
   if (viewName === 'errors') await loadErrorPage();
   if (firstEntry) panel.classList.add('has-entered');
 }
@@ -598,6 +615,8 @@ function setupControls() {
   });
   $('#refresh-health').addEventListener('click', () => loadHealth().then(() => showToast('Health refreshed')).catch(error => showToast(error.message)));
   $('#refresh-audit').addEventListener('click', loadAuditPage);
+  $('#refresh-access-log').addEventListener('click', () => loadAccessLogPage().catch(error => showToast(error.message)));
+  $('#filter-access-log').addEventListener('click', () => { state.pages.access = 1; loadAccessLogPage().catch(error => showToast(error.message)); });
   $('#filter-audit').addEventListener('click', () => { state.pages.audit = 1; loadAuditPage(); });
   $('#refresh-errors').addEventListener('click', loadErrorPage);
   $('#filter-errors').addEventListener('click', () => { state.pages.errors = 1; loadErrorPage(); });

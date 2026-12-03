@@ -278,6 +278,7 @@ async function getSession({ force = false } = {}) {
     if (!res.ok) {
       const error = new Error(`Session check failed (${res.status})`);
       error.status = res.status;
+      if (res.status === 403) error.requiresAgeAttestation = Boolean((await res.json().catch(() => ({}))).requiresAgeAttestation);
       throw error;
     }
     return storeSession(await res.json());
@@ -286,6 +287,17 @@ async function getSession({ force = false } = {}) {
 }
 
 window.APP_SESSION = { get: getSession, set: storeSession, isFresh: isSessionFresh };
+
+async function acceptAgeTerms(token = getToken()) {
+  if (!window.confirm('Schedula is for users 18 or older. Confirm that you are at least 18 and accept the updated Terms to continue.')) return false;
+  try {
+    const response = await fetch(`${window.APP_CONFIG.API_BASE}/confirm-attestation`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ ageConfirmed: true, termsAccepted: true })
+    });
+    return response.ok;
+  } catch { return false; }
+}
 
 async function initAuth() {
   try {
@@ -319,10 +331,17 @@ async function initAuth() {
         redirectWithToken(getPostLoginUrl(freshUser));
       }
     } catch (e) {
-      if (e?.status === 401 || e?.status === 403) {
+      if (e?.requiresAgeAttestation && await acceptAgeTerms(token)) {
+        try {
+          const freshUser = await window.APP_SESSION.get({ force: true });
+          if (typeof window.populateProfileFromUser === 'function') window.populateProfileFromUser(freshUser);
+          if (isLandingOrAuth) redirectWithToken(getPostLoginUrl(freshUser));
+        } catch (error) { console.error('Could not reload the confirmed session:', error); }
+      } else if (e?.status === 401 || e?.status === 403) {
         localStorage.removeItem('token');
+        localStorage.removeItem('refreshToken');
         localStorage.removeItem('user');
-  window.clearScheduleCache?.();
+        window.clearScheduleCache?.();
         window.dispatchEvent(new Event('schedula:session-change'));
       } else if (e?.status) {
         console.warn('Backend session check error. Falling back to local offline session cache.');
@@ -421,6 +440,7 @@ if (passwordRequirements && passwordRequirementsTrigger) {
 
 const signupButton = document.querySelector('.signup-btn');
 const signupTermsCheckbox = document.getElementById('signup-terms-checkbox');
+const signupAgeCheckbox = document.getElementById('signup-age-checkbox');
 const signupTermsGroup = document.getElementById('signup-terms');
 const signupTermsLink = document.getElementById('signup-terms-link');
 const forgotButton = document.getElementById('forgot-password');
@@ -497,6 +517,10 @@ if (loginButton) {
       });
       const data = await readAuthResponse(response);
       if (response.ok) {
+        if (data.needsAgeAttestation && !await acceptAgeTerms(data.token)) {
+          alert('You must confirm eligibility to use Schedula.');
+          return;
+        }
         localStorage.setItem('token', data.token);
         if (data.refreshToken) {
           localStorage.setItem('refreshToken', data.refreshToken);
@@ -595,12 +619,10 @@ function setSignupButtonDisabled(disabled) {
   signupButton.classList.toggle('is-locked', locked);
 }
 if (signupButton && signupTermsCheckbox) {
-  setSignupButtonDisabled(true);
-  signupTermsCheckbox.addEventListener('change', () => {
-    if (!signupVerificationPending && !signupVerified) {
-      setSignupButtonDisabled(!signupTermsCheckbox.checked);
-    }
-  });
+  const updateSignupGate = () => setSignupButtonDisabled(!signupTermsCheckbox.checked || !signupAgeCheckbox?.checked);
+  updateSignupGate();
+  signupTermsCheckbox.addEventListener('change', updateSignupGate);
+  signupAgeCheckbox?.addEventListener('change', updateSignupGate);
 }
 if (signupTermsLink) {
   signupTermsLink.addEventListener('click', () => {
@@ -666,6 +688,10 @@ if (signupButton) {
         });
         const loginData = await readAuthResponse(loginResponse);
         if (!loginResponse.ok) { showSignupMessage('Your email is verified and your account was created. Please log in.', true); return; }
+        if (loginData.needsAgeAttestation && !await acceptAgeTerms(loginData.token)) {
+          showSignupMessage('Your email is verified. Log in and confirm that you are at least 18 to continue.', true);
+          return;
+        }
         localStorage.setItem('token', loginData.token);
         if (loginData.refreshToken) localStorage.setItem('refreshToken', loginData.refreshToken);
         localStorage.setItem('user', JSON.stringify(loginData.user));
@@ -696,8 +722,8 @@ if (signupButton) {
       return;
     }
 
-    if (signupTermsCheckbox && !signupTermsCheckbox.checked) {
-      showSignupMessage('Please agree to the Terms and Conditions to create an account.', true);
+    if (!signupTermsCheckbox?.checked || !signupAgeCheckbox?.checked) {
+      showSignupMessage('Agree to the Terms and confirm that you are at least 18 to create an account.', true);
       return;
     }
 
@@ -729,7 +755,7 @@ if (signupButton) {
       const signupResponse = await fetch(`${window.APP_CONFIG.API_BASE}/signup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password, ageConfirmed: signupAgeCheckbox.checked, termsAccepted: signupTermsCheckbox.checked })
       });
       const signupData = await readAuthResponse(signupResponse);
 
@@ -756,7 +782,7 @@ if (signupButton) {
       showSignupMessage('Signup failed: ' + error.message, true);
     } finally {
       signupRequestInFlight = false;
-      setSignupButtonDisabled(signupVerified || (!signupVerificationPending && Boolean(signupTermsCheckbox && !signupTermsCheckbox.checked)));
+      setSignupButtonDisabled(signupVerified || (!signupVerificationPending && Boolean(!signupTermsCheckbox?.checked || !signupAgeCheckbox?.checked)));
       signupButton.removeAttribute('aria-busy');
       signupButton.classList.remove('is-processing');
       setSignupButtonLabel(signupVerificationPending ? 'Verify Email' : 'Create Account');

@@ -2,7 +2,7 @@ const path = require('path');
 const { parseTrustProxy } = require('./trustProxy');
 // This should be the very first thing required in db-server.js
 const dotenv = require('dotenv');
-dotenv.config({ path: [path.join(__dirname, '../.env'), path.join(__dirname, '../../.env.local')] });
+dotenv.config({ path: [path.join(__dirname, '../../.env.local'), path.join(__dirname, '../.env')] });
 
 const nodeEnv = String(process.env.NODE_ENV || '').toLowerCase();
 const isProd = nodeEnv === 'production'

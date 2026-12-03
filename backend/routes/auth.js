@@ -5,6 +5,9 @@ const asyncHandler = require('../utils/asyncHandler');
 const { isNonEmptyString, normalizeEmail, isPlausibleEmail } = require('../middleware/validation');
 const { isValidPassword } = require('../utils/passwordPolicy');
 const { LOCAL_DEV_MODE } = require('../config/env');
+const { authenticateUnattestedToken } = require('../middleware/auth');
+const { pool } = require('../config/database');
+const auditService = require('../services/auditService');
 
 router.get('/runtime-config', (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -17,10 +20,10 @@ router.get('/runtime-config', (req, res) => {
  * Body: JSON request fields are validated by the handler.
  */
 router.post('/signup', asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, ageConfirmed, termsAccepted } = req.body;
   const normalizedEmail = normalizeEmail(email);
-  if (!isPlausibleEmail(normalizedEmail) || !isNonEmptyString(password)) {
-    return res.status(400).json({ error: 'Invalid email or password' });
+  if (!isPlausibleEmail(normalizedEmail) || !isNonEmptyString(password) || ageConfirmed !== true || termsAccepted !== true) {
+    return res.status(400).json({ error: 'Email, password, age, and Terms confirmation are required' });
   }
   if (!isValidPassword(password)) return res.status(400).json({ error: 'Password must be at least 6 characters and include a number, an uppercase letter, and a lowercase letter.' });
 
@@ -37,6 +40,16 @@ router.post('/signup', asyncHandler(async (req, res) => {
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'Server error' });
   }
+}));
+
+
+router.post('/confirm-attestation', authenticateUnattestedToken, asyncHandler(async (req, res) => {
+  if (req.body?.ageConfirmed !== true || req.body?.termsAccepted !== true) return res.status(400).json({ error: 'Age and Terms confirmation are required.' });
+  await pool.query(
+    "UPDATE users SET age_attested_at = COALESCE(age_attested_at, CURRENT_TIMESTAMP), terms_version = '2026-12' WHERE id = $1 AND deleted_at IS NULL",
+    [req.user.user_id]
+  );
+  res.json({ confirmed: true });
 }));
 
 router.post('/resend-signup-pin', asyncHandler(async (req, res) => {
@@ -64,6 +77,8 @@ router.post('/verify-signup', asyncHandler(async (req, res) => {
   }
   try {
     const result = await authService.verifySignup(normalizedEmail, String(pin));
+    req.user = { user_id: result.user_id, role: 'user' };
+    await auditService.record(null, req, { action: 'signup.verified', resource: 'user', resourceId: result.user_id }).catch(() => {});
     res.status(201).json(result);
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'Server error' });
@@ -84,8 +99,11 @@ router.post('/login', asyncHandler(async (req, res) => {
 
   try {
     const result = await authService.login(normalizedEmail, password);
+    req.user = { user_id: result.user.user_id, role: result.user.role };
+    await auditService.record(null, req, { action: 'login.success', resource: 'user', resourceId: result.user.user_id }).catch(() => {});
     res.json(result);
   } catch (error) {
+    await auditService.record(null, req, { action: 'login.failure', resource: 'user' }).catch(() => {});
     res.status(error.status || 500).json({ error: error.message || 'Server error' });
   }
 }));
@@ -170,7 +188,9 @@ router.post('/reset-password', asyncHandler(async (req, res) => {
   if (!isValidPassword(password)) return res.status(400).json({ error: 'Password must be at least 6 characters and include a number, an uppercase letter, and a lowercase letter.' });
 
   try {
-    await authService.resetPassword(resetPin, normalizedEmail, password);
+    const result = await authService.resetPassword(resetPin, normalizedEmail, password);
+    req.user = { user_id: result.user_id, role: 'user' };
+    await auditService.record(null, req, { action: 'password.reset', resource: 'user', resourceId: result.user_id }).catch(() => {});
     res.json({ message: 'Password has been reset successfully.' });
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message || 'Server error' });
