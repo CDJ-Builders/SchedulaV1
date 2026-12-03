@@ -562,6 +562,20 @@ ALTER TABLE memberships
   ADD COLUMN IF NOT EXISTS block_color TEXT NOT NULL DEFAULT '#e97b73'
     CHECK (block_color IN ('#e97b73','#f2a65a','#f4ce5e','#8fbf72','#55a987','#55b8b0','#5ca7d1','#668bd4','#8678cf','#a47ac4','#cf78aa','#d9778b','#8d9ba8','#9b8069','#6f8292','#526174'));
 
+-- Schema changes from 020_create_reviews.up.sql
+CREATE TABLE reviews (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  content TEXT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT reviews_content_length CHECK (char_length(btrim(content)) BETWEEN 1 AND 600),
+  CONSTRAINT reviews_status_valid CHECK (status IN ('pending', 'approved', 'rejected'))
+);
+
+CREATE INDEX idx_reviews_created_at ON reviews (created_at DESC);
+CREATE INDEX idx_reviews_user_id ON reviews (user_id);
+
 -- The preference backup in migration 003 is upgrade-only; it is not part of the final schema.
 DROP TABLE IF EXISTS preferences_backup;
 
@@ -609,5 +623,7 @@ INSERT INTO schema_migrations (version, name, checksum) VALUES ('017', '017_remo
 INSERT INTO schema_migrations (version, name, checksum) VALUES ('018', '018_scheduling_requests.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
 
 INSERT INTO schema_migrations (version, name, checksum) VALUES ('019', '019_team_block_colors.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
+
+INSERT INTO schema_migrations (version, name, checksum) VALUES ('020', '020_create_reviews.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
 
 COMMIT;

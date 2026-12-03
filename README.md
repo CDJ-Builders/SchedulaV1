@@ -257,8 +257,4 @@ docker compose --profile tools run --rm db-setup
 - Set `LOCAL_DEV_MODE=true` in the root `.env` before starting the API to enable a local signup test flow. On the login page, leave both fields blank and click **Log in** to open signup with a generated normal-user account. Complete the standard signup, enter the locally displayed verification PIN, and continue through onboarding; the account keeps the default `user` role and does not receive admin access. SMTP is disabled and verification PINs are shown in the signup UI. The setting is forcibly disabled when `NODE_ENV=production`.
 ---
 
-*© 2026 CDJ Builders (De La Salle University - Dasmarinas)*
-
-## Landing page demo
-
-The `#demo` section on `index.html` (`demo/demo.css`, `demo/demo.js`) provides an interactive, client-side-only sample week where visitors can add, edit, and delete blocks, view live conflict detection, and toggle a read-only group view. It persists state only in `localStorage` (`schedula_demo_v1`) with an in-memory fallback and makes zero network or backend calls.
+*© 2026 CDJ Builders (De La Salle University - Dasmarinas)*W

@@ -56,7 +56,119 @@
     terms: '<svg class="site-footer-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
     privacy: '<svg class="site-footer-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>',
     about: '<svg class="site-footer-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+    review: '<svg class="site-footer-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-8 8 3.2-3H18a3 3 0 003-3V6a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 002 2.9V20z"/></svg>',
   };
+
+  const REVIEW_MAX_LENGTH = 600;
+
+  function hasSession() {
+    try { return Boolean(localStorage.getItem('token') && localStorage.getItem('user')); }
+    catch { return false; }
+  }
+
+  function updateReviewVisibility() {
+    const button = document.querySelector('[data-footer-review]');
+    if (button) button.hidden = !hasSession();
+  }
+
+  function showReviewModal(trigger) {
+    const existing = document.querySelector('.custom-modal-overlay.footer-review-modal');
+    if (existing) existing.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'custom-modal-overlay footer-info-modal footer-review-modal';
+    overlay.innerHTML = `
+      <form class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="footer-review-title">
+        <button type="button" class="footer-review-close" aria-label="Close review form">&times;</button>
+        <div class="custom-modal-title" id="footer-review-title">Leave a Review</div>
+        <div class="custom-modal-body">
+          <p>Tell us what you think about Schedula. Your feedback helps us improve.</p>
+          <label class="field footer-review-field" for="footer-review-content"><span>Your review</span>
+            <textarea id="footer-review-content" name="content" maxlength="${REVIEW_MAX_LENGTH}" rows="5" aria-describedby="footer-review-counter footer-review-message" required></textarea>
+          </label>
+          <div class="footer-review-meta"><span id="footer-review-message" role="status" aria-live="polite"></span><span id="footer-review-counter">0 / ${REVIEW_MAX_LENGTH}</span></div>
+        </div>
+        <div class="custom-modal-actions">
+          <button type="submit" class="custom-modal-btn primary" disabled>Submit Review</button>
+          <button type="button" class="custom-modal-btn primary footer-review-cancel">Cancel</button>
+        </div>
+      </form>`;
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('active'));
+    const form = overlay.querySelector('form');
+    const field = overlay.querySelector('textarea');
+    const counter = overlay.querySelector('#footer-review-counter');
+    const message = overlay.querySelector('#footer-review-message');
+    const submit = overlay.querySelector('[type="submit"]');
+    let submitting = false;
+    let succeeded = false;
+    const close = () => {
+      if (overlay.dataset.closing === 'true') return;
+      overlay.dataset.closing = 'true';
+      overlay.classList.add('is-closing');
+      overlay.classList.remove('active');
+      document.removeEventListener('keydown', onEsc);
+      setTimeout(() => { overlay.remove(); if (succeeded) form.reset(); trigger.focus(); }, 150);
+    };
+    const onEsc = event => { if (event.key === 'Escape') close(); };
+    const update = () => {
+      const length = [...field.value].length;
+      counter.textContent = `${length} / ${REVIEW_MAX_LENGTH}`;
+      counter.classList.toggle('is-near-limit', length >= 560);
+      submit.disabled = submitting || succeeded || !field.value.trim();
+    };
+    field.addEventListener('input', update);
+    overlay.querySelector('.footer-review-close').addEventListener('click', close);
+    overlay.querySelector('.footer-review-cancel').addEventListener('click', close);
+    overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+    document.addEventListener('keydown', onEsc);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const content = field.value.trim();
+      if (submitting || succeeded || !content || [...content].length > REVIEW_MAX_LENGTH) return;
+      submitting = true; submit.disabled = true; submit.textContent = 'Submitting…'; message.textContent = '';
+      try {
+        const request = window.SCHEDULA_RAW_FETCH || window.fetch;
+        const response = await request(`${window.APP_CONFIG.API_BASE.replace(/\/$/, '')}/reviews`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token') || ''}` },
+          body: JSON.stringify({ content })
+        });
+        if (response.status === 401) {
+          message.textContent = 'Your session expired. Please log in again; your review is still here.';
+          const insidePages = /\/pages\//i.test(window.location.pathname);
+          const loginPath = insidePages ? './login.html' : './pages/login.html';
+          const relogin = document.createElement('a'); relogin.href = loginPath; relogin.textContent = 'Log in'; relogin.className = 'footer-review-login';
+          message.append(' ', relogin);
+          return;
+        }
+        if (response.status === 429) throw Object.assign(new Error('You can submit up to three reviews per hour. Please try again later.'), { status: 429 });
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          const fallback = response.status === 404
+            ? 'Review submission is unavailable. Please update the Schedula API deployment and try again.'
+            : `Could not submit your review (server returned ${response.status}). Please try again.`;
+          throw Object.assign(new Error(data.error || fallback), { status: response.status });
+        }
+        succeeded = true;
+        submit.disabled = true;
+        message.textContent = '';
+        close();
+        setTimeout(() => {
+          if (typeof window.successPopup === 'function') window.successPopup('Thank you for sharing your feedback.', 'Review submitted');
+        }, 170);
+      } catch (error) {
+        message.classList.remove('is-success');
+        if (error.status === 429 && typeof window.alert === 'function') {
+          message.textContent = '';
+          window.alert(error.message, 'Review limit reached', 'warning');
+        } else {
+          message.textContent = error.message;
+        }
+      } finally {
+        submitting = false; submit.textContent = 'Submit Review'; update();
+      }
+    });
+    field.focus();
+  }
 
   const MODAL_CONTENT = {
     terms: {
@@ -192,6 +304,10 @@
             ${ICONS.about}
             <span>About Us</span>
           </button>
+          <button type="button" class="site-footer-link" data-footer-review hidden>
+            ${ICONS.review}
+            <span>Leave a Review</span>
+          </button>
         </nav>
       </div>
     `;
@@ -208,6 +324,10 @@
     footer.querySelectorAll('[data-footer-modal]').forEach((btn) => {
       btn.addEventListener('click', () => showFooterModal(btn.getAttribute('data-footer-modal')));
     });
+    footer.querySelector('[data-footer-review]')?.addEventListener('click', event => showReviewModal(event.currentTarget));
+    updateReviewVisibility();
+    window.addEventListener('storage', event => { if (event.key === 'token' || event.key === 'user') updateReviewVisibility(); });
+    window.addEventListener('schedula:session-change', updateReviewVisibility);
 
   }
 
