@@ -36,8 +36,7 @@ Maintenance
 
 ## 📋 Product Backlog & Feature Breakdown
 
-<details>
-<summary>Schedula Version 1 Core Features</summary>
+### Schedula Version 1 Core Features
 | Feature | Description & User Story | Status |
 | :--- | :--- | :---: |
 | **1: Smart Scheduling** | *Preference & Availability Detection:* Detects unavailable time ranges (`availability_blocks`), manages conflict detection via GiST ranges, and generates ML-powered slot recommendations via SchedulaML. | **Done** |
@@ -46,37 +45,28 @@ Maintenance
 | **4: Authentication** | Secure user registration with email verification, encrypted passwords via Blowfish `crypt()`, JWT session handling with idle timeout, and email PIN password resets. | **Done** |
 | **5: Authorization & Admin Console** | Role-based access control (`user`, `developer`, `super_admin`), step-up auth, audit logging, error diagnostics, and the dedicated Admin Console (`admin/`). | **Done** |
 | **6: Enhanced UI/UX** | Responsive layouts, accessible forms, tactile skeuomorphic & glassmorphic design system, and smooth CSS transitions. | **Done** |
-</details>
 
-<details>
-<summary>Schedula Version 2 Product Backlog</summary>
-- [ ] **SchedulaML / Smart Scheduling**
-  - [ ] Optimized model
-  - [ ] Learn from user decisions to predict more accurate optimal schedules
-- [ ] **Smart Deadlines**
-  - [ ] Personal deadlines users can set ahead of actual deadlines
-  - [ ] Reminders before set deadlines
-  - [ ] Meeting reminders
-- [ ] **Streak System**
-  - [ ] Show consistency streaks for meeting deadlines
-  - [ ] Consistency leaderboards for performance monitoring
-- [ ] **Schedule Management**
-  - [ ] Create and manage reusable schedule templates
-  - [ ] Import schedules from images
-  - [ ] Add user ID to Teams
-- [ ] **Schedule Visualization**
-  - [ ] Copy schedule links to share within the system
-  - [ ] Wallpaper exports
-  - [ ] Canva API export
-- [ ] **UI/UX**
-  - [ ] Improve icons
-  - [ ] Figma MCP integration
-  - [ ] Migrate frontend to React + Vite
-- [ ] **Backend**
-  - [ ] Rust
-- [ ] **Progressive Web App Deployment**
-</details>
-
+### Schedula Version 2 Product Backlog
+| Feature | Backlog item | Status |
+| :--- | :--- | :---: |
+| **SchedulaML / Smart Scheduling** | [ ] Optimized model | **Planned** |
+| **SchedulaML / Smart Scheduling** | [ ] Learn from user decisions to improve optimal schedule predictions | **Planned** |
+| **Smart Deadlines** | [ ] Personal deadlines users can set ahead of actual deadlines | **Planned** |
+| **Smart Deadlines** | [ ] Reminders before set deadlines | **Planned** |
+| **Smart Deadlines** | [ ] Meeting reminders | **Planned** |
+| **Streak System** | [ ] Show consistency streaks for meeting deadlines | **Planned** |
+| **Streak System** | [ ] Consistency leaderboards for performance monitoring | **Planned** |
+| **Schedule Management** | [ ] Create and manage reusable schedule templates | **Planned** |
+| **Schedule Management** | [ ] Import schedules from images | **Planned** |
+| **Schedule Management** | [ ] Add user ID to Teams | **Planned** |
+| **Schedule Visualization** | [ ] Copy schedule links to share within the system | **Planned** |
+| **Schedule Visualization** | [ ] Wallpaper exports | **Planned** |
+| **Schedule Visualization** | [ ] Canva API export | **Planned** |
+| **UI/UX** | [ ] Improve icons | **Planned** |
+| **UI/UX** | [ ] Figma MCP integration | **Planned** |
+| **UI/UX** | [ ] Migrate frontend to React + Vite | **Planned** |
+| **Backend** | [ ] Rust | **Planned** |
+| **Progressive Web App Deployment** | [ ] Deploy Schedula as a progressive web app | **Planned** |
 ## User Reviews
 
 Signed-in users can submit feedback through the **Leave a Review** control in the site footer. The authenticated `POST /api/reviews` endpoint accepts a trimmed `content` string of 1–600 Unicode characters and returns `201` with the review ID and creation time. Requests are limited to three submissions per user per hour. Reviews are stored as pending in the `reviews` table; there is currently no public review display or moderation page.
