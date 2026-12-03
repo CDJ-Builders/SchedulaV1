@@ -53,6 +53,48 @@ body.has-site-footer > .teams-settings-page { width:100%; }
 .settings-columns { display:grid; grid-template-columns:minmax(260px,.82fr) minmax(0,1.18fr); align-items:start; gap:18px; }
 .settings-column { min-width:0; display:grid; align-content:start; gap:16px; }
 .settings-card { min-width:0; padding:18px; border:1px solid #e5d9ee; border-radius:16px; background:linear-gradient(180deg,#fff 0%,#fcf9fe 100%); color:#2a1245; box-shadow:inset 0 1px 0 #fff,0 3px 0 rgba(98,41,138,.12); }
+.team-settings-skeleton-card { display:grid; align-content:start; gap:14px; min-height:146px; }
+.team-settings-skeleton-bar,
+.team-settings-skeleton-field,
+.team-settings-skeleton-code,
+.team-settings-skeleton-avatar {
+  position:relative;
+  overflow:hidden;
+  display:block;
+  background:var(--skeleton-base);
+}
+.team-settings-skeleton-bar::after,
+.team-settings-skeleton-field::after,
+.team-settings-skeleton-code::after,
+.team-settings-skeleton-avatar::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(100deg,transparent 25%,var(--skeleton-highlight) 42%,transparent 60%);
+  transform:translateX(-100%);
+  animation:scheduleSkeletonShimmer 1.15s ease-in-out infinite;
+  will-change:transform;
+}
+.team-settings-skeleton-bar { width:68%; height:12px; border-radius:999px; }
+.team-settings-skeleton-bar--heading { width:46%; height:16px; margin-bottom:2px; }
+.team-settings-skeleton-bar--short { width:48%; }
+.team-settings-skeleton-bar--medium { width:60%; }
+.team-settings-skeleton-bar--button { width:38%; height:40px; justify-self:center; }
+.team-settings-skeleton-field,
+.team-settings-skeleton-code { width:100%; height:44px; border-radius:11px; }
+.team-settings-skeleton-person {
+  min-width:0;
+  min-height:48px;
+  padding:7px 9px 7px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid #e7dced;
+  border-radius:12px;
+  background:#fff;
+}
+.team-settings-skeleton-person .team-settings-skeleton-bar { flex:1; }
+.team-settings-skeleton-avatar { width:20px; height:20px; flex:none; border-radius:6px; }
 .settings-card h2 { margin:0 0 14px; color:#2a1245; font-size:18px; font-weight:800; line-height:1.2; }
 .settings-card-heading-row { margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .settings-card-heading-row h2 { margin:0; }
@@ -138,7 +180,7 @@ body.has-site-footer > .teams-settings-page { width:100%; }
   .settings-person-actions { flex-direction:column; align-items:stretch; }
   .settings-role-button { min-width:68px; }
 }
-@media (prefers-reduced-motion:reduce) { .teams-settings-page * { transition:none!important; } }
+@media (prefers-reduced-motion:reduce) { .teams-settings-page * { animation:none!important; transition:none!important; } }
 
 .settings-back svg.settings-gear-icon {
   width:27px!important; height:27px!important; min-width:27px; max-width:27px;

@@ -421,19 +421,29 @@ h1, h2, h3, h4 {
 }
 
 .schedule-skeleton span {
+  position: relative;
+  overflow: hidden;
   display: block;
   height: 38px;
   border-radius: 10px;
-  background: linear-gradient(100deg, var(--skeleton-base) 25%, var(--skeleton-highlight) 42%, var(--skeleton-base) 60%);
-  background-size: 220% 100%;
+  background: var(--skeleton-base);
+}
+
+.schedule-skeleton span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 25%, var(--skeleton-highlight) 42%, transparent 60%);
+  transform: translateX(-100%);
   animation: scheduleSkeletonShimmer 1.15s ease-in-out infinite;
+  will-change: transform;
 }
 
 .schedule-skeleton span:nth-child(2) { width: 86%; }
 .schedule-skeleton span:nth-child(3) { width: 72%; }
 
 @keyframes scheduleSkeletonShimmer {
-  to { background-position-x: -220%; }
+  to { transform: translateX(100%); }
 }
 
 button:active:not(:disabled),

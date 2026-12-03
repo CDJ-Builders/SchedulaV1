@@ -1664,3 +1664,75 @@ body.schedula-background.teams-page .member-timetable .member-week-block {
   }
 }
 
+body.schedula-background.teams-page .team-loading-table {
+  grid-template-rows: 72px repeat(3, minmax(112px, 1fr));
+  min-height: 100%;
+}
+
+body.schedula-background.teams-page .team-loading-table .team-skeleton-line {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 58%;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--skeleton-base);
+}
+
+body.schedula-background.teams-page .team-loading-table .team-skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 25%, var(--skeleton-highlight) 42%, transparent 60%);
+  transform: translateX(-100%);
+  animation: scheduleSkeletonShimmer 1.15s ease-in-out infinite;
+  will-change: transform;
+}
+
+body.schedula-background.teams-page .team-loading-table .team-table-header .team-skeleton-line {
+  width: 64%;
+  height: 10px;
+}
+
+body.schedula-background.teams-page .team-loading-table .team-skeleton-line--member {
+  width: 78%;
+}
+
+body.schedula-background.teams-page .team-loading-table .team-skeleton-line--member-meta {
+  width: 52%;
+  height: 9px;
+  margin-top: 9px;
+}
+
+body.schedula-background.teams-page .team-loading-cell .team-skeleton-line {
+  width: 82%;
+  margin-top: 10px;
+}
+
+body.schedula-background.teams-page .team-loading-cell:nth-child(3n) .team-skeleton-line {
+  width: 62%;
+}
+
+body.schedula-background.teams-page .team-loading-row:nth-child(3) .team-skeleton-line::after {
+  animation-delay: 100ms;
+}
+
+body.schedula-background.teams-page .team-loading-row:nth-child(4) .team-skeleton-line::after {
+  animation-delay: 200ms;
+}
+
+@media (max-width: 760px) {
+  body.schedula-background.teams-page .board.team-view-mode .team-loading-table {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 10px;
+    background: transparent;
+  }
+
+  body.schedula-background.teams-page .board.team-view-mode .team-loading-row {
+    grid-auto-rows: minmax(88px, auto);
+  }
+}
+

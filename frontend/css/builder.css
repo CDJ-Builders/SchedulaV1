@@ -509,14 +509,6 @@
   align-items: center;
 }
 
-.events-list:empty::before {
-  content: "No events yet. Add one to start this schedule.";
-  max-width: 26ch;
-  text-align: center;
-  font-weight: 600;
-  font-size: 16px;
-  line-height: 1.4;
-}
 
 .events-list>* {
   padding: 12px 16px;

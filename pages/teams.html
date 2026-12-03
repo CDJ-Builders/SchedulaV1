@@ -89,8 +89,52 @@
                 </div>
             </section>
 
-            <section class="team-content" aria-label="Team availability">
-                <div class="board" role="table" tabindex="0" aria-label="Scrollable team availability comparison" id="board"></div>
+            <section class="team-content" id="team-content" aria-label="Team availability" aria-busy="true">
+                <p class="sr" id="team-loading-announcement" role="status">Loading team details…</p>
+                <div class="board team-view-mode" role="table" tabindex="0" aria-label="Scrollable team availability comparison" id="board" aria-busy="true">
+                    <div class="team-table team-loading-table" aria-hidden="true">
+                        <div class="team-table-header">
+                            <div class="member-heading"><span class="team-skeleton-line team-skeleton-line--member"></span></div>
+                            <div><span class="team-skeleton-line"></span></div>
+                            <div><span class="team-skeleton-line"></span></div>
+                            <div><span class="team-skeleton-line"></span></div>
+                            <div><span class="team-skeleton-line"></span></div>
+                            <div><span class="team-skeleton-line"></span></div>
+                            <div><span class="team-skeleton-line"></span></div>
+                            <div><span class="team-skeleton-line"></span></div>
+                        </div>
+                        <div class="team-table-row team-loading-row">
+                            <div class="team-member-cell team-loading-member"><span class="team-skeleton-line team-skeleton-line--member"></span><span class="team-skeleton-line team-skeleton-line--member-meta"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Monday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Tuesday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Wednesday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Thursday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Friday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Saturday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Sunday"><span class="team-skeleton-line"></span></div>
+                        </div>
+                        <div class="team-table-row team-loading-row">
+                            <div class="team-member-cell team-loading-member"><span class="team-skeleton-line team-skeleton-line--member"></span><span class="team-skeleton-line team-skeleton-line--member-meta"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Monday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Tuesday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Wednesday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Thursday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Friday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Saturday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Sunday"><span class="team-skeleton-line"></span></div>
+                        </div>
+                        <div class="team-table-row team-loading-row">
+                            <div class="team-member-cell team-loading-member"><span class="team-skeleton-line team-skeleton-line--member"></span><span class="team-skeleton-line team-skeleton-line--member-meta"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Monday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Tuesday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Wednesday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Thursday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Friday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Saturday"><span class="team-skeleton-line"></span></div>
+                            <div class="team-day-cell team-loading-cell" aria-label="Sunday"><span class="team-skeleton-line"></span></div>
+                        </div>
+                    </div>
+                </div>
                 <div class="dock">
                     <div class="team-shared-manager">
                         <label for="team-shared-schedule">Manage shared schedule</label>
