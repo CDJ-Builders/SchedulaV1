@@ -144,6 +144,17 @@
     </main>
   </div>
 
+  <dialog id="profile-unsaved-dialog" class="custom-modal-overlay custom-popup-overlay" aria-labelledby="profile-unsaved-title">
+    <div class="custom-modal" role="dialog" aria-modal="true" aria-labelledby="profile-unsaved-title">
+      <div class="custom-modal-title warning-text" id="profile-unsaved-title">Unsaved changes</div>
+      <div class="custom-modal-body">Your profile changes have not been saved. Leave this page and lose them?</div>
+      <div class="custom-modal-actions">
+        <button class="custom-modal-btn secondary" id="profile-unsaved-stay" type="button">Stay here</button>
+        <button class="custom-modal-btn warning" id="profile-unsaved-leave" type="button">Leave page</button>
+      </div>
+    </div>
+  </dialog>
+
   <footer class="site-footer site-footer--static" role="contentinfo" aria-busy="true"></footer>
   <script src="../frontend/scripts/utils.js?v=20261129"></script>
   <script src="../frontend/scripts/api.js"></script>
@@ -153,7 +164,7 @@
   <script src="../frontend/scripts/footer.js?v=20261203-review-feedback-popup"></script>
   <script src="../frontend/scripts/auth.js?v=20261203-session-cache"></script>
   <script src="../frontend/scripts/preferences.js"></script>
-  <script src="../frontend/scripts/profile.js?v=20261203-unsaved-bubbles-right"></script>
+  <script src="../frontend/scripts/profile.js?v=20261203-unsaved-navigation-warning"></script>
   <script src="../frontend/scripts/customDropdown.js"></script>
   <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>
