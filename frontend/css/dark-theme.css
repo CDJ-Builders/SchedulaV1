@@ -967,6 +967,8 @@
 }
 :root[data-theme="dark"] body.setup-page .setup-carousel-actions {
   border-color: var(--line) !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 :root[data-theme="dark"] body.setup-page .setup-nav-btn {
   color: var(--ink) !important;

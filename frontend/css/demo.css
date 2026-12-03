@@ -166,23 +166,23 @@
 .demo-day-tab {
   flex: 1 0 auto;
   padding: 9px 14px;
-  border: 1px solid var(--border, rgba(42, 18, 69, 0.14));
+  border: 1px solid var(--line, rgba(42, 18, 69, 0.14));
   border-radius: 12px;
-  background: var(--glass, rgba(255, 255, 255, 0.78));
-  color: var(--muted, #5b4778);
+  background: var(--surface-raised, rgba(255, 255, 255, 0.78));
+  color: var(--muted-ink, #5b4778);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 0 rgba(98, 41, 138, 0.14);
+  box-shadow: 0 2px 0 var(--shadow-tint, rgba(98, 41, 138, 0.14));
   transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, border-color 150ms ease;
 }
 
 .demo-day-tab[aria-selected="true"] {
-  background: linear-gradient(180deg, rgba(242, 232, 250, 0.95) 0%, rgba(224, 207, 238, 0.9) 100%);
-  border-color: rgba(98, 41, 138, 0.35);
-  color: var(--fg, #2a1245);
-  box-shadow: 0 3px 0 rgba(98, 41, 138, 0.22), 0 6px 12px rgba(42, 18, 69, 0.1);
+  background: var(--key-face, #f2e8fa);
+  border-color: var(--accent, #62298a);
+  color: var(--ink, #2a1245);
+  box-shadow: 0 3px 0 var(--key-edge, #62298a), 0 6px 12px var(--shadow-tint, rgba(42, 18, 69, 0.1));
 }
 
 /* Former purple canvas + glass blocks */

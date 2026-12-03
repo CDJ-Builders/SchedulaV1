@@ -43,7 +43,7 @@
 
     const variant = getVariant(select);
     const overflowDialog = select.closest('.edit-weekly-block-dialog, .setup-schedule-dialog');
-    const overflowPanel = select.closest('.plotter-tab-panel');
+    const overflowPanel = select.closest('.plotter-tab-panel, .setup-schedule-slide');
     const viewportContainer = overflowDialog || overflowPanel;
 
     // Create wrapper

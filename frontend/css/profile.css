@@ -627,6 +627,10 @@ body.setup-page .page {
   padding: 16px 32px 0;
 }
 
+body.setup-page > .site-footer--static {
+  margin-top: 16px;
+}
+
 body.setup-page {
   min-height: 100svh;
   display: flex;
@@ -692,7 +696,7 @@ body.setup-page .setup-carousel {
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: 100%;
-  padding: 0 28px;
+  padding: 0 28px 18px;
 }
 
 body.setup-page .setup-shell {
@@ -809,7 +813,7 @@ body.setup-page .setup-carousel-actions {
   gap: 16px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgba(42,18,69,.12);
+  border-top: 0;
 }
 
 body.setup-page .setup-nav-btn {
@@ -974,7 +978,7 @@ body.setup-page #setup-next-btn svg * {
     height: auto;
     min-height: 0;
     min-width: 0;
-    padding: 0 6px;
+    padding: 0 6px 18px;
   }
 
   body.setup-page .setup-shell {
@@ -1004,9 +1008,9 @@ body.setup-page #setup-next-btn svg * {
     z-index: 5;
     margin: 14px -12px -8px;
     padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid rgba(42,18,69,.14);
-    background: rgba(255,255,255,.97);
-    box-shadow: 0 -8px 16px rgba(42,18,69,.06);
+    border-top: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   body.setup-page .setup-nav-btn { min-height: 48px; touch-action: manipulation; }
