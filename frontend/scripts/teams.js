@@ -429,10 +429,14 @@ document.addEventListener('DOMContentLoaded', async function () {
 
  async function loadPersonalSchedules() {
   try {
-   var result = await api('/schedules');
-   var schedules = Array.isArray(result) ? result : (result.schedules || []);
-   personalSchedules = schedules.filter(function (schedule) { return !schedule.group_id; });
-   renderSharedScheduleOptions();
+   var applyPersonal = function (list) {
+    personalSchedules = (Array.isArray(list) ? list : (list?.schedules || [])).filter(function (schedule) { return !schedule.group_id; });
+    renderSharedScheduleOptions();
+   };
+   var result = window.APP_SCHEDULES
+    ? (await window.APP_SCHEDULES.load({ view: 'summary', onCached: applyPersonal }))
+    : { list: await api('/schedules?view=summary'), changed: true };
+   if (result.changed) applyPersonal(result.list);
   } catch (error) {
    personalSchedules = [];
    renderSharedScheduleOptions();
@@ -666,7 +670,9 @@ document.addEventListener('DOMContentLoaded', async function () {
   feedback.textContent = 'Loading your schedules…';
   shareButton.disabled = true;
   try {
-   var result = await api('/schedules');
+   var result = window.APP_SCHEDULES
+    ? (await window.APP_SCHEDULES.load({ view: 'summary', maxAgeMs: 30000 })).list
+    : await api('/schedules?view=summary');
    var schedules = (Array.isArray(result) ? result : result.schedules || []).filter(function (schedule) { return !schedule.group_id; });
    if (!schedules.length) {
     feedback.textContent = 'No personal schedules available. Skip to start with a blank shared schedule.';
@@ -716,7 +722,9 @@ document.addEventListener('DOMContentLoaded', async function () {
   feedback.textContent = 'Loading your schedules…';
   shareButton.disabled = true;
   try {
-   var schedules = await api('/schedules');
+   var schedules = window.APP_SCHEDULES
+    ? (await window.APP_SCHEDULES.load({ view: 'summary', maxAgeMs: 30000 })).list
+    : await api('/schedules?view=summary');
    schedules = (Array.isArray(schedules) ? schedules : schedules.schedules || []).filter(function (schedule) { return !schedule.group_id; });
    if (!schedules.length) {
     feedback.textContent = 'No personal schedules available. Skip to join with a blank shared schedule.';

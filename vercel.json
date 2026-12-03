@@ -6,6 +6,13 @@
       "destination": "https://schedula-api-q0vu.onrender.com/api/:path*"
     }
   ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/schedula/index.html",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -74,6 +74,8 @@ consumeSessionHandoff();
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('user');
+  window.clearScheduleCache?.();
+    window.dispatchEvent(new Event('schedula:session-change'));
   }
 
   window.fetch = async function (resource, options = {}) {
@@ -248,6 +250,43 @@ function getPostLoginUrl(user) {
  * 3. Injects custom navigational buttons for admins.
  * 4. Limits UI administrative settings access if matching standard super admin accounts.
  */
+const SESSION_TTL_MS = 5 * 60 * 1000; // set to 0 to restore the old always-fetch behavior
+let sessionInflight = null;
+
+function readCachedUser() {
+  try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch { return null; }
+}
+
+function isSessionFresh(user = readCachedUser()) {
+  return Boolean(user) && SESSION_TTL_MS > 0 && Date.now() - (user._syncedAt || 0) < SESSION_TTL_MS;
+}
+
+function storeSession(user) {
+  const stamped = { ...user, _syncedAt: Date.now() };
+  localStorage.setItem('user', JSON.stringify(stamped));
+  window.dispatchEvent(new Event('schedula:session-change'));
+  return stamped;
+}
+
+async function getSession({ force = false } = {}) {
+  const cached = readCachedUser();
+  if (!force && isSessionFresh(cached)) return cached;
+  sessionInflight ??= (async () => {
+    const res = await window.fetch(`${window.APP_CONFIG.API_BASE}/user-session`, {
+      headers: { Authorization: `Bearer ${getToken()}` }
+    });
+    if (!res.ok) {
+      const error = new Error(`Session check failed (${res.status})`);
+      error.status = res.status;
+      throw error;
+    }
+    return storeSession(await res.json());
+  })().finally(() => { sessionInflight = null; });
+  return sessionInflight;
+}
+
+window.APP_SESSION = { get: getSession, set: storeSession, isFresh: isSessionFresh };
+
 async function initAuth() {
   try {
     const cachedUser = JSON.parse(localStorage.getItem('user') || 'null');
@@ -255,6 +294,8 @@ async function initAuth() {
       localStorage.removeItem('token');
       localStorage.removeItem('refreshToken');
       localStorage.removeItem('user');
+  window.clearScheduleCache?.();
+      window.dispatchEvent(new Event('schedula:session-change'));
     }
   } catch (error) {
     console.warn('Could not clear the retired local developer session:', error);
@@ -263,39 +304,33 @@ async function initAuth() {
   const token = getToken();
 
   if (token) {
+    const pathname = window.location.pathname;
+    const isAdminDocument = pathname.includes('/admin/');
+    const isLandingOrAuth = !isAdminDocument && (pathname.endsWith('/') || pathname.includes('index.html') || pathname.includes('login.html') || pathname.includes('signup.html'));
+
     try {
-      // Keep local session status completely synchronized with real-time backend updates
-      const response = await fetch(`${window.APP_CONFIG.API_BASE}/user-session`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      if (response.ok) {
-        const freshUser = await response.json();
-        localStorage.setItem('user', JSON.stringify(freshUser));
-        if (typeof window.populateProfileFromUser === 'function') {
-          window.populateProfileFromUser(freshUser);
-        }
+      // Force-validate on landing/login/signup pages; use fresh TTL cache elsewhere.
+      const freshUser = await window.APP_SESSION.get({ force: isLandingOrAuth });
+      if (typeof window.populateProfileFromUser === 'function') {
+        window.populateProfileFromUser(freshUser);
+      }
 
-        const pathname = window.location.pathname;
-        const isAdminDocument = pathname.includes('/admin/');
-        const isLandingOrAuth = !isAdminDocument && (pathname.endsWith('/') || pathname.includes('index.html') || pathname.includes('login.html') || pathname.includes('signup.html'));
-
-        if (isLandingOrAuth) {
-          redirectWithToken(getPostLoginUrl(freshUser));
-        }
-      } else {
-        if (response.status === 401 || response.status === 403) {
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-        } else {
-          console.warn('Backend session check error. Falling back to local offline session cache.');
-          fallbackAutologinRedirect();
-        }
+      if (isLandingOrAuth) {
+        redirectWithToken(getPostLoginUrl(freshUser));
       }
     } catch (e) {
-      console.error('Error syncing user session:', e);
-      fallbackAutologinRedirect();
+      if (e?.status === 401 || e?.status === 403) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+  window.clearScheduleCache?.();
+        window.dispatchEvent(new Event('schedula:session-change'));
+      } else if (e?.status) {
+        console.warn('Backend session check error. Falling back to local offline session cache.');
+        fallbackAutologinRedirect();
+      } else {
+        console.error('Error syncing user session:', e);
+        fallbackAutologinRedirect();
+      }
     }
   }
 
@@ -467,6 +502,7 @@ if (loginButton) {
           localStorage.setItem('refreshToken', data.refreshToken);
         }
         localStorage.setItem('user', JSON.stringify(data.user));
+        window.dispatchEvent(new Event('schedula:session-change'));
         loginSucceeded = true;
         redirectWithToken(getPostLoginUrl(data.user));
       } else {
@@ -633,6 +669,7 @@ if (signupButton) {
         localStorage.setItem('token', loginData.token);
         if (loginData.refreshToken) localStorage.setItem('refreshToken', loginData.refreshToken);
         localStorage.setItem('user', JSON.stringify(loginData.user));
+        window.dispatchEvent(new Event('schedula:session-change'));
         signupVerified = true;
         if (localDevSignup) {
           try { sessionStorage.removeItem('schedula.local-dev-signup'); }

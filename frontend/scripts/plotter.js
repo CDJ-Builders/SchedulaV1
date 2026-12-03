@@ -99,12 +99,34 @@ document.addEventListener('DOMContentLoaded', async () => {
   const colorValid = value => /^#[\da-f]{6}$/i.test(value);
   const makeId = () => window.crypto?.randomUUID?.() || `block-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
-  async function loadPlotterSchedules() {
-    const response = await fetch(`${window.APP_CONFIG.API_BASE}/schedules`, { headers: { Authorization: `Bearer ${token}` } });
-    if (!response.ok) throw new Error('Failed to load schedules');
-    schedules = await response.json();
-    schedules.forEach(schedule => { schedule.configuration = normalizeBlocks(schedule.configuration); });
+  function applyPlotterSchedules(list) {
+    schedules = (Array.isArray(list) ? list : []).map(schedule => ({
+      ...schedule,
+      configuration: normalizeBlocks(schedule.configuration)
+    }));
     renderScheduleList();
+  }
+
+  async function loadPlotterSchedules() {
+    if (!window.APP_SCHEDULES) {
+      const response = await fetch(`${window.APP_CONFIG.API_BASE}/schedules`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) throw new Error('Failed to load schedules');
+      applyPlotterSchedules(await response.json());
+      return;
+    }
+    let dirtyAfterCache = false;
+    const markDirty = () => { dirtyAfterCache = true; };
+    const result = await window.APP_SCHEDULES.load({
+      view: 'full',
+      onCached: (cachedList) => {
+        applyPlotterSchedules(cachedList);
+        document.addEventListener('input', markDirty, { once: true });
+      }
+    });
+    document.removeEventListener('input', markDirty);
+    if (result.changed && !dirtyAfterCache && typeof saveTimer === 'undefined' ? true : result.changed && !dirtyAfterCache && !saveTimer) {
+      applyPlotterSchedules(result.list);
+    }
   }
 
   function parseJsonValue(value) {
@@ -587,6 +609,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           body: JSON.stringify({ configuration })
         });
         if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.error || 'Could not save block changes.'); }
+        window.APP_SCHEDULES?.invalidate?.();
         if (selectedSchedule?.id === target.id) {
           editorStatus.textContent = 'Changes saved.'; editorStatus.classList.remove('is-error'); editSnapshot = null;
         }

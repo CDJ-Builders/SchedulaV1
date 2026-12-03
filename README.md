@@ -1,6 +1,6 @@
 # Schedula: Build Your Daily Blocks
 
-[![Build Status](https://img.shields.io/badge/Status-v1.16%20Quick%20Actions-violet.svg)](#sprint-planning--agile-scrum)
+[![Build Status](https://img.shields.io/badge/Status-v1.17%20Public%20Release-violet.svg)](#sprint-planning--agile-scrum)
 [![Stack](https://img.shields.io/badge/Stack-Node.js%20%7C%20FastAPI%20%7C%20PostgreSQL%20%7C%20Vanilla%20JS-blue.svg)](#technology-stack)
 [![ML Engine](https://img.shields.io/badge/SchedulaML-v1.1.0-green.svg)](#technology-stack)
 
@@ -47,6 +47,10 @@ Maintenance
 | Feature | Description | Status |
 | :--- | :--- | :---: |
 | **6: Enhanced UI/UX** | Responsive layouts, accessible forms, tactile skeuomorphic & glassmorphic design system, and smooth CSS transitions. | **Done** |
+
+## User Reviews
+
+Signed-in users can submit feedback through the **Leave a Review** control in the site footer. The authenticated `POST /api/reviews` endpoint accepts a trimmed `content` string of 1–600 Unicode characters and returns `201` with the review ID and creation time. Requests are limited to three submissions per user per hour. Reviews are stored as pending in the `reviews` table; there is currently no public review display or moderation page.
 
 ## 📝 Quick Add Natural-Language Scheduling
 
@@ -253,4 +257,4 @@ docker compose --profile tools run --rm db-setup
 - Set `LOCAL_DEV_MODE=true` in the root `.env` before starting the API to enable a local signup test flow. On the login page, leave both fields blank and click **Log in** to open signup with a generated normal-user account. Complete the standard signup, enter the locally displayed verification PIN, and continue through onboarding; the account keeps the default `user` role and does not receive admin access. SMTP is disabled and verification PINs are shown in the signup UI. The setting is forcibly disabled when `NODE_ENV=production`.
 ---
 
-*© 2026 CDJ Builders (De La Salle University - Dasmarinas)*
+*© 2026 CDJ Builders (De La Salle University - Dasmarinas)*W

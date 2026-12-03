@@ -22,7 +22,8 @@ router.get('/user-session', asyncHandler(async (req, res) => {
  */
 router.put('/user/profile', asyncHandler(async (req, res) => {
   await userService.updateProfile(req.user.user_id, req.body);
-  res.json({ message: 'Profile updated successfully' });
+  const user = await userService.getSession(req.user.user_id);
+  res.json({ message: 'Profile updated successfully', user });
 }));
 
 /**

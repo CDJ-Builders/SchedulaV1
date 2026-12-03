@@ -80,6 +80,7 @@ const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/user');
 const scheduleRoutes = require('./routes/schedules');
 const teamRoutes = require('./routes/teams');
+const reviewRoutes = require('./routes/reviews');
 const adminRoutes = require('./routes/admin');
 const adminLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -94,6 +95,7 @@ app.use('/api', authRoutes);
 app.use('/api', userRoutes);
 app.use('/api', scheduleRoutes);
 app.use('/api', teamRoutes);
+app.use('/api', reviewRoutes);
 app.use('/api/admin', adminRoutes);
 
 // --- Static Assets Routing ---

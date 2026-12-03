@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  const limitErrors = new Set();
-  const submitActionId = /^(?:login-btn|signup-btn|login-hero-btn|get-started-btn|forgot-submit-btn|reset-submit-btn|add-event-btn|save-schedule-btn|quick-add-submit|smart-schedule-generate|team-smart-schedule-generate|edit-block-save|setup-next-btn|setup-quick-add-submit|filter-users|filter-audit|filter-errors|dok|confirm-team-join|prune-logs|clear-sessions|save-profile-btn|save-preferences-btn|save-team-name)$/i;
+  const limitErrors = new Map();
+  const submitActionId = /^(?:login-btn|signup-btn|login-hero-btn|get-started-btn|forgot-submit-btn|reset-submit-btn|add-event-btn|save-schedule-btn|quick-add-submit|smart-schedule-generate|team-smart-schedule-generate|edit-block-save|setup-next-btn|setup-quick-add-submit|filter-users|filter-audit|filter-errors|dok|confirm-team-join|prune-logs|clear-sessions|save-profile-btn|save-preferences-btn|save-team-name|team-proposal-submit)$/i;
 
   function getLimit(input) {
     const limit = Number(input.maxLength);
@@ -67,19 +67,32 @@
       return;
     }
     const limit = getLimit(input);
-    if (!limit) return;
+    const minimum = input.type === 'number' && input.hasAttribute('min') ? Number(input.min) : null;
+    const maximum = input.type === 'number' && input.hasAttribute('max') ? Number(input.max) : null;
+    let error = null;
 
-    if (input.value.length > limit) {
-      input.value = input.value.slice(0, limit);
-      limitErrors.add(input);
-    } else if (clearError) {
-      limitErrors.delete(input);
+    if (input.type === 'number' && input.value !== '' && Number.isFinite(input.valueAsNumber)) {
+      if (maximum !== null && Number.isFinite(maximum) && input.valueAsNumber > maximum) {
+        input.value = String(maximum);
+        error = `Maximum allowed: ${maximum}. Value was reduced to this limit; lower it to continue.`;
+      } else if (minimum !== null && Number.isFinite(minimum) && input.valueAsNumber < minimum) {
+        input.value = String(minimum);
+        error = `Minimum allowed: ${minimum}. Value was raised to this limit; adjust it to continue.`;
+      }
     }
-    const hasError = limitErrors.has(input);
+
+    if (limit && input.value.length > limit) {
+      input.value = input.value.slice(0, limit);
+      error = `Maximum allowed: ${limit} characters. Shorten this field to continue.`;
+    }
+    if (error) limitErrors.set(input, error);
+    else if (clearError) limitErrors.delete(input);
+    else if (!limitErrors.has(input)) return;
+
+    const message = limitErrors.get(input);
+    const hasError = Boolean(message);
     const status = addStatus(input);
-    status.textContent = hasError
-      ? `Maximum allowed: ${limit} characters. Shorten this field to continue.`
-      : '';
+    status.textContent = message || '';
     status.hidden = !hasError;
     input.classList.toggle('is-at-character-limit', hasError);
     if (hasError) input.setAttribute('aria-invalid', 'true');
@@ -87,16 +100,18 @@
     syncSubmitButtons();
   }
 
+  const limitedFieldSelector = 'input[maxlength], textarea[maxlength], input[min], input[max], textarea[min], textarea[max], input[data-time-picker], textarea[data-time-picker]';
+
   function scan(root = document) {
-    if (root.matches?.('input[maxlength], textarea[maxlength], input[data-time-picker], textarea[data-time-picker]')) updateField(root);
-    root.querySelectorAll?.('input[maxlength], textarea[maxlength], input[data-time-picker], textarea[data-time-picker]').forEach(updateField);
+    if (root.matches?.(limitedFieldSelector)) updateField(root);
+    root.querySelectorAll?.(limitedFieldSelector).forEach(updateField);
     syncSubmitButtons();
   }
 
   function release(root) {
     const removed = [];
-    if (root.matches?.('input[maxlength], textarea[maxlength], input[data-time-picker], textarea[data-time-picker]')) removed.push(root);
-    root.querySelectorAll?.('input[maxlength], textarea[maxlength], input[data-time-picker], textarea[data-time-picker]').forEach(input => removed.push(input));
+    if (root.matches?.(limitedFieldSelector)) removed.push(root);
+    root.querySelectorAll?.(limitedFieldSelector).forEach(input => removed.push(input));
     removed.forEach(input => {
       limitErrors.delete(input);
       input._inputLimitStatus?.remove();
@@ -116,7 +131,7 @@
     const input = event.target;
     if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) || input.readOnly || input.disabled) return;
     const limit = getLimit(input);
-    if (!limit || !event.inputType?.startsWith('insert')) return;
+    if (input.type === 'number' || !limit || !event.inputType?.startsWith('insert')) return;
     let insertion = event.data;
     if (insertion == null) insertion = event.dataTransfer?.getData('text/plain');
     if (insertion == null) insertion = '';
@@ -130,12 +145,11 @@
     }
     if (input.value.length - (end - start) + insertion.length > limit) {
       event.preventDefault();
-      limitErrors.add(input);
+      limitErrors.set(input, `Maximum allowed: ${limit} characters. Shorten this field to continue.`);
       updateField(input);
     }
   });
   document.addEventListener('input', event => updateField(event.target, true));
-  document.addEventListener('change', event => updateField(event.target, true));
   document.addEventListener('submit', event => {
     scan();
     if (limitErrors.size > 0) {

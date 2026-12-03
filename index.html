@@ -9,9 +9,10 @@
   <link rel="icon" type="image/png" href="./favicon.png">
     <link rel="stylesheet" href="./frontend/css/landing.css?v=20261202-motion">
   <link rel="stylesheet" href="./frontend/css/chrome.css" data-schedula-header data-site-footer>
-  <link rel="stylesheet" href="./frontend/css/popup.css" data-schedula-popup>
+  <link rel="stylesheet" href="./frontend/css/popup.css?v=20261203-review" data-schedula-popup>
   <link rel="stylesheet" href="./frontend/css/dark-theme.css?v=20261128">
   <link rel="stylesheet" href="./frontend/css/responsive-chrome.css?v=20261202-motion">
+  <link rel="stylesheet" href="./frontend/css/demo.css">
   <script src="./frontend/scripts/theme.js"></script>
 </head>
 
@@ -52,26 +53,64 @@
       </div>
     </section>
 
-    <section class="schedule-demo" aria-labelledby="schedule-demo-title">
-      <div class="schedule-heading">
-        <h2 id="schedule-demo-title">Move a block to try it out.</h2>
-      </div>
-      <div class="days" id="days"></div>
-      <div class="dock">
-        <p id="msg"></p>
-        <div class="acts">
-          <button class="key sm" type="button" id="mv">Move</button>
-          <button class="key sm lav" type="button" id="rs">Reset</button>
-          <span class="chip" id="chip" data-s="ok">No overlaps</span>
+    <section id="demo" class="demo-section" aria-labelledby="demo-title">
+      <div class="demo-header">
+        <div>
+          <h2 class="demo-title" id="demo-title">Try the interactive mini-schedule</h2>
+          <p class="demo-subtitle">Click any empty slot or block to add, edit, or spot conflicts.</p>
+        </div>
+        <div class="demo-toolbar">
+          <button class="demo-btn demo-btn--primary" id="demo-add-btn" type="button">+ Add block</button>
+          <button class="demo-btn" id="demo-reset-btn" type="button">Reset</button>
+          <span class="demo-conflict-summary" id="demo-conflict-summary" aria-live="polite">No Conflicts</span>
         </div>
       </div>
-      <p class="sr" id="live" aria-live="polite"></p>
+
+      <p class="demo-notice" id="demo-notice" role="status" hidden></p>
+
+      <div class="demo-day-tabs" id="demo-day-tabs" role="tablist" aria-label="Select day"></div>
+
+      <div class="demo-grid-wrap">
+        <div class="demo-grid" id="demo-grid"></div>
+      </div>
+
+      <p class="demo-cta-note">Create an account to share and save your schedule!</p>
+
+      <div class="demo-modal-backdrop" id="demo-modal-backdrop" hidden>
+        <div class="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+          <h3 class="demo-modal-title" id="demo-modal-title">Add schedule block</h3>
+          <form id="demo-form" novalidate>
+            <div class="demo-field">
+              <label class="demo-label" for="demo-input-title">Title</label>
+              <input class="demo-input" id="demo-input-title" type="text" maxlength="40" required>
+            </div>
+            <div class="demo-field">
+              <label class="demo-label" for="demo-input-day">Day</label>
+              <select class="demo-select" id="demo-input-day"></select>
+            </div>
+            <div class="demo-field">
+              <span class="demo-label" id="demo-time-wheel-label">Time (1 hour)</span>
+              <div class="demo-time-wheel" id="demo-time-wheel" role="spinbutton" tabindex="0" aria-labelledby="demo-time-wheel-label">
+                <button class="demo-wheel-btn" id="demo-time-prev" type="button" aria-label="Earlier time">▲</button>
+                <span class="demo-wheel-value" id="demo-time-value">9:00 AM – 10:00 AM</span>
+                <button class="demo-wheel-btn" id="demo-time-next" type="button" aria-label="Later time">▼</button>
+              </div>
+            </div>
+            <p class="demo-error" id="demo-form-error" role="alert" hidden></p>
+            <div class="demo-modal-actions">
+              <button class="demo-btn" id="demo-cancel-btn" type="button">Cancel</button>
+              <button class="demo-btn demo-btn--primary" type="submit">Add</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </section>
   </main>
 
   <script src="./frontend/scripts/popup.js"></script>
+  <script src="./frontend/scripts/utils.js"></script>
   <script src="./frontend/scripts/footer.js"></script>
-  <script src="./frontend/scripts/landing.js"></script>
+  <script src="./frontend/scripts/demo.js"></script>
   <script src="./frontend/scripts/background.js"></script>
 </body>
 

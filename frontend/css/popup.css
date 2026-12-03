@@ -272,6 +272,38 @@ body.teams-page dialog.custom-modal-overlay.custom-popup-overlay[open]:not(.no-t
   color: #a78bfa;
 }
 
+.footer-review-modal .custom-modal { position: relative; }
+.footer-review-modal .custom-modal-body { max-height: none; overflow: visible; padding-right: 0; }
+.footer-review-close {
+  position: absolute; top: 12px; right: 14px; border: 0; background: transparent;
+  color: var(--popup-muted); font: 700 25px/1 system-ui, sans-serif; cursor: pointer;
+}
+.footer-review-field { box-sizing: border-box; width: 100%; text-align: left; }
+.footer-review-field textarea {
+  box-sizing: border-box; display: block; width: 100%; height: 132px; min-height: 132px; max-height: 132px;
+  margin: 0; overflow-y: auto; resize: none; scrollbar-width: thin;
+  scrollbar-color: #7a4a99 rgba(98, 41, 138, .12);
+}
+.footer-review-field textarea::-webkit-scrollbar { width: 10px; }
+.footer-review-field textarea::-webkit-scrollbar-track { border-radius: 999px; background: rgba(98, 41, 138, .12); }
+.footer-review-field textarea::-webkit-scrollbar-thumb {
+  border: 2px solid transparent; border-radius: 999px;
+  background: linear-gradient(180deg, #b596c8, #62298a) padding-box;
+}
+.footer-review-field textarea::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #a77bcf, #4a1d6d) padding-box;
+}
+.footer-review-field textarea::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.footer-review-field textarea:focus { outline: 3px solid rgba(139, 92, 246, .3); outline-offset: 2px; }
+.footer-review-field textarea[aria-invalid="true"] { border-color: #dc3545; }
+.footer-review-meta { min-height: 1.4em; margin-top: 6px; display: flex; justify-content: space-between; gap: 12px; color: var(--popup-muted); font-size: .82rem; }
+.footer-review-meta #footer-review-message { color: #dc3545; }
+.footer-review-meta #footer-review-message.is-success { color: #16845a; }
+.footer-review-meta #footer-review-counter.is-near-limit { color: #dc3545; }
+.footer-review-login { color: #62298a; font-weight: 700; }
+.footer-review-modal .custom-modal-actions { justify-content: flex-end; }
+.footer-review-modal .custom-modal-btn { margin-bottom: 5px; }
+
 /* Shared Excel import/export dialog */
 .schedule-excel-modal {
   width: min(620px, calc(100vw - 32px));

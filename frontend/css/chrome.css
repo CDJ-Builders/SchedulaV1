@@ -386,6 +386,8 @@ body.has-site-footer > .page {
   transition: color 0.2s ease;
 }
 
+.site-footer-link[hidden] { display: none; }
+
 .site-footer-link:hover,
 .site-footer-link:focus-visible {
   color: var(--footer-fg);

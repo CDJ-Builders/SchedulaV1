@@ -60,12 +60,12 @@
     const fieldName = input.getAttribute('aria-label') || labels[0]?.querySelector('span')?.textContent.trim() || labels[0]?.textContent.trim() || 'Time';
     trigger.setAttribute('aria-label', `Choose ${fieldName.toLowerCase()}`);
     popover.classList.add('time-picker-popover--floating');
-    (input.closest('dialog') || document.body).append(popover);
 
     const wheelOptions = { hour: [], minute: [] };
     const COPIES = 5;
     const MIDDLE_COPY = 2; // index 0, 1, 2, 3, 4 -> 2 is middle
     function addOptions(wheel, type, count, format) {
+      const fragment = document.createDocumentFragment();
       for (let c = 0; c < COPIES; c++) {
         for (let i = 0; i < count; i++) {
           const option = document.createElement('button');
@@ -78,12 +78,14 @@
           option.dataset.value = String(val);
           option.textContent = format(i);
           wheelOptions[type].push(option);
-          wheel.append(option);
+          fragment.appendChild(option);
         }
       }
+      wheel.appendChild(fragment);
     }
     addOptions(hourWheel, 'hour', 12, i => String(i + 1));
     addOptions(minuteWheel, 'minute', 60, pad);
+    (input.closest('dialog') || document.body).append(popover);
     const selected = { hour: 12, minute: 0 };
     const rowHeight = 40;
 
