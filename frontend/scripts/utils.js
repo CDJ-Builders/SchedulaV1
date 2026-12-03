@@ -70,3 +70,15 @@ window.APP_UTILS = {
     return hours * 60 + minutes;
   }
 };
+
+window.clearScheduleCache = function clearScheduleCache() {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('schedula.schedules.v1:')) localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  window.APP_SCHEDULES?.clear?.();
+};

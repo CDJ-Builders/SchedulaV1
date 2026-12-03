@@ -114,7 +114,7 @@ All endpoints in this group require a valid Bearer JWT.
 
 | Method | Endpoint | Description | Request / Response Details |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/schedules` | Lists all active schedules for the user | Returns schedules with aggregated `configuration` (weekly blocks) and `events` |
+| `GET` | `/api/schedules` | Lists all active schedules for the user | Optional `?view=full\|weekly\|summary` (`full` default; `weekly` omits `events`; `summary` omits `configuration` and `events`). Emits `Cache-Control: private, no-cache`, `Vary: Authorization`, and `ETag` (`If-None-Match` → `304`). Kill switches: `SCHEDULES_CONDITIONAL_GET=off` (backend), `SCHEDULE_CACHE_ENABLED = false` (`schedulesStore.js`). Client cache keys `schedula.schedules.v1:<user_id>:<view>` are invalidated on writes and cleared on logout/401. |
 | `POST` | `/api/schedules` | Creates a new schedule | Body: `{ title, timezone?, color?, configuration? }`. Status `201 Created` |
 | `PUT` | `/api/schedules/:scheduleId` | Updates title, timezone, color, or configuration | Body: `{ title?, timezone?, color?, configuration? }` |
 | `DELETE` | `/api/schedules/:scheduleId` | Soft deletes schedule | Sets `deleted_at = CURRENT_TIMESTAMP`. Status `204 No Content` |

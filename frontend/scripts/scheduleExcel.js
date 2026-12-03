@@ -12,8 +12,31 @@
   const MODALITIES = ['onsite', 'online'];
   const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-  function workbookLibrary() {
-    return window.ExcelJS;
+  const EXCELJS_CDN_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  let excelJsPromise = null;
+
+  function ensureExcelJs() {
+    if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
+    if (!excelJsPromise) {
+      excelJsPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = EXCELJS_CDN_URL;
+        script.async = true;
+        script.onload = () => {
+          if (window.ExcelJS) resolve(window.ExcelJS);
+          else {
+            excelJsPromise = null;
+            reject(new Error('Excel support did not load. Refresh the page and try again.'));
+          }
+        };
+        script.onerror = () => {
+          excelJsPromise = null;
+          reject(new Error('Excel support could not be downloaded. Check your connection and try again.'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return excelJsPromise;
   }
 
   function textValue(value) {
@@ -121,8 +144,7 @@
   }
 
   async function downloadTemplate() {
-    const ExcelJS = workbookLibrary();
-    if (!ExcelJS) throw new Error('Excel support did not load. Refresh the page and try again.');
+    const ExcelJS = await ensureExcelJs();
 
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Events', { views: [{ state: 'frozen', ySplit: 1 }] });
@@ -175,8 +197,7 @@
   }
 
   async function parseWorkbook(file) {
-    const ExcelJS = workbookLibrary();
-    if (!ExcelJS) throw new Error('Excel support did not load. Refresh the page and try again.');
+    const ExcelJS = await ensureExcelJs();
     if (!/\.xlsx$/i.test(file.name)) throw new Error('Choose an .xlsx file.');
     if (!file.size) throw new Error('The selected Excel file is empty.');
 
@@ -227,6 +248,7 @@
   }
 
   function open(options = {}) {
+    ensureExcelJs().catch(() => {});
     const MAX_WORKBOOK_BYTES = 10 * 1024 * 1024;
     const showSkip = options.showSkip === true;
     const onClose = typeof options.onClose === 'function' ? options.onClose : () => { };

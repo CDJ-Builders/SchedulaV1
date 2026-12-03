@@ -74,6 +74,8 @@ consumeSessionHandoff();
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('user');
+  window.clearScheduleCache?.();
+    window.dispatchEvent(new Event('schedula:session-change'));
   }
 
   window.fetch = async function (resource, options = {}) {
@@ -262,6 +264,7 @@ function isSessionFresh(user = readCachedUser()) {
 function storeSession(user) {
   const stamped = { ...user, _syncedAt: Date.now() };
   localStorage.setItem('user', JSON.stringify(stamped));
+  window.dispatchEvent(new Event('schedula:session-change'));
   return stamped;
 }
 
@@ -291,6 +294,8 @@ async function initAuth() {
       localStorage.removeItem('token');
       localStorage.removeItem('refreshToken');
       localStorage.removeItem('user');
+  window.clearScheduleCache?.();
+      window.dispatchEvent(new Event('schedula:session-change'));
     }
   } catch (error) {
     console.warn('Could not clear the retired local developer session:', error);
@@ -317,6 +322,8 @@ async function initAuth() {
       if (e?.status === 401 || e?.status === 403) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+  window.clearScheduleCache?.();
+        window.dispatchEvent(new Event('schedula:session-change'));
       } else if (e?.status) {
         console.warn('Backend session check error. Falling back to local offline session cache.');
         fallbackAutologinRedirect();
@@ -495,6 +502,7 @@ if (loginButton) {
           localStorage.setItem('refreshToken', data.refreshToken);
         }
         localStorage.setItem('user', JSON.stringify(data.user));
+        window.dispatchEvent(new Event('schedula:session-change'));
         loginSucceeded = true;
         redirectWithToken(getPostLoginUrl(data.user));
       } else {
@@ -661,6 +669,7 @@ if (signupButton) {
         localStorage.setItem('token', loginData.token);
         if (loginData.refreshToken) localStorage.setItem('refreshToken', loginData.refreshToken);
         localStorage.setItem('user', JSON.stringify(loginData.user));
+        window.dispatchEvent(new Event('schedula:session-change'));
         signupVerified = true;
         if (localDevSignup) {
           try { sessionStorage.removeItem('schedula.local-dev-signup'); }

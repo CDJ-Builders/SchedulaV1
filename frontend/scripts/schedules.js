@@ -456,7 +456,7 @@ function renderEvents() {
 }
 
 async function requestJson(url, options = {}) {
-  return window.APP_API.request(url, options, {
+  const result = await window.APP_API.request(url, options, {
     networkMessage: 'Unable to reach the schedule server. Make sure the backend is running and try again.',
     errorMessage: function ({ response, data }) {
       const retryAfter = response.headers.get('Retry-After');
@@ -464,6 +464,11 @@ async function requestJson(url, options = {}) {
       return retryAfter ? `${message} Retry in ${retryAfter} seconds.` : message;
     }
   });
+  const method = String(options.method || 'GET').toUpperCase();
+  if (method === 'POST' || method === 'PUT' || method === 'DELETE') {
+    window.APP_SCHEDULES?.invalidate?.();
+  }
+  return result;
 }
 
 function parseConfiguration(configuration) {
@@ -503,9 +508,8 @@ function addScheduleSelectorOption(schedule) {
   option.textContent = schedule.title;
 }
 
-/** Load the user's schedules and select the active builder schedule. @returns {Promise<void>} @throws {Error} */
-async function loadBuilderSchedules() {
-  schedules = await requestJson('/schedules');
+function applyBuilderSchedules(list) {
+  schedules = Array.isArray(list) ? list : [];
   scheduleSelector.innerHTML = '<option value="new">+ New Schedule</option>';
   schedules.forEach(addScheduleSelectorOption);
   const duplicateOption = document.createElement('option');
@@ -520,6 +524,46 @@ async function loadBuilderSchedules() {
     scheduleSelector.value = activeScheduleId;
   }
   selectSchedule(activeScheduleId);
+}
+
+/** Load the user's weekly schedules and select the active builder schedule. @returns {Promise<void>} @throws {Error} */
+async function loadBuilderSchedules() {
+  if (!window.APP_SCHEDULES) {
+    applyBuilderSchedules(await requestJson('/schedules?view=weekly'));
+    return;
+  }
+  let dirtyAfterCache = false;
+  const markDirty = () => { dirtyAfterCache = true; };
+
+  let result;
+  try {
+    result = await window.APP_SCHEDULES.load({
+      view: 'weekly',
+      onCached: (cachedList) => {
+        applyBuilderSchedules(cachedList);
+        document.addEventListener('input', markDirty, { once: true });
+      }
+    });
+  } catch (error) {
+    if (error?.status !== 400) throw error;
+    result = await window.APP_SCHEDULES.load({
+      view: 'full',
+      onCached: (cachedList) => {
+        applyBuilderSchedules(cachedList);
+        document.addEventListener('input', markDirty, { once: true });
+      }
+    });
+  }
+  document.removeEventListener('input', markDirty);
+  if (result.changed) {
+    if (dirtyAfterCache) {
+      if (typeof window.noticePopup === 'function') {
+        window.noticePopup('Your schedules changed elsewhere. Reload to see the latest.', 'Schedules updated');
+      }
+      return;
+    }
+    applyBuilderSchedules(result.list);
+  }
 }
 
 function createScheduleBlockId() {
@@ -563,7 +607,10 @@ async function duplicateSchedule(source) {
   if (typeof source.title !== 'string' || !source.title.trim()) {
     throw new Error('The selected schedule does not have a valid title and cannot be duplicated.');
   }
-  if (!Array.isArray(source.events)) {
+  const sourceEvents = Array.isArray(source.events)
+    ? source.events
+    : await requestJson(`/schedules/${encodeURIComponent(source.id)}/events`);
+  if (!Array.isArray(sourceEvents)) {
     throw new Error('The selected schedule’s dated events could not be loaded. Reload the page and try again.');
   }
 
@@ -591,7 +638,7 @@ async function duplicateSchedule(source) {
         body: JSON.stringify({ title, schedule_type: scheduleType, configuration })
       });
     }
-    for (const event of source.events) {
+    for (const event of sourceEvents) {
       const createdEvent = await requestJson(`/schedules/${encodeURIComponent(scheduleId)}/events`, {
         method: 'POST',
         body: JSON.stringify(getDuplicateEventInput(event))

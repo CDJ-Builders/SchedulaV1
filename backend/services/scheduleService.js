@@ -167,19 +167,49 @@ function validateEvent(event) {
   }
 }
 
-/** List schedules owned by a user. @param {string} userId @returns {Promise<Array<object>>} @throws {Error} */
-async function listSchedules(userId) {
+/** List schedules owned by a user. @param {string} userId @param {{ view?: 'full' | 'weekly' | 'summary' }} [options] @returns {Promise<Array<object>>} @throws {Error} */
+async function listSchedules(userId, { view = 'full' } = {}) {
+  if (view === 'summary') {
+    const result = await pool.query(
+      `SELECT id, owner_user_id, group_id, title, timezone, color, created_at, updated_at
+         FROM schedules
+        WHERE owner_user_id = $1 AND deleted_at IS NULL
+        ORDER BY updated_at DESC`,
+      [userId]
+    );
+    return result.rows;
+  }
+
+  if (view === 'weekly') {
+    const result = await pool.query(
+      `SELECT s.id, s.owner_user_id, s.group_id, s.title, s.timezone, s.color,
+              COALESCE(sc.context, '[]'::jsonb) AS configuration,
+              s.created_at, s.updated_at
+         FROM schedules s
+         LEFT JOIN schedule_context sc
+                ON sc.schedule_id = s.id AND sc.deleted_at IS NULL
+        WHERE s.owner_user_id = $1 AND s.deleted_at IS NULL
+        ORDER BY s.updated_at DESC`,
+      [userId]
+    );
+    return result.rows;
+  }
+
   const result = await pool.query(
     `SELECT s.id, s.owner_user_id, s.group_id, s.title, s.timezone, s.color,
             COALESCE(sc.context, '[]'::jsonb) AS configuration,
             s.created_at, s.updated_at,
-            COALESCE(jsonb_agg(to_jsonb(e) - 'event_window' - 'category' - 'location' ORDER BY e.start_at)
-              FILTER (WHERE e.id IS NOT NULL), '[]'::jsonb) AS events
+            COALESCE(ev.events, '[]'::jsonb) AS events
        FROM schedules s
-       LEFT JOIN schedule_context sc ON sc.schedule_id = s.id AND sc.deleted_at IS NULL
-       LEFT JOIN events e ON e.schedule_id = s.id AND e.deleted_at IS NULL
+       LEFT JOIN schedule_context sc
+              ON sc.schedule_id = s.id AND sc.deleted_at IS NULL
+       LEFT JOIN LATERAL (
+             SELECT jsonb_agg(to_jsonb(e) - 'event_window' - 'category' - 'location'
+                              ORDER BY e.start_at) AS events
+               FROM events e
+              WHERE e.schedule_id = s.id AND e.deleted_at IS NULL
+            ) ev ON TRUE
       WHERE s.owner_user_id = $1 AND s.deleted_at IS NULL
-      GROUP BY s.id, sc.context
       ORDER BY s.updated_at DESC`,
     [userId]
   );
@@ -343,9 +373,59 @@ async function findConflicts(userId, eventId, startAt, endAt, scheduleId) {
   return result.rows;
 }
 
+/**
+ * Compute a deterministic fingerprint for a user's schedules (and context/events for full view).
+ * @param {string} userId
+ * @param {'full' | 'summary'} [view]
+ * @returns {Promise<string>}
+ */
+async function getSchedulesFingerprint(userId, view = 'full') {
+  if (view === 'summary') {
+    const result = await pool.query(
+      `SELECT md5(COALESCE(string_agg(s.id::text || s.updated_at::text, ',' ORDER BY s.id), '')) AS fingerprint
+         FROM schedules s
+        WHERE s.owner_user_id = $1 AND s.deleted_at IS NULL`,
+      [userId]
+    );
+    return result.rows[0]?.fingerprint || '';
+  }
+
+  if (view === 'weekly') {
+    const result = await pool.query(
+      `SELECT md5(concat_ws('|',
+         (SELECT COALESCE(string_agg(s.id::text || s.updated_at::text, ',' ORDER BY s.id), '')
+            FROM schedules s
+           WHERE s.owner_user_id = $1 AND s.deleted_at IS NULL),
+         (SELECT COALESCE(string_agg(sc.schedule_id::text || sc.updated_at::text, ',' ORDER BY sc.schedule_id), '')
+            FROM schedule_context sc JOIN schedules s ON s.id = sc.schedule_id
+           WHERE s.owner_user_id = $1 AND s.deleted_at IS NULL AND sc.deleted_at IS NULL)
+       )) AS fingerprint`,
+      [userId]
+    );
+    return result.rows[0]?.fingerprint || '';
+  }
+
+  const result = await pool.query(
+    `SELECT md5(concat_ws('|',
+       (SELECT COALESCE(string_agg(s.id::text || s.updated_at::text, ',' ORDER BY s.id), '')
+          FROM schedules s
+         WHERE s.owner_user_id = $1 AND s.deleted_at IS NULL),
+       (SELECT COALESCE(string_agg(sc.schedule_id::text || sc.updated_at::text, ',' ORDER BY sc.schedule_id), '')
+          FROM schedule_context sc JOIN schedules s ON s.id = sc.schedule_id
+         WHERE s.owner_user_id = $1 AND s.deleted_at IS NULL AND sc.deleted_at IS NULL),
+       (SELECT COALESCE(string_agg(e.id::text || e.updated_at::text, ',' ORDER BY e.id), '')
+          FROM events e JOIN schedules s ON s.id = e.schedule_id
+         WHERE s.owner_user_id = $1 AND s.deleted_at IS NULL AND e.deleted_at IS NULL)
+     )) AS fingerprint`,
+    [userId]
+  );
+  return result.rows[0]?.fingerprint || '';
+}
+
 module.exports = {
   normalizeConfiguration,
   listSchedules,
+  getSchedulesFingerprint,
   createSchedule,
   updateSchedule,
   deleteSchedule,
