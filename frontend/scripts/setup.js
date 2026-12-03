@@ -88,7 +88,7 @@ async function loadSetup() {
       const user = JSON.parse(cached);
       getElement('display-name').value = user.name || user.display_name || '';
     }
-    const session = await api('/user-session');
+    const session = await window.APP_SESSION.get();
     getElement('display-name').value = session.name || session.display_name || session.email || '';
   } catch (error) {
     if (typeof window.noticePopup === 'function') {
@@ -107,15 +107,15 @@ async function loadSetup() {
 
 async function finishSetup() {
   const displayName = getElement('display-name').value.trim();
-  await api('/user/profile', {
+  const response = await api('/user/profile', {
     method: 'PUT',
     body: JSON.stringify({ display_name: displayName })
   });
 
   await window.APP_PREFERENCES.save(getElement('main-content'));
 
-  const session = await api('/user-session');
-  localStorage.setItem('user', JSON.stringify(session));
+  const session = response?.user || await window.APP_SESSION.get({ force: true });
+  window.APP_SESSION.set(session);
 }
 
 async function importOnboardingSchedule(importedEvents) {

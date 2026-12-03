@@ -16,10 +16,32 @@ The backend separates transport, security, and persistence into clear architectu
 
 ```mermaid
 flowchart LR
-  browser["Browser<br/>HTML · JS"] -->|HTTPS| vercel["Vercel<br/>Pages · API rewrite"]
-  vercel -->|/api/*| api["Express API<br/>Render service"]
-  api -->|SQL / PG| neon["Neon PostgreSQL"]
-  api -.->|private /rank| ml["SchedulaML<br/>FastAPI · /rank"]
+  api["/api (db-server.js)"] --> authRoutes["Auth Routes<br/>/signup · /verify-email · /login<br/>/refresh · /logout · /forgot-password · /reset-password"]
+  api --> authMw["authenticateToken<br/>JWT + refresh_tokens check"]
+
+  authRoutes --> authSvc["authService"]
+
+  authMw --> userRoutes["User & Preferences<br/>/user-session · /user/profile · /preferences"]
+  authMw --> schedRoutes["Schedules & Events<br/>/schedules · /events · /events/conflicts"]
+  authMw --> teamRoutes["Teams & Proposals<br/>/teams · /members · /proposals · /shared-schedules"]
+  authMw --> recRoutes["Recommendations<br/>/schedules/:id/recommendations<br/>/teams/:id/recommendations"]
+  authMw --> roleMw["requireRole (DB role check)"]
+
+  roleMw --> adminRoutes["Admin Routes<br/>/admin/users · /admin/schedules · /admin/stats"]
+
+  userRoutes --> userSvc["userService"]
+  schedRoutes --> schedSvc["scheduleService"]
+  teamRoutes --> teamSvc["teamsService"]
+  recRoutes --> recSvc["recommendationService"]
+  adminRoutes --> adminSvc["adminService"]
+
+  authSvc --> db[("PostgreSQL")]
+  userSvc --> db
+  schedSvc --> db
+  teamSvc --> db
+  recSvc --> db
+  adminSvc --> db
+  recSvc -.-> ml["SchedulaML /rank"]
 ```
 
 ### Module Breakdown
@@ -81,7 +103,7 @@ All endpoints in this group require a valid Bearer JWT header: `Authorization: B
 | Method | Endpoint | Description | Request / Response Details |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/user-session` | Retrieves user profile and session data | Returns `{ user_id, email, access, name, timezone, locale, working_hours }` |
-| `PUT` | `/api/user/profile` | Updates user display profile or credentials | Body: `{ display_name?, timezone?, locale?, working_hours?, email?, password? }` |
+| `PUT` | `/api/user/profile` | Updates user display profile or credentials | Body: `{ display_name?, timezone?, locale?, working_hours?, email?, password? }`; returns `{ message, user }` (same `user` shape as `/api/user-session`) |
 | `DELETE` | `/api/user/profile` | Deletes user account | Cascades deletion to schedules, events, preferences, groups, and tokens |
 | `GET` | `/api/preferences` | Fetches normalized scheduling preferences | Returns preference booleans (`pref_time_*`, `Pref*`, `avoid_time_*`, `Avoid*`), `max_back_to_back`, `commute_time`, `preferred_break_minutes`, `preferred_modality` |
 | `PUT` | `/api/preferences` | Updates scheduling preferences | Validates `max_back_to_back` (0–6), `commute_time` (>=0), `preferred_break_minutes` (0–1440), and `preferred_modality` (`'onsite' \| 'online' \| 'no preference'`) |

@@ -11,31 +11,65 @@ const { pool } = require('../config/database');
  * @returns {void}
  * @throws {Error} Database errors are returned as a safe 500 response.
  */
-const authenticateToken = (req, res, next) => {
-  if (!JWT_SECRET) {
-    return res.status(500).json({ error: 'Server misconfiguration' });
-  }
-  const token = req.header('Authorization')?.split(' ')[1];
-  if (!token) return res.status(401).json({ error: 'Access denied' });
+const SESSION_CHECK_SQL = `
+WITH valid AS (
+  SELECT 1 FROM refresh_tokens
+   WHERE session_id = $1 AND user_id = $2
+     AND revoked_at IS NULL AND deleted_at IS NULL
+     AND expires_at > CURRENT_TIMESTAMP
+     AND created_at > CURRENT_TIMESTAMP - INTERVAL '7 days'
+), touched AS (
+  UPDATE refresh_tokens
+     SET last_activity_at = CURRENT_TIMESTAMP
+   WHERE session_id = $1 AND user_id = $2
+     AND revoked_at IS NULL AND deleted_at IS NULL
+     AND expires_at > CURRENT_TIMESTAMP
+     AND created_at > CURRENT_TIMESTAMP - INTERVAL '7 days'
+     AND (last_activity_at IS NULL
+          OR last_activity_at < CURRENT_TIMESTAMP - INTERVAL '60 seconds')
+  RETURNING 1
+)
+SELECT EXISTS (SELECT 1 FROM valid) AS valid;
+`;
 
-  jwt.verify(token, JWT_SECRET, (err, user) => {
-    if (err) return res.status(401).json({ error: 'Invalid or expired token' });
-    if (!user.session_id) return res.status(401).json({ error: 'Session expired' });
+/**
+ * Factory for JWT authentication middleware, allowing dependency injection in unit tests.
+ * @param {object} [deps]
+ * @param {Function} [deps.query] Database query function
+ * @param {Function} [deps.verify] JWT verify function
+ * @param {string} [deps.secret] JWT secret
+ * @returns {Function} Express middleware
+ */
+function createAuthenticateToken({
+  query = (sql, params) => pool.query(sql, params),
+  verify = jwt.verify,
+  secret = JWT_SECRET
+} = {}) {
+  return (req, res, next) => {
+    if (!secret) {
+      return res.status(500).json({ error: 'Server misconfiguration' });
+    }
+    const token = req.header('Authorization')?.split(' ')[1];
+    if (!token) return res.status(401).json({ error: 'Access denied' });
 
-    // Touch the session while enforcing its fixed seven-day lifetime from login.
-    pool.query(
-      `UPDATE refresh_tokens
-          SET last_activity_at = CURRENT_TIMESTAMP
-        WHERE session_id = $1 AND user_id = $2 AND revoked_at IS NULL
-          AND deleted_at IS NULL AND expires_at > CURRENT_TIMESTAMP
-          AND created_at > CURRENT_TIMESTAMP - INTERVAL '7 days'`,
-      [user.session_id, user.user_id]
-    ).then(result => {
-      if (!result.rowCount) return res.status(401).json({ error: 'Session expired' });
-      req.user = user;
-      next();
-    }).catch(() => res.status(500).json({ error: 'Unable to verify session' }));
-  });
-};
+    verify(token, secret, (err, user) => {
+      if (err) return res.status(401).json({ error: 'Invalid or expired token' });
+      if (!user?.session_id) return res.status(401).json({ error: 'Session expired' });
 
-module.exports = { authenticateToken };
+      // Validate the session on every request while throttling last_activity_at writes to 60s.
+      query(SESSION_CHECK_SQL, [user.session_id, user.user_id])
+        .then(result => {
+          if (!result.rows?.[0]?.valid) {
+            return res.status(401).json({ error: 'Session expired' });
+          }
+          req.user = user;
+          next();
+        })
+        .catch(() => res.status(500).json({ error: 'Unable to verify session' }));
+    });
+  };
+}
+
+const authenticateToken = createAuthenticateToken();
+
+module.exports = { authenticateToken, createAuthenticateToken };

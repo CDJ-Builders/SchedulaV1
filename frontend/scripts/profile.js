@@ -23,7 +23,7 @@ async function loadProfile() {
   let data = null;
 
   try {
-    data = await api('/user-session');
+    data = await window.APP_SESSION.get();
   } catch (error) {
     const cachedUser = localStorage.getItem('user');
     if (cachedUser) {
@@ -89,7 +89,7 @@ getElement('save-profile-btn').addEventListener('click', async () => {
   saveButton.textContent = 'Saving...';
 
   try {
-    await api('/user/profile', {
+    const response = await api('/user/profile', {
       method: 'PUT',
       body: JSON.stringify({
         display_name: displayName,
@@ -97,7 +97,7 @@ getElement('save-profile-btn').addEventListener('click', async () => {
       })
     });
 
-    const updatedUser = await api('/user-session').catch(() => null);
+    const updatedUser = response?.user || await window.APP_SESSION.get({ force: true }).catch(() => null);
     const cachedUser = localStorage.getItem('user');
     let nextUser = updatedUser;
     if (!nextUser && cachedUser) {
@@ -106,7 +106,7 @@ getElement('save-profile-btn').addEventListener('click', async () => {
     if (nextUser) {
       nextUser.name = getElement('profile-display-name').value.trim();
       nextUser.email = getElement('profile-email').value.trim();
-      localStorage.setItem('user', JSON.stringify(nextUser));
+      window.APP_SESSION.set(nextUser);
     }
 
     if (typeof window.successPopup === 'function') {
