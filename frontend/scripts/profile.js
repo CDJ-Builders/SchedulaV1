@@ -27,6 +27,63 @@ getElement('profile-account-fields').addEventListener('input', updateUnsavedBubb
 getElement('profile-preferences').addEventListener('input', updateUnsavedBubbles);
 getElement('profile-preferences').addEventListener('change', updateUnsavedBubbles);
 
+let unsavedProfilePromptOpen = false;
+let pendingProfileLeave = null;
+const profileUnsavedDialog = getElement('profile-unsaved-dialog');
+
+function hasUnsavedProfileChanges() {
+  return Boolean(savedAccountValues && accountValues() !== savedAccountValues)
+    || Boolean(savedPreferenceValues && preferenceValues() !== savedPreferenceValues);
+}
+
+function stayOnProfile() {
+  unsavedProfilePromptOpen = false;
+  pendingProfileLeave = null;
+}
+
+getElement('profile-unsaved-stay').addEventListener('click', () => {
+  profileUnsavedDialog.close();
+  stayOnProfile();
+});
+getElement('profile-unsaved-leave').addEventListener('click', () => {
+  const leave = pendingProfileLeave;
+  pendingProfileLeave = null;
+  profileUnsavedDialog.close();
+  leave?.();
+});
+profileUnsavedDialog.addEventListener('cancel', stayOnProfile);
+
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest?.('a[href]');
+  if (!link || link.target && link.target !== '_self' || link.hasAttribute('download') || !hasUnsavedProfileChanges()) return;
+
+  const destination = new URL(link.href, window.location.href);
+  const current = new URL(window.location.href);
+  if (!['http:', 'https:'].includes(destination.protocol)
+    || destination.origin === current.origin
+      && destination.pathname === current.pathname
+      && destination.search === current.search) return;
+
+  event.preventDefault();
+  if (unsavedProfilePromptOpen) return;
+  unsavedProfilePromptOpen = true;
+
+  const leaveProfile = () => window.location.assign(destination.href);
+  if (typeof window.confirmPopup === 'function') {
+    window.confirmPopup(
+      'You have unsaved profile changes. Save your changes before leaving. If you leave now, they will be lost.',
+      leaveProfile,
+      stayOnProfile,
+      'Unsaved profile changes',
+      'warning'
+    );
+  } else {
+    pendingProfileLeave = leaveProfile;
+    profileUnsavedDialog.showModal();
+  }
+}, true);
+
 const api = (url, options = {}) => window.APP_API.request(url, options, {
   errorMessage: ({ data }) => data.error || 'Request failed'
 });
