@@ -30,6 +30,8 @@
   transition: opacity 180ms cubic-bezier(.2,.8,.2,1);
 }
 
+dialog.custom-modal-overlay:not([open]) { display: none; }
+
 dialog.custom-modal-overlay.custom-popup-overlay[open] {
   box-sizing: border-box;
   width: 100vw;

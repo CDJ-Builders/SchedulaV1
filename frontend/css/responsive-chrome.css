@@ -102,8 +102,18 @@ body {
     border-radius: 20px 20px 12px 12px;
   }
   body.has-mobile-nav .custom-modal-overlay:not(.footer-info-modal) {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
     align-items: flex-end;
     padding: 0;
+  }
+  body.has-mobile-nav dialog.custom-modal-overlay.custom-popup-overlay[open] {
+    width: 100%;
+    height: 100dvh;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible;
   }
   body.has-mobile-nav .custom-modal-overlay:not(.footer-info-modal) .custom-modal {
     width: 100%;

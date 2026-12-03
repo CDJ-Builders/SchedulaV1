@@ -8,13 +8,13 @@
   <meta name="description" content="Manage your Schedula profile and scheduling preferences.">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../frontend/css/theme.css?v=20261202-motion">
-  <link rel="stylesheet" href="../frontend/css/profile.css?v=20261203-unsaved-bubbles-font-fix">
+  <link rel="stylesheet" href="../frontend/css/profile.css?v=20261203-mobile-carousel-dark-bubble">
   <link rel="stylesheet" href="../frontend/css/background.css">
   <link rel="stylesheet" href="../frontend/css/chrome.css" data-schedula-header data-site-footer>
-  <link rel="stylesheet" href="../frontend/css/popup.css?v=20261203-review" data-schedula-popup>
+  <link rel="stylesheet" href="../frontend/css/popup.css?v=20261203-dialog-hit-test-fix" data-schedula-popup>
   <link rel="stylesheet" href="../frontend/css/custom-dropdown.css?v=20261202-motion">
-  <link rel="stylesheet" href="../frontend/css/dark-theme.css">
-  <link rel="stylesheet" href="../frontend/css/responsive-chrome.css?v=20261202-motion">
+  <link rel="stylesheet" href="../frontend/css/dark-theme.css?v=20261203-mobile-carousel-dark-bubble">
+  <link rel="stylesheet" href="../frontend/css/responsive-chrome.css?v=20261203-mobile-modal-width-fix">
   <script src="../frontend/scripts/theme.js"></script>
 </head>
 
@@ -63,7 +63,7 @@
         <section class="pf-panel profile-step-panel profile-account-panel" aria-labelledby="account-title">
                 <p class="profile-unsaved-bubble" id="profile-account-unsaved" role="status" hidden>Unsaved changes!</p>
                 <h2 id="account-title">Account</h2>
-                <div class="profile-info-list-col pf-fields is-loading" id="profile-account-fields" aria-busy="true" inert>
+                <div class="profile-info-list-col pf-fields" id="profile-account-fields">
                   <label class="profile-info-field-wrapper pf-field">Display name<input id="profile-display-name" type="text" maxlength="50"></label>
                   <label class="profile-info-field-wrapper pf-field">Email<input id="profile-email" type="email" maxlength="254"></label>
                   <div class="profile-password-link-wrapper"><span><a href="forgot-password.html">Change password?</a></span></div>
@@ -78,8 +78,9 @@
 
         <section class="profile-carousel" id="profile-carousel" aria-roledescription="carousel" aria-label="Profile preferences">
           <p class="profile-unsaved-bubble" id="profile-preferences-unsaved" role="status" hidden>Unsaved changes!</p>
+          <p class="profile-load-message" id="profile-load-message" role="status" hidden></p>
           <div class="profile-viewport">
-            <div class="profile-slides is-loading" id="profile-preferences" aria-busy="true" inert>
+            <div class="profile-slides" id="profile-preferences">
 
             <section class="profile-slide active" data-profile-slide="0" aria-labelledby="rhythm-title">
               <div class="pf-panel profile-step-panel">
@@ -163,8 +164,8 @@
   <script src="../frontend/scripts/header.js"></script>
   <script src="../frontend/scripts/footer.js?v=20261203-review-feedback-popup"></script>
   <script src="../frontend/scripts/auth.js?v=20261203-session-cache"></script>
-  <script src="../frontend/scripts/preferences.js"></script>
-  <script src="../frontend/scripts/profile.js?v=20261203-unsaved-navigation-warning"></script>
+  <script src="../frontend/scripts/preferences.js?v=20261203-profile-inline-load-error"></script>
+  <script src="../frontend/scripts/profile.js?v=20261203-profile-inline-load-error"></script>
   <script src="../frontend/scripts/customDropdown.js"></script>
   <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>

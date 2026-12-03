@@ -89,18 +89,23 @@ const api = (url, options = {}) => window.APP_API.request(url, options, {
 });
 
 async function loadProfile() {
+  const displayName = getElement('profile-display-name');
+  const email = getElement('profile-email');
   const cachedUser = localStorage.getItem('user');
   if (cachedUser) {
     try {
       const cached = JSON.parse(cachedUser);
-      const displayName = getElement('profile-display-name');
-      const email = getElement('profile-email');
-      if (displayName) displayName.value = cached.name || cached.display_name || '';
-      if (email) email.value = cached.email || '';
+      if (displayName && document.activeElement !== displayName) displayName.value = cached.name || cached.display_name || '';
+      if (email && document.activeElement !== email) email.value = cached.email || '';
     } catch {
       // Ignore malformed session cache and continue with the server response.
     }
   }
+
+  const initialName = displayName.value;
+  const initialEmail = email.value;
+  savedAccountValues = accountValues();
+  finishProfileLoading(getElement('profile-account-fields'));
 
   let data = null;
 
@@ -119,13 +124,13 @@ async function loadProfile() {
 
   if (!data) throw new Error('Unable to load profile data');
 
-  const displayName = getElement('profile-display-name');
-  const email = getElement('profile-email');
   if (!displayName || !email) return;
 
-  displayName.value = data.name || data.display_name || data.email || '';
-  email.value = data.email || '';
-  savedAccountValues = accountValues();
+  const serverName = data.name || data.display_name || data.email || '';
+  const serverEmail = data.email || '';
+  if (displayName.value === initialName) displayName.value = serverName;
+  if (email.value === initialEmail) email.value = serverEmail;
+  savedAccountValues = JSON.stringify([serverName.trim(), serverEmail.trim()]);
 }
 
 function finishProfileLoading(root) {
@@ -147,11 +152,36 @@ window.populateProfileFromUser = function (user) {
 
 async function loadPreferences() {
   const root = getElement('profile-preferences');
+  const edits = new Map();
+  const rememberEdit = event => {
+    const control = event.target.closest?.('[data-pref-column]');
+    if (!control) return;
+    const group = control.type === 'radio' ? [...root.querySelectorAll(`input[type="radio"][name="${control.name}"]`)] : [control];
+    group.forEach(item => edits.set(item, item.type === 'checkbox' || item.type === 'radio' ? item.checked : item.value));
+  };
+  root?.addEventListener('input', rememberEdit);
+  root?.addEventListener('change', rememberEdit);
+  finishProfileLoading(root);
   try {
-    if (root && window.APP_PREFERENCES) await window.APP_PREFERENCES.load(root);
+    if (root && window.APP_PREFERENCES) {
+      const result = await window.APP_PREFERENCES.load(root, { silent: true });
+      if (result?.error) {
+        const status = getElement('profile-load-message');
+        status.textContent = `Preferences could not load. Default values are shown. ${result.error}`;
+        status.hidden = false;
+      }
+    }
   } finally {
-    finishProfileLoading(root);
     if (root && window.APP_PREFERENCES) savedPreferenceValues = preferenceValues();
+    edits.forEach((value, control) => {
+      if (control.type === 'checkbox' || control.type === 'radio') control.checked = value;
+      else control.value = value;
+    });
+    const tolerance = root?.querySelector('input[type="radio"][name="max_back_to_back"]:checked');
+    if (tolerance) root.dataset.maxBackToBack = tolerance.value;
+    root?.removeEventListener('input', rememberEdit);
+    root?.removeEventListener('change', rememberEdit);
+    updateUnsavedBubbles();
   }
 }
 
@@ -287,17 +317,16 @@ async function initializeProfilePage() {
     return;
   }
 
+  const preferencesLoad = loadPreferences();
   try {
     await loadProfile();
   } catch (error) {
     setAvailabilityMessage(error.message, true);
   } finally {
-    savedAccountValues = accountValues();
     finishProfileLoading(getElement('profile-account-fields'));
     updateUnsavedBubbles();
   }
-
-  await loadPreferences();
+  await preferencesLoad;
 }
 
 function initializeProfileCarousel() {

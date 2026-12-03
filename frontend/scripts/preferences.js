@@ -165,8 +165,9 @@
     return values;
   }
 
-  async function load(root) {
+  async function load(root, { silent = false } = {}) {
     let data = { ...defaults };
+    let loadError = null;
     try {
       const response = await fetch(`${window.APP_CONFIG.API_BASE}/preferences`, {
         cache: 'no-store',
@@ -175,7 +176,8 @@
       if (!response.ok) throw new Error('Unable to load preferences');
       data = { ...defaults, ...(await response.json()) };
     } catch (error) {
-      if (typeof window.noticePopup === 'function') {
+      loadError = error.message;
+      if (!silent && typeof window.noticePopup === 'function') {
         window.noticePopup(error.message, 'Unable to load');
       }
     }
@@ -218,6 +220,7 @@
       });
       root.dataset.backToBackListenerBound = 'true';
     }
+    return loadError ? { error: loadError } : null;
   }
 
   async function save(root, overrides = {}) {
