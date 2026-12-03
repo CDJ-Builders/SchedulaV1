@@ -17,14 +17,17 @@ function runNode(script, overrides) {
 }
 
 test('local development mode requires explicit development and is forced off in production', () => {
+  const prodSecrets = {
+    JWT_SECRET: 'test-secret',
+    JWT_REFRESH_SECRET: 'test-refresh-secret',
+    ENCRYPTION_KEY: 'test-encryption-key'
+  };
   const enabledLocally = runNode("console.log(require('./config/env').LOCAL_DEV_MODE)");
   const disabledInProduction = runNode(
     "console.log(require('./config/env').LOCAL_DEV_MODE)",
     {
       NODE_ENV: 'production',
-      JWT_SECRET: 'test-secret',
-      JWT_REFRESH_SECRET: 'test-refresh-secret',
-      ENCRYPTION_KEY: 'test-encryption-key'
+      ...prodSecrets
     }
   );
   const disabledWithoutDevelopmentEnvironment = runNode(
@@ -33,11 +36,17 @@ test('local development mode requires explicit development and is forced off in 
   );
   const disabledOnRenderDespiteMisconfiguredNodeEnv = runNode(
     "console.log(require('./config/env').LOCAL_DEV_MODE)",
-    { RENDER: 'true' }
+    {
+      RENDER: 'true',
+      ...prodSecrets
+    }
   );
   const disabledOnVercelProduction = runNode(
     "console.log(require('./config/env').LOCAL_DEV_MODE)",
-    { VERCEL_ENV: 'production' }
+    {
+      VERCEL_ENV: 'production',
+      ...prodSecrets
+    }
   );
 
   assert.equal(enabledLocally, 'true');
