@@ -1,6 +1,31 @@
 /** Generic profile and preference controls. */
 
 const getElement = window.APP_UTILS.getElement;
+let savedAccountValues = '';
+let savedPreferenceValues = '';
+
+function accountValues() {
+  return JSON.stringify(['profile-display-name', 'profile-email'].map(id => getElement(id).value.trim()));
+}
+
+function preferenceValues() {
+  const root = getElement('profile-preferences');
+  const values = window.APP_PREFERENCES.serialize(root);
+  const tolerance = root.querySelector('input[type="radio"][name="max_back_to_back"]:checked');
+  if (tolerance) values.max_back_to_back = Number(tolerance.value);
+  return JSON.stringify(values);
+}
+
+function updateUnsavedBubbles() {
+  const accountBubble = getElement('profile-account-unsaved');
+  const preferencesBubble = getElement('profile-preferences-unsaved');
+  if (savedAccountValues) accountBubble.hidden = accountValues() === savedAccountValues;
+  if (savedPreferenceValues) preferencesBubble.hidden = preferenceValues() === savedPreferenceValues;
+}
+
+getElement('profile-account-fields').addEventListener('input', updateUnsavedBubbles);
+getElement('profile-preferences').addEventListener('input', updateUnsavedBubbles);
+getElement('profile-preferences').addEventListener('change', updateUnsavedBubbles);
 
 const api = (url, options = {}) => window.APP_API.request(url, options, {
   errorMessage: ({ data }) => data.error || 'Request failed'
@@ -43,6 +68,14 @@ async function loadProfile() {
 
   displayName.value = data.name || data.display_name || data.email || '';
   email.value = data.email || '';
+  savedAccountValues = accountValues();
+}
+
+function finishProfileLoading(root) {
+  root?.classList.remove('is-loading');
+  root?.removeAttribute('aria-busy');
+  if (root) root.inert = false;
+  if (root?.id === 'profile-preferences') getElement('save-preferences-btn').disabled = false;
 }
 
 window.populateProfileFromUser = function (user) {
@@ -57,8 +90,11 @@ window.populateProfileFromUser = function (user) {
 
 async function loadPreferences() {
   const root = getElement('profile-preferences');
-  if (root && window.APP_PREFERENCES) {
-    await window.APP_PREFERENCES.load(root);
+  try {
+    if (root && window.APP_PREFERENCES) await window.APP_PREFERENCES.load(root);
+  } finally {
+    finishProfileLoading(root);
+    if (root && window.APP_PREFERENCES) savedPreferenceValues = preferenceValues();
   }
 }
 
@@ -114,6 +150,8 @@ getElement('save-profile-btn').addEventListener('click', async () => {
     } else {
       alert('Profile saved.');
     }
+    savedAccountValues = accountValues();
+    updateUnsavedBubbles();
   } catch (error) {
     if (typeof window.noticePopup === 'function') {
       if (error.message.includes('already exists')) {
@@ -142,6 +180,8 @@ getElement('save-preferences-btn').addEventListener('click', async () => {
     await window.APP_PREFERENCES.save(root, {
       max_back_to_back: Number(selectedTolerance.value)
     });
+    savedPreferenceValues = preferenceValues();
+    updateUnsavedBubbles();
     if (typeof window.successPopup === 'function') {
       window.successPopup('Preferences saved successfully.', 'Preferences saved');
     } else {
@@ -194,6 +234,10 @@ async function initializeProfilePage() {
     await loadProfile();
   } catch (error) {
     setAvailabilityMessage(error.message, true);
+  } finally {
+    savedAccountValues = accountValues();
+    finishProfileLoading(getElement('profile-account-fields'));
+    updateUnsavedBubbles();
   }
 
   await loadPreferences();

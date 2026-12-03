@@ -333,6 +333,21 @@
     </div>
   </dialog>
 
+  <dialog id="builder-unsaved-dialog" class="smart-schedule-dialog" aria-labelledby="builder-unsaved-title">
+    <div class="smart-schedule-dialog-content">
+      <header class="smart-schedule-dialog-header">
+        <div>
+          <h2 id="builder-unsaved-title">Unsaved changes</h2>
+          <p>Your builder changes have not been saved. Leave this page and lose them?</p>
+        </div>
+      </header>
+      <footer class="smart-schedule-dialog-footer">
+        <button id="builder-unsaved-stay" class="btn-primary smart-schedule-cancel" type="button">Stay here</button>
+        <button id="builder-unsaved-leave" class="btn-primary" type="button">Leave page</button>
+      </footer>
+    </div>
+  </dialog>
+
   <footer class="site-footer site-footer--static" role="contentinfo" aria-busy="true"></footer>
   <script src="../frontend/scripts/utils.js?v=20261129"></script>
   <script src="../frontend/scripts/api.js"></script>
@@ -345,7 +360,7 @@
   <script src="../frontend/scripts/footer.js?v=20261203-review-feedback-popup"></script>
   <script src="../frontend/scripts/auth.js?v=20261203-session-cache"></script>
   <script src="../frontend/scripts/schedulesStore.js?v=20261203-schedules-cache-4"></script>
-  <script src="../frontend/scripts/schedules.js?v=20261203-schedules-cache-5"></script>
+  <script src="../frontend/scripts/schedules.js?v=20261203-unsaved-popup"></script>
   <script src="../frontend/scripts/customDropdown.js?v=20261201"></script>
   <script src="../frontend/scripts/timePicker.js?v=20261203-schedules-cache-4"></script>
   <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
