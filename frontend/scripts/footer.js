@@ -11,37 +11,6 @@
 
   const assetBase = script.src.replace(/frontend\/scripts\/footer\.js.*$/, '');
 
-  const PRIMARY_NAV_ICONS = {
-    home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/><path d="M8 21v-6h8v6"/>',
-    builder: '<rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 2v4M16 2v4M3 9h18M8 13h3M13 13h3M8 17h3"/>',
-    plotter: '<path d="M4 20V5M4 20h17"/><path d="m7 16 4-5 3 2 5-7"/><circle cx="7" cy="16" r="1"/><circle cx="11" cy="11" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="19" cy="6" r="1"/>',
-    teams: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1zM16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 4 5v1h-4"/>',
-  };
-
-  function decoratePrimaryNavLink(link) {
-    const href = (link.getAttribute('href') || '').split(/[?#]/, 1)[0];
-    const page = href.split('/').pop().replace(/\.html?$/i, '').toLowerCase();
-    const iconMarkup = PRIMARY_NAV_ICONS[page];
-    if (!iconMarkup || link.querySelector('.primary-nav-icon')) return;
-
-    const label = link.textContent.trim();
-    link.replaceChildren();
-
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    icon.setAttribute('class', 'primary-nav-icon');
-    icon.setAttribute('viewBox', '0 0 24 24');
-    icon.setAttribute('aria-hidden', 'true');
-    icon.setAttribute('focusable', 'false');
-    icon.innerHTML = iconMarkup;
-
-    const text = document.createElement('span');
-    text.className = 'nav-label';
-    text.textContent = label;
-
-    link.append(icon, text);
-    link.setAttribute('aria-label', label);
-  }
-
   function loadStylesheet() {
     if (document.querySelector('link[data-site-footer]')) return;
     const link = document.createElement('link');
@@ -343,10 +312,8 @@
     const desktopNav = document.querySelector('.app-shell-header .nav');
     if (!desktopNav) return;
     const links = [...desktopNav.querySelectorAll('a[href]')];
-    links.forEach(decoratePrimaryNavLink);
     const existingMobileNav = document.querySelector('.mobile-primary-nav');
     if (existingMobileNav) {
-      existingMobileNav.querySelectorAll('a[href]').forEach(decoratePrimaryNavLink);
       // A previously rendered mobile bar still needs the body class that
       // enables its fixed layout and the matching content clearance.
       document.body.classList.add('has-mobile-nav');
