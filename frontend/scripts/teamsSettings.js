@@ -4,6 +4,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var teamSelect = $('settings-team-select');
   var activeTeam = null;
   var teams = [];
+  function setTeamLoading(loading) {
+    $('team-settings-skeleton').hidden = !loading;
+    $('settings-loading-announcement').hidden = !loading;
+    $('main-content').setAttribute('aria-busy', String(loading));
+  }
   var palette = ['#e97b73','#f2a65a','#f4ce5e','#8fbf72','#55a987','#55b8b0','#5ca7d1','#668bd4','#8678cf','#a47ac4','#cf78aa','#d9778b','#8d9ba8','#9b8069','#6f8292','#526174'];
   var chosenMemberColor = palette[0], chosenTeamColor = palette[0];
 
@@ -115,6 +120,7 @@ document.addEventListener('DOMContentLoaded', function () {
     button.appendChild(text);
   }
   function showNoTeams(message) {
+    setTeamLoading(false);
     $('settings-title').textContent = 'Teams';
     $('team-settings-content').hidden = true;
     $('no-teams-message').hidden = false;
@@ -190,6 +196,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   function renderTeam() {
+    setTeamLoading(false);
     $('team-settings-content').hidden = false;
     $('no-teams-message').hidden = true;
     $('settings-title').textContent = activeTeam.name + ' settings';
@@ -369,6 +376,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   (async function init() {
+    setTeamLoading(true);
     try {
       var result = await api('/teams');
       teams = result.teams || [];

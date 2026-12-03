@@ -92,6 +92,12 @@ document.addEventListener('DOMContentLoaded', async function () {
    return item;
   });
  }
+ function setTeamLoading(loading) {
+  $('team-content').setAttribute('aria-busy', String(loading));
+  $('board').setAttribute('aria-busy', String(loading));
+  $('team-loading-announcement').hidden = !loading;
+  if (!loading && !team) $('board').textContent = '';
+ }
  function t(h) { var H = Math.floor(h), p = H >= 12 ? 'PM' : 'AM'; return (H % 12 || 12) + ':' + (h % 1 ? '30' : '00') + ' ' + p; }
  function rng(a, b) { return t(a) + ' – ' + t(b); }
  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -467,12 +473,14 @@ document.addEventListener('DOMContentLoaded', async function () {
   button.title = hasSharedSchedule ? '' : 'Share a personal schedule with this team first.';
  }
  async function refreshTeams(preferredId) {
+  if (!team) setTeamLoading(true);
   try {
    TEAMS = await loadTeams();
    if (!TEAMS.length) {
     team = null;
     sel.textContent = '';
     $('main-content').hidden = false;
+    setTeamLoading(false);
     document.body.classList.add('no-team-mode');
     showStatus('Create a team or join with a code to get started.');
     showNoTeamDialog();
@@ -489,9 +497,11 @@ document.addEventListener('DOMContentLoaded', async function () {
    updateSettingsLink();
    render();
    renderSharedScheduleOptions();
+   setTeamLoading(false);
    showStatus('');
   } catch (error) {
    $('main-content').hidden = false;
+   setTeamLoading(false);
    showStatus(error.message, true);
   }
  }

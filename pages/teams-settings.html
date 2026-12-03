@@ -49,7 +49,7 @@
             </div>
         </header>
 
-        <main class="teams-settings-main" id="main-content">
+        <main class="teams-settings-main" id="main-content" aria-busy="true">
             <div class="teams-settings-page-title">
                 <h1 id="settings-page-title">Schedule Teams Settings</h1>
                 <p>Configure your group settings and permissions</p>
@@ -73,7 +73,36 @@
                     </a>
                 </div>
             </section>
-
+            <p class="sr" id="settings-loading-announcement" role="status">Loading team details…</p>
+            <section class="team-settings-skeleton" id="team-settings-skeleton" aria-hidden="true">
+                <div class="settings-columns">
+                    <div class="settings-column">
+                        <section class="settings-card team-settings-skeleton-card">
+                            <span class="team-settings-skeleton-bar team-settings-skeleton-bar--heading"></span>
+                            <span class="team-settings-skeleton-field"></span>
+                            <span class="team-settings-skeleton-bar team-settings-skeleton-bar--button"></span>
+                        </section>
+                        <section class="settings-card team-settings-skeleton-card">
+                            <span class="team-settings-skeleton-bar team-settings-skeleton-bar--heading"></span>
+                            <span class="team-settings-skeleton-code"></span>
+                            <span class="team-settings-skeleton-bar team-settings-skeleton-bar--button"></span>
+                        </section>
+                    </div>
+                    <div class="settings-column">
+                        <section class="settings-card team-settings-skeleton-card">
+                            <span class="team-settings-skeleton-bar team-settings-skeleton-bar--heading"></span>
+                            <div class="team-settings-skeleton-person"><span class="team-settings-skeleton-avatar"></span><span class="team-settings-skeleton-bar"></span></div>
+                            <div class="team-settings-skeleton-person"><span class="team-settings-skeleton-avatar"></span><span class="team-settings-skeleton-bar team-settings-skeleton-bar--short"></span></div>
+                        </section>
+                        <section class="settings-card team-settings-skeleton-card">
+                            <span class="team-settings-skeleton-bar team-settings-skeleton-bar--heading"></span>
+                            <div class="team-settings-skeleton-person"><span class="team-settings-skeleton-avatar"></span><span class="team-settings-skeleton-bar"></span></div>
+                            <div class="team-settings-skeleton-person"><span class="team-settings-skeleton-avatar"></span><span class="team-settings-skeleton-bar team-settings-skeleton-bar--short"></span></div>
+                            <div class="team-settings-skeleton-person"><span class="team-settings-skeleton-avatar"></span><span class="team-settings-skeleton-bar team-settings-skeleton-bar--medium"></span></div>
+                        </section>
+                    </div>
+                </div>
+            </section>
             <section class="team-settings-content" id="team-settings-content" aria-labelledby="settings-title" hidden>
                 <h2 id="settings-title">Settings</h2>
                 <div class="settings-columns">
