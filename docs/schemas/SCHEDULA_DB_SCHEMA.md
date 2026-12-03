@@ -6,11 +6,7 @@ This is the single reference for Schedula's PostgreSQL schema. See the [database
 
 ## Entity-Relationship Model
 
-**Core physical model:** [open the Schedula database diagram](diagrams/schedula-database.html).
-
-![Schedula core database model](diagrams/schedula-database.svg)
-
-**Mermaid chart:**
+**Core physical model:**
 
 ```mermaid
 erDiagram

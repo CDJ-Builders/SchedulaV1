@@ -145,12 +145,7 @@ The parser and examples live in `frontend/scripts/quickAddParser.js` and
 | Scheduling inference | Render Docker service (`schedula-ml`) | Runs the FastAPI SchedulaML service; the API calls it using `SCHEDULAML_URL` and the shared `SCHEDULAML_API_KEY`. |
 | Database | Neon PostgreSQL | Stores application data. Use the pooled URL for API traffic and the direct URL for setup and migrations. |
 
-**Production topology:** [open the Schedula system architecture](docs/schemas/diagrams/schedula-system.html).
-
-![Schedula system architecture](docs/schemas/diagrams/schedula-system.svg)
-
-**Mermaid chart:**
-
+**Production topology:**
 ```mermaid
 flowchart LR
   browser["Browser<br/>HTML · JS"] -->|HTTPS| vercel["Vercel<br/>Pages · API rewrite"]
@@ -163,11 +158,7 @@ flowchart LR
 
 ## 📂 Project Structure
 
-**High-level map:** [open the standalone diagram](docs/schemas/diagrams/schedula-project-structure.html).
-
-![Schedula project structure](docs/schemas/diagrams/schedula-project-structure.svg)
-
-**Mermaid chart:**
+**High-level map:**
 
 ```mermaid
 flowchart TB

@@ -1,10 +1,6 @@
 ## Quick Add parsing
 
-**Parser pipeline:** [open the Quick Add process diagram](diagrams/quick-add-process.html).
-
-![Quick Add parser process](diagrams/quick-add-process.svg)
-
-**Mermaid chart:**
+**Parser pipeline:**
 
 ```mermaid
 flowchart LR
