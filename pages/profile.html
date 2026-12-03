@@ -8,7 +8,7 @@
   <meta name="description" content="Manage your Schedula profile and scheduling preferences.">
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../frontend/css/theme.css?v=20261202-motion">
-  <link rel="stylesheet" href="../frontend/css/profile.css?v=20261128">
+  <link rel="stylesheet" href="../frontend/css/profile.css?v=20261203-unsaved-bubbles-font-fix">
   <link rel="stylesheet" href="../frontend/css/background.css">
   <link rel="stylesheet" href="../frontend/css/chrome.css" data-schedula-header data-site-footer>
   <link rel="stylesheet" href="../frontend/css/popup.css?v=20261203-review" data-schedula-popup>
@@ -61,8 +61,9 @@
 
       <div class="profile-settings-layout">
         <section class="pf-panel profile-step-panel profile-account-panel" aria-labelledby="account-title">
+                <p class="profile-unsaved-bubble" id="profile-account-unsaved" role="status" hidden>Unsaved changes!</p>
                 <h2 id="account-title">Account</h2>
-                <div class="profile-info-list-col pf-fields">
+                <div class="profile-info-list-col pf-fields is-loading" id="profile-account-fields" aria-busy="true" inert>
                   <label class="profile-info-field-wrapper pf-field">Display name<input id="profile-display-name" type="text" maxlength="50"></label>
                   <label class="profile-info-field-wrapper pf-field">Email<input id="profile-email" type="email" maxlength="254"></label>
                   <div class="profile-password-link-wrapper"><span><a href="forgot-password.html">Change password?</a></span></div>
@@ -76,8 +77,9 @@
         </section>
 
         <section class="profile-carousel" id="profile-carousel" aria-roledescription="carousel" aria-label="Profile preferences">
+          <p class="profile-unsaved-bubble" id="profile-preferences-unsaved" role="status" hidden>Unsaved changes!</p>
           <div class="profile-viewport">
-            <div class="profile-slides" id="profile-preferences">
+            <div class="profile-slides is-loading" id="profile-preferences" aria-busy="true" inert>
 
             <section class="profile-slide active" data-profile-slide="0" aria-labelledby="rhythm-title">
               <div class="pf-panel profile-step-panel">
@@ -134,7 +136,7 @@
           </div>
           <div class="profile-carousel-actions">
             <button class="profile-nav-arrow" id="profile-back-btn" type="button" aria-label="Previous page" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg></button>
-            <button id="save-preferences-btn" class="btn-primary btn-save profile-save-preferences" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /></svg>Save Preferences</button>
+            <button id="save-preferences-btn" class="btn-primary btn-save profile-save-preferences" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /></svg>Save Preferences</button>
             <button class="profile-nav-arrow" id="profile-next-btn" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
           </div>
         </section>
@@ -151,7 +153,7 @@
   <script src="../frontend/scripts/footer.js?v=20261203-review-feedback-popup"></script>
   <script src="../frontend/scripts/auth.js?v=20261203-session-cache"></script>
   <script src="../frontend/scripts/preferences.js"></script>
-  <script src="../frontend/scripts/profile.js?v=20261203-session-cache"></script>
+  <script src="../frontend/scripts/profile.js?v=20261203-unsaved-bubbles-right"></script>
   <script src="../frontend/scripts/customDropdown.js"></script>
   <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>

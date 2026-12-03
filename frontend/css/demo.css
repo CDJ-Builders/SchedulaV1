@@ -10,6 +10,7 @@
   align-self: center;
   font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+  animation: heroFadeIn .8s cubic-bezier(.22, .61, .36, 1) .25s both;
 }
 
 .demo-header {

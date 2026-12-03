@@ -709,7 +709,7 @@ html {
     .day:first-child .lane { border-radius: 14px 14px 0 0; }
     .day:last-child .lane { border-radius: 0 0 14px 14px; }
   }
-  @media (prefers-reduced-motion: reduce) { .block, .landing-copy, .schedule-demo { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .block, .landing-copy, .schedule-demo, .demo-section { animation: none; } }
 
 /* ─── Premium Light Mode Polishes for Landing ─── */
 

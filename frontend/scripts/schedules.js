@@ -374,7 +374,6 @@ async function runQuickAdd() {
       if (index < 0) return;
       events.splice(index, 1);
       renderEvents();
-      setMessage(`Removed “${candidate.title}”${parsed.weekday ? ` from ${parsed.weekday}` : ''}. Save the schedule to sync the change.`);
     };
     const message = `Remove “${candidate.title}”${parsed.weekday ? ` from ${parsed.weekday}` : ''}? Save the schedule to sync this change.`;
     quickAddDialog.close();
@@ -710,18 +709,46 @@ function hasUnsavedWeeklyBlocks() {
   return JSON.stringify(events) !== JSON.stringify(savedBlocks);
 }
 
+function hasUnsavedBuilderChanges() {
+  const savedSchedule = schedules.find(schedule => schedule.id === activeScheduleId);
+  const savedTitle = activeScheduleId === 'new' ? 'My schedule' : savedSchedule?.title || '';
+  return hasUnsavedWeeklyBlocks()
+    || scheduleNameInput.value.trim() !== savedTitle.trim()
+    || blockFormInputIds.some(id => document.getElementById(id)?.value.trim())
+    || quickAddInput.value.trim()
+    || smartScheduleTitle.value.trim()
+    || editingBlockIndex !== null;
+}
+
 function updateUnsavedBlocksTip() {
   if (unsavedBlocksTip) unsavedBlocksTip.hidden = !hasUnsavedWeeklyBlocks();
 }
 
-let allowUnsavedNavigation = false;
 let unsavedNavigationPromptOpen = false;
+const unsavedNavigationDialog = document.getElementById('builder-unsaved-dialog');
+let pendingUnsavedLeave = null;
+
+document.getElementById('builder-unsaved-stay').addEventListener('click', () => {
+  unsavedNavigationDialog.close();
+  pendingUnsavedLeave = null;
+  unsavedNavigationPromptOpen = false;
+});
+document.getElementById('builder-unsaved-leave').addEventListener('click', () => {
+  const leave = pendingUnsavedLeave;
+  pendingUnsavedLeave = null;
+  unsavedNavigationDialog.close();
+  leave?.();
+});
+unsavedNavigationDialog.addEventListener('cancel', () => {
+  pendingUnsavedLeave = null;
+  unsavedNavigationPromptOpen = false;
+});
 
 document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest?.('a[href]');
   if (!link || link.target && link.target !== '_self' || link.hasAttribute('download')) return;
-  if (!hasUnsavedWeeklyBlocks()) return;
+  if (!hasUnsavedBuilderChanges()) return;
 
   const destination = new URL(link.href, window.location.href);
   const current = new URL(window.location.href);
@@ -735,17 +762,15 @@ document.addEventListener('click', event => {
   unsavedNavigationPromptOpen = true;
 
   const leaveBuilder = () => {
-    allowUnsavedNavigation = true;
     window.location.assign(destination.href);
   };
   const stayInBuilder = () => { unsavedNavigationPromptOpen = false; };
-  const reminder = 'You have unsaved weekly blocks. Save your schedule before leaving. If you leave now, your changes will be lost.';
+  const reminder = 'You have unsaved builder changes. Save your schedule before leaving. If you leave now, your changes will be lost.';
   if (typeof window.confirmPopup === 'function') {
-    window.confirmPopup(reminder, leaveBuilder, stayInBuilder, 'Unsaved weekly blocks', 'warning');
-  } else if (window.confirm(reminder)) {
-    leaveBuilder();
+    window.confirmPopup(reminder, leaveBuilder, stayInBuilder, 'Unsaved builder changes', 'warning');
   } else {
-    stayInBuilder();
+    pendingUnsavedLeave = leaveBuilder;
+    unsavedNavigationDialog.showModal();
   }
 }, true);
 
