@@ -4,11 +4,20 @@
     {
       "source": "/api/:path*",
       "destination": "https://schedula-api-q0vu.onrender.com/api/:path*"
+    },
+    {
+      "source": "/schedula/:path*",
+      "destination": "/:path*"
     }
   ],
   "redirects": [
     {
       "source": "/",
+      "destination": "/schedula/index.html",
+      "permanent": false
+    },
+    {
+      "source": "/schedula",
       "destination": "/schedula/index.html",
       "permanent": false
     }
@@ -17,31 +26,16 @@
     {
       "source": "/(.*)",
       "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
-        }
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
       ]
     },
     {
       "source": "/admin/(.*)",
       "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
+        { "key": "Cache-Control", "value": "no-store" },
+        { "key": "X-Frame-Options", "value": "DENY" },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; base-uri 'self'; connect-src 'self'; font-src 'self' https://fonts.gstatic.com; form-action 'self'; frame-ancestors 'none'; img-src 'self' data:; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"
