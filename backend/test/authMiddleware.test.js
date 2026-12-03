@@ -106,3 +106,13 @@ test('authenticateToken returns 500 Unable to verify session when query throws',
   assert.equal(res.statusCode, 500);
   assert.deepEqual(res.body, { error: 'Unable to verify session' });
 });
+
+test('authenticateToken blocks legacy accounts until they attest, while confirmation routes can opt through', async () => {
+  const verify = (_token, _secret, cb) => cb(null, { user_id: 'u1', session_id: 's1' });
+  const query = async () => ({ rows: [{ valid: true, age_attested: false }] });
+  const locked = await runMiddleware(createAuthenticateToken({ secret: 'test-secret', verify, query }), makeReq('Bearer token'));
+  assert.equal(locked.res.statusCode, 403);
+  assert.equal(locked.res.body.requiresAgeAttestation, true);
+  const confirmation = await runMiddleware(createAuthenticateToken({ secret: 'test-secret', verify, query, allowUnattested: true }), makeReq('Bearer token'));
+  assert.equal(confirmation.nextCalled, true);
+});

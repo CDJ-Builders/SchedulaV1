@@ -576,6 +576,28 @@ CREATE TABLE reviews (
 CREATE INDEX idx_reviews_created_at ON reviews (created_at DESC);
 CREATE INDEX idx_reviews_user_id ON reviews (user_id);
 
+-- Schema changes from 021_age_attestation.up.sql
+ALTER TABLE users ADD COLUMN IF NOT EXISTS age_attested_at TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS terms_version TEXT;
+ALTER TABLE pending_signups ADD COLUMN IF NOT EXISTS age_attested_at TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS terms_version TEXT;
+
+-- Schema changes from 022_api_access_log.up.sql
+CREATE TABLE api_access_log (
+  id BIGSERIAL PRIMARY KEY,
+  request_id UUID,
+  actor_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  actor_role TEXT,
+  method TEXT NOT NULL,
+  route TEXT NOT NULL,
+  status_code SMALLINT NOT NULL,
+  duration_ms INTEGER,
+  ip TEXT,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_api_access_created_at ON api_access_log (created_at DESC);
+CREATE INDEX idx_api_access_actor ON api_access_log (actor_id, created_at DESC);
+CREATE INDEX idx_api_access_route ON api_access_log (route, created_at DESC);
+
 -- The preference backup in migration 003 is upgrade-only; it is not part of the final schema.
 DROP TABLE IF EXISTS preferences_backup;
 
@@ -625,5 +647,9 @@ INSERT INTO schema_migrations (version, name, checksum) VALUES ('018', '018_sche
 INSERT INTO schema_migrations (version, name, checksum) VALUES ('019', '019_team_block_colors.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
 
 INSERT INTO schema_migrations (version, name, checksum) VALUES ('020', '020_create_reviews.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
+
+INSERT INTO schema_migrations (version, name, checksum) VALUES ('021', '021_age_attestation.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
+
+INSERT INTO schema_migrations (version, name, checksum) VALUES ('022', '022_api_access_log.up.sql', NULL) ON CONFLICT (version) DO NOTHING;
 
 COMMIT;

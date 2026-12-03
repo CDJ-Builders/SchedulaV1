@@ -376,7 +376,7 @@ h1, h2, h3, h4 {
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: rgba(42, 18, 69, .45);
+  color: #5b4778;
   font-weight: 500;
 }
 

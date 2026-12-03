@@ -12,7 +12,7 @@
   const MODALITIES = ['onsite', 'online'];
   const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-  const EXCELJS_CDN_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  const EXCELJS_LOCAL_URL = new URL('../vendor/exceljs.min.js', document.currentScript.src).href;
   let excelJsPromise = null;
 
   function ensureExcelJs() {
@@ -20,7 +20,7 @@
     if (!excelJsPromise) {
       excelJsPromise = new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = EXCELJS_CDN_URL;
+        script.src = EXCELJS_LOCAL_URL;
         script.async = true;
         script.onload = () => {
           if (window.ExcelJS) resolve(window.ExcelJS);

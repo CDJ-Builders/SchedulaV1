@@ -45,6 +45,8 @@ services:
         value: "90000"
       - key: TRUST_PROXY           # Vercel rewrite + Render proxy; verify by logging req.ip
         value: "2"
+      - key: ADMIN_AUDIT_RETENTION_DAYS
+        value: "180"
       - key: ADMIN_ORIGIN          # e.g. https://schedula.vercel.app
         sync: false
       - key: SMTP_HOST

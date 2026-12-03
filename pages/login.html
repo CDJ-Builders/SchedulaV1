@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Schedula | Login</title>
   <meta name="description" content="Log in to Schedula to continue planning and sharing your schedules.">
+  <link rel="preload" href="../frontend/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/png" href="../favicon.png">
   <link rel="stylesheet" href="../frontend/css/main.css">
   <link rel="stylesheet" href="../frontend/css/theme.css?v=20261202-motion">
@@ -25,8 +26,7 @@
     </a>
     <nav class="auth-nav header-tools" aria-label="Account navigation">
       <button class="theme-toggle auth-theme-btn" type="button" aria-label="Toggle theme"></button>
-      <button class="auth-back-btn" id="close-login-btn" type="button" aria-label="Back to home"
-        onclick="window.location.href='../index.html'">Back</button>
+      <a class="auth-back-btn" id="close-login-btn" href="../index.html" aria-label="Back to home">Back</a>
     </nav>
   </header>
 
@@ -80,7 +80,7 @@
   <script src="../frontend/scripts/background.js"></script>
   <script src="../frontend/scripts/header.js"></script>
   <script src="../frontend/scripts/footer.js?v=20261203-review-feedback-popup"></script>
-  <script src="../frontend/scripts/auth.js?v=20261203-session-cache" defer></script>
+  <script src="../frontend/scripts/auth.js?v=20261204-login-fix" defer></script>
   <script src="../frontend/scripts/inputLimits.js?v=20261202"></script>
 </body>
 </html>

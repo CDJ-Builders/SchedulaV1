@@ -37,9 +37,9 @@ The implementation defaults are:
 
 - Request metrics: 30 days (`ADMIN_METRICS_RETENTION_DAYS`).
 - Error diagnostics: 14 days (`ADMIN_ERROR_RETENTION_DAYS`).
-- Admin audit: 365 days (`ADMIN_AUDIT_RETENTION_DAYS`).
+- Admin audit and API access logs: 180 days (`ADMIN_AUDIT_RETENTION_DAYS`).
 
-Values may be set from 1 to 3650 days. A daily retention job prunes records and writes a system audit event. Super admins can run pruning on demand after password re-entry. Audit records reject update/delete; a transaction-local database setting permits deletion only through the retention transaction. Logs omit request bodies and user IDs; messages redact emails and credential patterns. Audit before/after payloads recursively omit password, token, secret, authorization, cookie, hash, credential, and API-key fields.
+Values may be set from 1 to 3650 days. A daily retention job prunes records and writes a system audit event. Super admins can run pruning on demand after password re-entry. Audit records reject update/delete; a transaction-local database setting permits deletion only through the retention transaction. Request metrics and error diagnostics omit request bodies and user IDs; API access logs store actor ID and role plus route, status, IP, and user-agent, but no body, query, or tokens. Access-log IP and user-agent are restricted to developer and super-admin roles. Error messages redact emails and credential patterns. Audit before/after payloads recursively omit password, token, secret, authorization, cookie, hash, credential, and API-key fields.
 
 These are implementation defaults based on the project direction and must be reviewed against production operator/legal retention requirements before launch. Keep backup and provider-level retention consistent with this policy.
 
@@ -149,7 +149,7 @@ There is no existing retention policy for admin audit, error, request-metric, or
 
 - Exact production static hosting mode and how `/admin` can be server-protected if static hosting is external.
 - Whether the production PostgreSQL provider enables extensions and permissions required by current migrations and future diagnostics.
-- Whether production operator/legal requirements accept the implemented 30-day metrics, 14-day error, and 365-day audit retention defaults.
+- Whether production operator/legal requirements accept the implemented 30-day metrics, 14-day error, and 180-day audit retention defaults.
 - Which future resource, if any, can pass field-level review for general-data CRUD without exposing personal or team data.
 
 ## Implementation follow-up
@@ -158,6 +158,6 @@ The bullets above are the Phase 0 snapshot. Product confirmed no external migrat
 
 Generic admin CRUD is disabled because the current database has no general operational resource that does not contain personal or team data. The admin UI/API expose aggregate reporting, health, diagnostics, audit, role access management, maintenance operations, and an audited read-only user configuration inspector. The inspector lists all accounts with UIDs and counts, and can show each account's profile, preferences, owner-only personal schedules, and saved schedule context. It does not count or display schedule entries. Team/group data and authentication secrets are excluded.
 
-Retention defaults are now defined as request metrics 30 days, errors 14 days, and audit 365 days. A daily database-coordinated job prunes records; these durations still need operator/legal review for the production deployment. The repository has no self-hosted Bricolage font asset, so the admin CSS uses the existing family name with a generic sans-serif fallback until that asset is supplied.
+Retention defaults are now defined as request metrics 30 days, errors 14 days, and audit 180 days. A daily database-coordinated job prunes records; these durations still need operator/legal review for the production deployment. The repository has no self-hosted Bricolage font asset, so the admin CSS uses the existing family name with a generic sans-serif fallback until that asset is supplied.
 
 Remaining deployment checks: set `ADMIN_ORIGIN` (and `ADMIN_API_ORIGIN` for separate origins), verify provider extension/catalog permissions and TLS settings, configure trusted proxy hops before using `ADMIN_IP_ALLOWLIST`, provide `APP_COMMIT`, and review retention durations/backups. Because existing auth stores bearer tokens in browser `localStorage`, the static `/admin` shell is client-guarded and contains no private data; every admin API request is server-authorized. A hard HTTP 403 for the HTML document itself requires auth information the current browser navigation does not send.

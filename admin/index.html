@@ -38,6 +38,7 @@
         <button class="key sm admin-nav-key" type="button" data-view="users">Users</button>
         <button class="key sm admin-nav-key" type="button" data-view="health">Health</button>
         <button class="key sm admin-nav-key" type="button" data-view="audit">Audit log</button>
+        <button class="key sm admin-nav-key" type="button" data-view="access-log">API access</button>
         <button class="key sm admin-nav-key" type="button" data-view="errors">Error log</button>
         <p class="admin-scope-note">User configuration is read-only and audited. Team records and authentication secrets
           stay excluded.</p>
@@ -49,7 +50,6 @@
         <section class="admin-view" data-panel="dashboard" hidden>
           <div class="admin-page-heading">
             <div>
-              <p class="eyebrow">Operations</p>
               <h1>Dashboard</h1>
               <p class="admin-subtitle">System health and aggregate usage at a glance.</p>
             </div>
@@ -130,7 +130,6 @@
         <section class="admin-view" data-panel="users" hidden>
           <div class="admin-page-heading">
             <div>
-              <p class="eyebrow">Accounts</p>
               <h1>Users</h1>
               <p class="admin-subtitle">User IDs and configured personal data, available to elevated admins as an
                 audited read-only view.</p>
@@ -154,7 +153,6 @@
         <section class="admin-view" data-panel="health" hidden>
           <div class="admin-page-heading">
             <div>
-              <p class="eyebrow">System</p>
               <h1>Health</h1>
               <p class="admin-subtitle">Provider diagnostics may be limited by PostgreSQL permissions.</p>
             </div><button id="refresh-health" class="key lav" type="button">Refresh health</button>
@@ -185,7 +183,6 @@
         <section class="admin-view" data-panel="audit" hidden>
           <div class="admin-page-heading">
             <div>
-              <p class="eyebrow">Security</p>
               <h1>Audit log</h1>
               <p class="admin-subtitle">Append-only record of admin changes.</p>
             </div><button id="refresh-audit" class="key" type="button">Refresh</button>
@@ -201,10 +198,15 @@
           </section>
         </section>
 
+
+        <section class="admin-view" data-panel="access-log" hidden>
+          <div class="admin-page-heading"><div><h1>API access</h1><p class="admin-subtitle">Request metadata only; bodies, query strings, and tokens are never recorded.</p></div><button id="refresh-access-log" class="key" type="button">Refresh</button></div>
+          <section class="card admin-panel"><div class="admin-filter-row"><label>Actor ID<input id="access-actor" class="well" maxlength="36" placeholder="Optional UUID"></label><label>Route<input id="access-route" class="well" maxlength="256" placeholder="Normalized route"></label><label>Status<input id="access-status" class="well" maxlength="3" inputmode="numeric" placeholder="200"></label><label>From<input id="access-from" class="well" type="date"></label><label>To<input id="access-to" class="well" type="date"></label><button id="filter-access-log" class="key lav" type="button">Apply filters</button></div><div id="access-log-table"></div></section>
+        </section>
+
         <section class="admin-view" data-panel="errors" hidden>
           <div class="admin-page-heading">
             <div>
-              <p class="eyebrow">Diagnostics</p>
               <h1>Error log</h1>
               <p class="admin-subtitle">No request body or user ID is stored in these records.</p>
             </div><button id="refresh-errors" class="key" type="button">Refresh</button>

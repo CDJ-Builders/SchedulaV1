@@ -123,7 +123,7 @@ h1 span {
   --auth-heading: #2a1245;
   --auth-muted: #5b4778;
   --auth-plum: #2a1245;
-  --auth-accent: #8b5cf6;
+  --auth-accent: #7c3aed;
   overflow-x: hidden;
 }
 
@@ -565,7 +565,7 @@ h1 span {
 
 .auth-page .field input::placeholder {
   color: var(--auth-muted);
-  opacity: .75;
+  opacity: 1;
 }
 
 .auth-page .field input:focus {
@@ -644,7 +644,7 @@ h1 span {
 }
 
 .auth-page .link-button.accent {
-  color: var(--auth-accent);
+  color: var(--purple);
 }
 
 .auth-page .close-btn {

@@ -12,6 +12,7 @@ const env = require('./config/env');
 const { initDB } = require('./config/database');
 const requestId = require('./middleware/requestId');
 const requestMetrics = require('./middleware/metrics');
+const accessLog = require('./middleware/accessLog');
 const { startRetentionJob } = require('./services/retentionService');
 const adminNetworkGuard = require('./middleware/adminNetworkGuard');
 const adminPageHelmet = helmet({
@@ -21,13 +22,13 @@ const adminPageHelmet = helmet({
       defaultSrc: ["'self'"],
       baseUri: ["'self'"],
       connectSrc: ["'self'", ...(env.ADMIN_API_ORIGIN ? [env.ADMIN_API_ORIGIN] : [])],
-      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      fontSrc: ["'self'"],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
       imgSrc: ["'self'", 'data:'],
       objectSrc: ["'none'"],
       scriptSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com']
+      styleSrc: ["'self'", "'unsafe-inline'"]
     }
   }
 });
@@ -53,6 +54,7 @@ app.use((req, res, next) => {
 // Assign IDs before rate limiting so throttled responses can be traced.
 app.use(requestId);
 app.use(requestMetrics);
+app.use(accessLog);
 
 // 3. Rate limiting (Global, per IP for /api)
 const limiter = rateLimit({

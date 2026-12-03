@@ -13,7 +13,7 @@
       function greet() {
         var name = (nameEl && nameEl.textContent.trim()) || 'User';
         var hour = new Date().getHours();
-        periodEl.textContent = (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening') + ',';
+        periodEl.textContent = (hour < 12 ? 'Good Morning' : hour < 18 ? 'Good Afternoon' : 'Good Evening') + ',';
         whoEl.textContent = name;
       }
 
