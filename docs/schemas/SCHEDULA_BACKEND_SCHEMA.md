@@ -8,11 +8,7 @@ The backend is built with Node.js/Express and connects to PostgreSQL using param
 
 The backend separates transport, security, and persistence into clear architectural layers:
 
-**Runtime topology:** [open the Schedula system architecture](diagrams/schedula-system.html).
-
-![Schedula runtime architecture](diagrams/schedula-system.svg)
-
-**Mermaid chart:**
+**Runtime topology:**
 
 ```mermaid
 flowchart LR

@@ -1,8 +1,10 @@
 # Schedula: Build Your Daily Blocks
 
-[![Build Status](https://img.shields.io/badge/Status-v1.17%20Public%20Release-violet.svg)](#sprint-planning--agile-scrum)
+[![Build Status](https://img.shields.io/badge/Status-v1.17.0%20Public%20Release-violet.svg)](#sprint-planning--agile-scrum)
 [![Stack](https://img.shields.io/badge/Stack-Node.js%20%7C%20FastAPI%20%7C%20PostgreSQL%20%7C%20Vanilla%20JS-blue.svg)](#technology-stack)
 [![ML Engine](https://img.shields.io/badge/SchedulaML-v1.1.0-green.svg)](#technology-stack)
+
+![Schedula Banner](docs/Schedula.png)
 
 **Schedula** is a student-first, collaborative academic and professional scheduling platform that combines smart availability detection, preference-aware conflict resolution, visual timetable customization, and intelligent recommendation modeling. Designed to eliminate spreadsheet friction and solve complex course and meeting coordination problems, Schedula empowers individual students and collaborative teams to plan their semesters and projects seamlessly.
 
@@ -34,7 +36,7 @@ Maintenance
 
 ## 📋 Product Backlog & Feature Breakdown
 
-### Core Features
+### Schedula Version 1 Core Features
 | Feature | Description & User Story | Status |
 | :--- | :--- | :---: |
 | **1: Smart Scheduling** | *Preference & Availability Detection:* Detects unavailable time ranges (`availability_blocks`), manages conflict detection via GiST ranges, and generates ML-powered slot recommendations via SchedulaML. | **Done** |
@@ -42,11 +44,34 @@ Maintenance
 | **3: Schedule Visualization & Export** | Clean calendar grid, interactive block builder, customizable color palettes, Excel import/export (`scheduleExcel.js`), and high-resolution PNG/PDF export capabilities. | **Done** |
 | **4: Authentication** | Secure user registration with email verification, encrypted passwords via Blowfish `crypt()`, JWT session handling with idle timeout, and email PIN password resets. | **Done** |
 | **5: Authorization & Admin Console** | Role-based access control (`user`, `developer`, `super_admin`), step-up auth, audit logging, error diagnostics, and the dedicated Admin Console (`admin/`). | **Done** |
-
-### Secondary Features
-| Feature | Description | Status |
-| :--- | :--- | :---: |
 | **6: Enhanced UI/UX** | Responsive layouts, accessible forms, tactile skeuomorphic & glassmorphic design system, and smooth CSS transitions. | **Done** |
+
+### Schedula Version 2 Product Backlog
+<table>
+  <thead>
+    <tr><th>Feature</th><th>Backlog item</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><th rowspan="2">SchedulaML / Smart Scheduling</th><td> Optimized model</td><td>Planned</td></tr>
+    <tr><td> Learn from user decisions to improve optimal schedule predictions</td><td>Planned</td></tr>
+    <tr><th rowspan="3">Smart Deadlines</th><td> Personal deadlines users can set ahead of actual deadlines</td><td>Planned</td></tr>
+    <tr><td> Reminders before set deadlines</td><td>Planned</td></tr>
+    <tr><td> Meeting reminders</td><td>Planned</td></tr>
+    <tr><th rowspan="2">Streak System</th><td> Show consistency streaks for meeting deadlines</td><td>Planned</td></tr>
+    <tr><td> Consistency leaderboards for performance monitoring</td><td>Planned</td></tr>
+    <tr><th rowspan="3">Schedule Management</th><td> Create and manage reusable schedule templates</td><td>Planned</td></tr>
+    <tr><td> Import schedules from images</td><td>Planned</td></tr>
+    <tr><td> Add user ID to Teams</td><td>Planned</td></tr>
+    <tr><th rowspan="3">Schedule Visualization</th><td> Copy schedule links to share within the system</td><td>Planned</td></tr>
+    <tr><td> Wallpaper exports</td><td>Planned</td></tr>
+    <tr><td> Canva API export</td><td>Planned</td></tr>
+    <tr><th rowspan="3">UI/UX</th><td> Improve icons</td><td>Planned</td></tr>
+    <tr><td> Figma MCP integration</td><td>Planned</td></tr>
+    <tr><td> Migrate frontend to React + Vite</td><td>Planned</td></tr>
+    <tr><th>Backend</th><td> Rust</td><td>Planned</td></tr>
+    <tr><th>Progressive Web App Deployment</th><td> Deploy Schedula as a progressive web app</td><td>Planned</td></tr>
+  </tbody>
+</table>
 
 ## User Reviews
 
@@ -120,12 +145,7 @@ The parser and examples live in `frontend/scripts/quickAddParser.js` and
 | Scheduling inference | Render Docker service (`schedula-ml`) | Runs the FastAPI SchedulaML service; the API calls it using `SCHEDULAML_URL` and the shared `SCHEDULAML_API_KEY`. |
 | Database | Neon PostgreSQL | Stores application data. Use the pooled URL for API traffic and the direct URL for setup and migrations. |
 
-**Production topology:** [open the Schedula system architecture](docs/schemas/diagrams/schedula-system.html).
-
-![Schedula system architecture](docs/schemas/diagrams/schedula-system.svg)
-
-**Mermaid chart:**
-
+**Production topology:**
 ```mermaid
 flowchart LR
   browser["Browser<br/>HTML · JS"] -->|HTTPS| vercel["Vercel<br/>Pages · API rewrite"]
@@ -138,11 +158,7 @@ flowchart LR
 
 ## 📂 Project Structure
 
-**High-level map:** [open the standalone diagram](docs/schemas/diagrams/schedula-project-structure.html).
-
-![Schedula project structure](docs/schemas/diagrams/schedula-project-structure.svg)
-
-**Mermaid chart:**
+**High-level map:**
 
 ```mermaid
 flowchart TB
@@ -241,6 +257,9 @@ schedula/
 - **Human Verification:** All generated code and architecture designs underwent rigorous review, refactoring, and local runtime verification by the development team.
 - **Data Privacy:** User schedules, preferences, and availability data are kept private, scoped to authorized users, and stored securely.
 
+## Privacy and Tracking
+Do not add analytics, session replay, heatmaps, or third-party error-reporting services (including Sentry, Hotjar, Clarity, LogRocket, FullStory, PostHog, or GA) without first reviewing the Privacy Policy and getting team approval. All browser fonts, scripts, and models must be served from this site.
+
 ---
 
 ## 🚀 Getting Started
@@ -255,10 +274,8 @@ docker compose --profile tools run --rm db-setup
 
 - The API is available at `http://localhost:3001` by default. Compose maps Postgres to `localhost:5433` and keeps SchedulaML private on its internal network. After schema changes, run `docker compose --profile tools run --rm db-migrate`.
 - Set `LOCAL_DEV_MODE=true` in the root `.env` before starting the API to enable a local signup test flow. On the login page, leave both fields blank and click **Log in** to open signup with a generated normal-user account. Complete the standard signup, enter the locally displayed verification PIN, and continue through onboarding; the account keeps the default `user` role and does not receive admin access. SMTP is disabled and verification PINs are shown in the signup UI. The setting is forcibly disabled when `NODE_ENV=production`.
+
 ---
 
 *© 2026 CDJ Builders (De La Salle University - Dasmarinas)*
 
-## Privacy and tracking
-
-Do not add analytics, session replay, heatmaps, or third-party error-reporting services (including Sentry, Hotjar, Clarity, LogRocket, FullStory, PostHog, or GA) without first reviewing the Privacy Policy and getting team approval. All browser fonts, scripts, and models must be served from this site.

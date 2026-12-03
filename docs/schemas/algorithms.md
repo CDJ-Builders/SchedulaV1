@@ -4,9 +4,7 @@
 > Big-O running time complexity for the three core scheduling algorithms in
 > Schedula, grounded in the latest `main` branch.
 
-**Operational views:** [SchedulaML pipeline](diagrams/schedulaml-pipeline.html) · [Quick Add parser](diagrams/quick-add-process.html).
-
-![SchedulaML recommendation pipeline](diagrams/schedulaml-pipeline.svg)
+**SchedulaML Recommendation Pipeline**
 
 **Mermaid chart:**
 
@@ -20,10 +18,7 @@ flowchart LR
   guards["Fail closed: dated-event 503, invalid modality, or model failure<br/>No silent fallback; recheck every returned slot"] -.->|guard| ml
 ```
 
-![Quick Add parser process](diagrams/quick-add-process.svg)
-
-**Mermaid chart:**
-
+**Quick Add parser process**
 ```mermaid
 flowchart LR
   input["01 · User text<br/>English · Taglish"] --> intent["02 · Intent<br/>add · cancel · find"]

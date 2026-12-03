@@ -1,10 +1,6 @@
 # SchedulaML Feature Contract
 
-**Data transformation pipeline:** [open the SchedulaML process diagram](diagrams/schedulaml-pipeline.html).
-
-![SchedulaML normalized data pipeline](diagrams/schedulaml-pipeline.svg)
-
-**Mermaid chart:**
+**Data transformation pipeline:**
 
 ```mermaid
 flowchart LR

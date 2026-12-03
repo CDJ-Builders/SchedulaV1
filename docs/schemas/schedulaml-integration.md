@@ -4,11 +4,7 @@ This is the current operational reference. The [integration plan](../plans/SCHED
 
 ## Architecture
 
-**Recommendation pipeline:** [open the SchedulaML process diagram](diagrams/schedulaml-pipeline.html).
-
-![SchedulaML recommendation pipeline](diagrams/schedulaml-pipeline.svg)
-
-**Mermaid chart:**
+**Recommendation pipeline:**
 
 ```mermaid
 flowchart LR
