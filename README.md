@@ -75,7 +75,7 @@ Maintenance
 - [ ] **Backend**
   - [ ] Rust
 - [ ] **Progressive Web App Deployment**
-<details>
+</details>
 
 ## User Reviews
 
