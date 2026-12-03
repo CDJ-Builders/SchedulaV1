@@ -1,6 +1,6 @@
 # Schedula: Build Your Daily Blocks
 
-[![Build Status](https://img.shields.io/badge/Status-v1.17%20Public%20Release-violet.svg)](#sprint-planning--agile-scrum)
+[![Build Status](https://img.shields.io/badge/Status-v1.17.0%20Public%20Release-violet.svg)](#sprint-planning--agile-scrum)
 [![Stack](https://img.shields.io/badge/Stack-Node.js%20%7C%20FastAPI%20%7C%20PostgreSQL%20%7C%20Vanilla%20JS-blue.svg)](#technology-stack)
 [![ML Engine](https://img.shields.io/badge/SchedulaML-v1.1.0-green.svg)](#technology-stack)
 
@@ -47,26 +47,32 @@ Maintenance
 | **6: Enhanced UI/UX** | Responsive layouts, accessible forms, tactile skeuomorphic & glassmorphic design system, and smooth CSS transitions. | **Done** |
 
 ### Schedula Version 2 Product Backlog
-| Feature | Backlog item | Status |
-| :--- | :--- | :---: |
-| **SchedulaML / Smart Scheduling** | [ ] Optimized model | **Planned** |
-| **SchedulaML / Smart Scheduling** | [ ] Learn from user decisions to improve optimal schedule predictions | **Planned** |
-| **Smart Deadlines** | [ ] Personal deadlines users can set ahead of actual deadlines | **Planned** |
-| **Smart Deadlines** | [ ] Reminders before set deadlines | **Planned** |
-| **Smart Deadlines** | [ ] Meeting reminders | **Planned** |
-| **Streak System** | [ ] Show consistency streaks for meeting deadlines | **Planned** |
-| **Streak System** | [ ] Consistency leaderboards for performance monitoring | **Planned** |
-| **Schedule Management** | [ ] Create and manage reusable schedule templates | **Planned** |
-| **Schedule Management** | [ ] Import schedules from images | **Planned** |
-| **Schedule Management** | [ ] Add user ID to Teams | **Planned** |
-| **Schedule Visualization** | [ ] Copy schedule links to share within the system | **Planned** |
-| **Schedule Visualization** | [ ] Wallpaper exports | **Planned** |
-| **Schedule Visualization** | [ ] Canva API export | **Planned** |
-| **UI/UX** | [ ] Improve icons | **Planned** |
-| **UI/UX** | [ ] Figma MCP integration | **Planned** |
-| **UI/UX** | [ ] Migrate frontend to React + Vite | **Planned** |
-| **Backend** | [ ] Rust | **Planned** |
-| **Progressive Web App Deployment** | [ ] Deploy Schedula as a progressive web app | **Planned** |
+<table>
+  <thead>
+    <tr><th>Feature</th><th>Backlog item</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><th rowspan="2">SchedulaML / Smart Scheduling</th><td> Optimized model</td><td>Planned</td></tr>
+    <tr><td> Learn from user decisions to improve optimal schedule predictions</td><td>Planned</td></tr>
+    <tr><th rowspan="3">Smart Deadlines</th><td> Personal deadlines users can set ahead of actual deadlines</td><td>Planned</td></tr>
+    <tr><td> Reminders before set deadlines</td><td>Planned</td></tr>
+    <tr><td> Meeting reminders</td><td>Planned</td></tr>
+    <tr><th rowspan="2">Streak System</th><td> Show consistency streaks for meeting deadlines</td><td>Planned</td></tr>
+    <tr><td> Consistency leaderboards for performance monitoring</td><td>Planned</td></tr>
+    <tr><th rowspan="3">Schedule Management</th><td> Create and manage reusable schedule templates</td><td>Planned</td></tr>
+    <tr><td> Import schedules from images</td><td>Planned</td></tr>
+    <tr><td> Add user ID to Teams</td><td>Planned</td></tr>
+    <tr><th rowspan="3">Schedule Visualization</th><td> Copy schedule links to share within the system</td><td>Planned</td></tr>
+    <tr><td> Wallpaper exports</td><td>Planned</td></tr>
+    <tr><td> Canva API export</td><td>Planned</td></tr>
+    <tr><th rowspan="3">UI/UX</th><td> Improve icons</td><td>Planned</td></tr>
+    <tr><td> Figma MCP integration</td><td>Planned</td></tr>
+    <tr><td> Migrate frontend to React + Vite</td><td>Planned</td></tr>
+    <tr><th>Backend</th><td> Rust</td><td>Planned</td></tr>
+    <tr><th>Progressive Web App Deployment</th><td> Deploy Schedula as a progressive web app</td><td>Planned</td></tr>
+  </tbody>
+</table>
+
 ## User Reviews
 
 Signed-in users can submit feedback through the **Leave a Review** control in the site footer. The authenticated `POST /api/reviews` endpoint accepts a trimmed `content` string of 1–600 Unicode characters and returns `201` with the review ID and creation time. Requests are limited to three submissions per user per hour. Reviews are stored as pending in the `reviews` table; there is currently no public review display or moderation page.
@@ -260,6 +266,9 @@ schedula/
 - **Human Verification:** All generated code and architecture designs underwent rigorous review, refactoring, and local runtime verification by the development team.
 - **Data Privacy:** User schedules, preferences, and availability data are kept private, scoped to authorized users, and stored securely.
 
+## Privacy and Tracking
+Do not add analytics, session replay, heatmaps, or third-party error-reporting services (including Sentry, Hotjar, Clarity, LogRocket, FullStory, PostHog, or GA) without first reviewing the Privacy Policy and getting team approval. All browser fonts, scripts, and models must be served from this site.
+
 ---
 
 ## 🚀 Getting Started
@@ -274,10 +283,8 @@ docker compose --profile tools run --rm db-setup
 
 - The API is available at `http://localhost:3001` by default. Compose maps Postgres to `localhost:5433` and keeps SchedulaML private on its internal network. After schema changes, run `docker compose --profile tools run --rm db-migrate`.
 - Set `LOCAL_DEV_MODE=true` in the root `.env` before starting the API to enable a local signup test flow. On the login page, leave both fields blank and click **Log in** to open signup with a generated normal-user account. Complete the standard signup, enter the locally displayed verification PIN, and continue through onboarding; the account keeps the default `user` role and does not receive admin access. SMTP is disabled and verification PINs are shown in the signup UI. The setting is forcibly disabled when `NODE_ENV=production`.
+
 ---
 
 *© 2026 CDJ Builders (De La Salle University - Dasmarinas)*
 
-## Privacy and tracking
-
-Do not add analytics, session replay, heatmaps, or third-party error-reporting services (including Sentry, Hotjar, Clarity, LogRocket, FullStory, PostHog, or GA) without first reviewing the Privacy Policy and getting team approval. All browser fonts, scripts, and models must be served from this site.
