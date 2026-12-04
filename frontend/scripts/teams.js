@@ -404,7 +404,10 @@ document.addEventListener('DOMContentLoaded', async function () {
 
  var sel = $('team');
  function fill() { sel.textContent = ''; var newTeam = el('option', '', '+ New Team'); newTeam.value = '__new_team__'; sel.appendChild(newTeam); TEAMS.forEach(function (x) { var o = el('option', '', x.name); o.value = x.id; sel.appendChild(o); }); if (team) sel.value = team.id; }
- function updateSettingsLink() { $('team-settings-link').href = 'teams-settings.html?team=' + encodeURIComponent(team.id); }
+ function updateSettingsLink() { $('team-settings-link').href = 'teams-settings.html'; }
+ $('team-settings-link').addEventListener('click', function () {
+  if (team) sessionStorage.setItem('schedula.settings.teamId', String(team.id));
+ });
 
  function renderSharedScheduleOptions() {
   var select = $('team-shared-schedule');

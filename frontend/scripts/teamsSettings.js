@@ -4,6 +4,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var teamSelect = $('settings-team-select');
   var activeTeam = null;
   var teams = [];
+  var settingsUrl = new URL(location.href);
+  var requestedTeamId = settingsUrl.searchParams.get('team') || sessionStorage.getItem('schedula.settings.teamId');
+  sessionStorage.removeItem('schedula.settings.teamId');
+  settingsUrl.searchParams.delete('team');
+  if (settingsUrl.href !== location.href) history.replaceState(null, '', settingsUrl.pathname + settingsUrl.search + settingsUrl.hash);
   function setTeamLoading(loading) {
     $('team-settings-skeleton').hidden = !loading;
     $('settings-loading-announcement').hidden = !loading;
@@ -372,7 +377,8 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   teamSelect.addEventListener('change', function () {
     if (this.value === '__new_team__') { location.href = 'teams.html?action=choose'; return; }
-    location.href = 'teams-settings.html?team=' + encodeURIComponent(this.value);
+    sessionStorage.setItem('schedula.settings.teamId', this.value);
+    location.href = 'teams-settings.html';
   });
 
   (async function init() {
@@ -382,8 +388,7 @@ document.addEventListener('DOMContentLoaded', function () {
       teams = result.teams || [];
       fillTeamSelect();
       if (!teams.length) return showNoTeams();
-      var requested = new URLSearchParams(location.search).get('team');
-      var selected = teams.find(function (team) { return team.id === requested; }) || teams[0];
+      var selected = teams.find(function (team) { return String(team.id) === String(requestedTeamId); }) || teams[0];
       teamSelect.value = selected.id;
       await loadTeam(selected.id);
     } catch (error) { showNoTeams('Could not load your teams: ' + error.message); }
